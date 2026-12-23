@@ -1,0 +1,67 @@
+// Reglas de seguridad del calendario MMM Ginebra.
+// Se pegan en: Firebase → Firestore Database → pestaña «Reglas» → Publicar.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Responsable = existe el documento editors/{su UID}.
+    function isEditor() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/editors/$(request.auth.uid));
+    }
+
+    function shortText(m, key) {
+      return !(key in m) || (m[key] is string && m[key].size() <= 200);
+    }
+    function validProgram(p) {
+      return p is map
+        && p.keys().hasOnly(['dirige', 'lectura', 'himno', 'especial', 'predica', 'ofrenda'])
+        && shortText(p, 'dirige') && shortText(p, 'lectura') && shortText(p, 'himno')
+        && shortText(p, 'especial') && shortText(p, 'predica') && shortText(p, 'ofrenda');
+    }
+    function isDate(v) {
+      return v is string && v.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])');
+    }
+    function isTime(v) {
+      return v is string && v.matches('([01][0-9]|2[0-3]):[0-5][0-9]');
+    }
+    function validEvent(e) {
+      return e.keys().hasOnly(['title', 'allDay', 'date', 'endDate', 'start', 'end', 'place', 'society', 'program'])
+        && e.keys().hasAll(['title', 'allDay', 'date', 'endDate', 'start', 'end', 'place', 'society'])
+        && e.title is string && e.title.size() > 0 && e.title.size() <= 200
+        && e.place is string && e.place.size() <= 200
+        && e.society in ['', 'Damas', 'Caballeros', 'Jóvenes']
+        && e.allDay is bool
+        && isDate(e.date) && isDate(e.endDate) && e.endDate >= e.date
+        && (e.allDay
+              ? (e.start == '' && e.end == '')
+              : (isTime(e.start) && isTime(e.end) && (e.endDate > e.date || e.end > e.start)))
+        && (!('program' in e) || validProgram(e.program));
+    }
+
+    // El calendario: lo lee cualquiera, lo cambian los responsables.
+    match /events/{eventId} {
+      allow read: if true;
+      allow create, update: if isEditor() && validEvent(request.resource.data);
+      allow delete: if isEditor();
+    }
+
+    // Programas «Solo responsables».
+    match /private_programs/{eventId} {
+      allow read, delete: if isEditor();
+      // Solo si el evento existe y no tiene a la vez un programa público.
+      allow create, update: if isEditor()
+        && request.resource.data.keys().hasOnly(['program'])
+        && validProgram(request.resource.data.program)
+        && existsAfter(/databases/$(database)/documents/events/$(eventId))
+        && !('program' in getAfter(/databases/$(database)/documents/events/$(eventId)).data);
+    }
+
+    // La lista de responsables solo se cambia a mano en la consola de Firebase.
+    // Cada persona puede comprobar únicamente su propio documento.
+    match /editors/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+  }
+}
