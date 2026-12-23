@@ -13,10 +13,10 @@
 //  el calendario son las reglas (archivo firestore.rules).
 // =====================================================================
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyABXSBRilrsFMEGCipfOcCzy2uwI7zTi2Y",
+  authDomain: "calendario-mmm-37a53.firebaseapp.com",
+  projectId: "calendario-mmm-37a53",
+  storageBucket: "calendario-mmm-37a53.firebasestorage.app",
+  messagingSenderId: "227542548960",
+  appId: "1:227542548960:web:a04d9826f8523f4d1deb85"
 };
