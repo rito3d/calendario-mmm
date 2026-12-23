@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#17171C">
+<meta name="theme-color" content="#F3F4EE">
 <title>Fechas · Iglesia MMM Ginebra</title>
 <meta name="description" content="Fechas con actividades en la Iglesia MMM Ginebra">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -14,42 +14,36 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
 /* Página sencilla: solo las fechas con actividades. Letra nunca menor de 18px. */
-:root{color-scheme:light;--ink:#15151A;--muted:#3D4452;--line:#CBCBD6;--soft:#F3F3F6;--bg:#F3F3F6;--navy:#17171C;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root{color-scheme:light;--ink:#111111;--muted:#54564F;--bg:#F3F4EE;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:500 20px/1.4 var(--sans);overflow-wrap:anywhere}
-header{background:var(--navy);color:#fff;text-align:center;padding:calc(20px + env(safe-area-inset-top)) 16px 20px}
-h1{margin:0;font-size:30px;line-height:1.15}
-header p{margin:6px 0 0;font-size:20px}
-main{max-width:640px;margin:0 auto;padding:16px 12px calc(32px + env(safe-area-inset-bottom))}
-.state{background:#fff;border:2px solid var(--navy);border-radius:16px;padding:16px;margin:0 0 16px;text-align:center;font-size:21px}
+body{font:400 20px/1.4 var(--sans);overflow-wrap:anywhere}
+header,main{max-width:640px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{padding-top:calc(24px + env(safe-area-inset-top))}
+h1{margin:0;font-size:32px;font-weight:500;line-height:1.15}
+header p{margin:4px 0 0;font-size:18px;color:var(--muted)}
+main{padding-top:16px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+.state{background:#fff;border-radius:22px;padding:18px 16px;margin:0 0 16px;text-align:center;font-size:21px}
 .state p{margin:0}
-.state button{margin-top:12px;min-height:56px;padding:0 28px;border:0;border-radius:14px;background:var(--navy);color:#fff;font:600 20px var(--sans);cursor:pointer}
-:focus-visible{outline:3px solid #7B4FD6;outline-offset:2px}
-h2{margin:24px 4px 12px;font-size:28px;line-height:1.2}
+.state button{margin-top:12px;min-height:56px;padding:0 28px;border:0;border-radius:28px;background:var(--ink);color:#fff;font:500 20px var(--sans);cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h2{margin:24px 4px 4px;font-size:26px;font-weight:500;line-height:1.2}
 h2:first-child{margin-top:4px}
 ol,ul{list-style:none;margin:0;padding:0}
-.date{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px;margin-bottom:12px}
-h3{margin:0;align-self:start;text-align:center;background:var(--soft);border-radius:14px;padding:8px 2px;line-height:1.1}
-h3 span{display:block;font-size:18px;font-weight:600}
-h3 b{display:block;font-size:44px;font-weight:700}
-.today{border-color:var(--navy);border-width:4px}
-.today h3{background:var(--navy);color:#fff}
-.date li{padding:6px 0 10px;min-width:0}
-.date li+li{border-top:2px solid var(--line);padding-top:12px}
+.date{margin-top:14px}
+h3{display:flex;align-items:baseline;gap:8px;margin:0 4px 8px;font-weight:500;line-height:1.2}
+h3 span{font-size:20px}
+h3 b{font-size:28px;font-weight:600}
+.today h3{display:inline-flex;margin-left:0;background:var(--ink);color:#fff;border-radius:22px;padding:6px 18px}
+.date li{background:#fff;border-radius:22px;padding:16px;min-width:0;--tag:#D9E4F1}
+.date li+li{margin-top:10px}
+.date li.cena{background:#EDC6F0;--tag:#fff}
+.date li.vig{background:#EBD600;--tag:#fff}
+.date li.dom{background:#D8CFF0;--tag:#fff}
 .date li p{margin:4px 0 0}
-.title{font-size:23px;font-weight:700;line-height:1.25}
-li p.title{margin:0}
-.range{font-weight:700}
-.where{color:var(--muted)}
-.soc{display:inline-block;padding:4px 14px;border-radius:999px;background:var(--fill);color:var(--tone);border:2px solid var(--tone);font-size:18px;font-weight:700}
-.s-damas{--tone:#84205A;--fill:#F9B4E0}
-.s-caballeros{--tone:#1C4A86;--fill:#B4D6FF}
-.s-jovenes{--tone:#17603A;--fill:#A9EDBC}
-@media (max-width:420px){
-  .date{grid-template-columns:minmax(0,1fr)}
-  h3{display:flex;justify-content:center;align-items:center;gap:12px}
-}
+li p.title{margin:0;font-size:23px;font-weight:600;line-height:1.25}
+.range{font-weight:600}
+.soc{display:inline-block;padding:4px 14px;border-radius:16px;background:var(--tag);font-size:18px}
 </style>
 </head>
 <body>
@@ -64,7 +58,7 @@ li p.title{margin:0}
 <noscript><p style="padding:20px">Para ver las fechas hay que activar JavaScript.</p></noscript>
 <script type="module">
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
-const SOC = {'Damas':'s-damas', 'Caballeros':'s-caballeros', 'Jóvenes':'s-jovenes'};
+const SOC = ['Damas', 'Caballeros', 'Jóvenes'];
 const $ = id => document.getElementById(id);
 // El texto entra siempre como texto (nunca como HTML).
 function el(tag, attrs, ...kids) {
@@ -103,7 +97,7 @@ function toEvent(d) {
   if (!allDay && end === '00:00' && endDate > date) {
     const x = parse(endDate); x.setUTCDate(x.getUTCDate() - 1); lastDay = x.toISOString().slice(0,10);
   }
-  return {title:str(d.title).trim() || '(Sin título)', place:str(d.place).trim(), society:Object.hasOwn(SOC, d.society) ? d.society : '',
+  return {title:str(d.title).trim() || '(Sin título)', place:str(d.place).trim(), society:SOC.includes(d.society) ? d.society : '',
     allDay, date, endDate, lastDay, start, end};
 }
 
@@ -122,14 +116,22 @@ function state(text, retry) {
   box.replaceChildren(...(text ? [el('p', {}, text), button].filter(Boolean) : []));
 }
 
+// Color de la tarjeta según la actividad (igual que en el calendario).
+function color(e) {
+  const t = e.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/santa cena|cena del senor/.test(t)) return 'cena';
+  if (/\bvigilia/.test(t)) return 'vig';
+  return /\bculto/.test(t) && !/\bmisioner/.test(t) && parse(e.date).getUTCDay() === 0 ? 'dom' : '';
+}
+
 function card(e) {
   const multi = e.lastDay > e.date;
-  return el('li', {},
+  return el('li', {class:color(e)},
     el('p', {class:'title'}, e.title),
     multi ? el('p', {class:'range'}, range(e.date, e.lastDay)) : null,
     el('p', {}, e.allDay ? 'Todo el día' : multi ? `Empieza a las ${e.start} y termina a las ${e.end}` : `De ${e.start} a ${e.end}`),
     e.place ? el('p', {class:'where'}, 'Lugar: ' + e.place) : null,
-    e.society ? el('p', {}, el('span', {class:'soc ' + SOC[e.society]}, e.society)) : null);
+    e.society ? el('p', {}, el('span', {class:'soc'}, e.society)) : null);
 }
 
 function render() {

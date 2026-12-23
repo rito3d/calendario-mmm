@@ -97,7 +97,7 @@ Nadie debe confirmar un correo de cuenta que no haya creado.
 
 ## Uso diario (responsables)
 
-- Vistas: **Mes**, **Semana**, **Día** (solo en pantalla grande), **Lista** y **Turnos**.
+- Vistas: **Semana** (la primera que se abre), **Mes**, **Turnos**, **Día** y **Lista**.
 - **Nuevo** (en el celular, el botón **+**) para añadir una actividad.
 - Toca una actividad para **Editar** o **Eliminar**.
 - El programa del culto puede ser **Todos** o **Solo responsables**.
