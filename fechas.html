@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#101A2E">
+<title>Fechas · Iglesia MMM Ginebra</title>
+<meta name="description" content="Fechas con actividades en la Iglesia MMM Ginebra">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+/* Página sencilla: solo las fechas con actividades. Letra nunca menor de 18px. */
+:root{color-scheme:light;--ink:#141F36;--muted:#3D4452;--line:#C9CCD4;--soft:#EEEFF3;--bg:#E4E5EA;--navy:#101A2E;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:500 20px/1.4 var(--sans);overflow-wrap:anywhere}
+header{background:var(--navy);color:#fff;text-align:center;padding:calc(20px + env(safe-area-inset-top)) 16px 20px}
+h1{margin:0;font-size:30px;line-height:1.15}
+header p{margin:6px 0 0;font-size:20px}
+main{max-width:640px;margin:0 auto;padding:16px 12px calc(32px + env(safe-area-inset-bottom))}
+.state{background:#fff;border:2px solid var(--navy);border-radius:16px;padding:16px;margin:0 0 16px;text-align:center;font-size:21px}
+.state p{margin:0}
+.state button{margin-top:12px;min-height:56px;padding:0 28px;border:0;border-radius:14px;background:var(--navy);color:#fff;font:600 20px var(--sans);cursor:pointer}
+:focus-visible{outline:3px solid #8C6D2F;outline-offset:2px}
+h2{margin:24px 4px 12px;font-size:28px;line-height:1.2}
+h2:first-child{margin-top:4px}
+ol,ul{list-style:none;margin:0;padding:0}
+.date{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px;margin-bottom:12px}
+h3{margin:0;align-self:start;text-align:center;background:var(--soft);border-radius:14px;padding:8px 2px;line-height:1.1}
+h3 span{display:block;font-size:18px;font-weight:600}
+h3 b{display:block;font-size:44px;font-weight:700}
+.today{border-color:var(--navy);border-width:4px}
+.today h3{background:var(--navy);color:#fff}
+.date li{padding:6px 0 10px;min-width:0}
+.date li+li{border-top:2px solid var(--line);padding-top:12px}
+.date li p{margin:4px 0 0}
+.title{font-size:23px;font-weight:700;line-height:1.25}
+li p.title{margin:0}
+.range{font-weight:700}
+.where{color:var(--muted)}
+.soc{display:inline-block;padding:4px 14px;border-radius:999px;background:var(--fill);color:var(--tone);border:2px solid var(--tone);font-size:18px;font-weight:700}
+.s-damas{--tone:#8A3F5B;--fill:#EFDAE0}
+.s-caballeros{--tone:#2F5380;--fill:#D9E4F1}
+.s-jovenes{--tone:#35654A;--fill:#D8E9DD}
+@media (max-width:420px){
+  .date{grid-template-columns:minmax(0,1fr)}
+  h3{display:flex;justify-content:center;align-items:center;gap:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Iglesia MMM Ginebra</h1>
+  <p>Fechas con actividades</p>
+</header>
+<main>
+  <div class="state" id="state" role="status"><p>Cargando…</p></div>
+  <div id="list"></div>
+</main>
+<noscript><p style="padding:20px">Para ver las fechas hay que activar JavaScript.</p></noscript>
+<script type="module">
+const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
+const SOC = {'Damas':'s-damas', 'Caballeros':'s-caballeros', 'Jóvenes':'s-jovenes'};
+const $ = id => document.getElementById(id);
+// El texto entra siempre como texto (nunca como HTML).
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  node.append(...kids.filter(x => x != null));
+  return node;
+}
+
+/* ---------- Fechas (hora de Ginebra) ---------- */
+const zfmt = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Zurich', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+function zurich() {
+  const p = Object.fromEntries(zfmt.formatToParts(new Date()).map(x => [x.type, x.value]));
+  return {date:`${p.year}-${p.month}-${p.day}`, time:`${p.hour}:${p.minute}`};
+}
+const parse = key => new Date(key + 'T12:00:00Z');
+const fmt = (key, options) => new Intl.DateTimeFormat('es', {timeZone:'UTC', ...options}).format(parse(key));
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const dayMonth = key => fmt(key, {day:'numeric', month:'long'});
+function range(a, b) {
+  if (a.slice(0,4) !== b.slice(0,4)) return `Del ${dayMonth(a)} de ${a.slice(0,4)} al ${dayMonth(b)} de ${b.slice(0,4)}`;
+  if (a.slice(0,7) !== b.slice(0,7)) return `Del ${dayMonth(a)} al ${dayMonth(b)}`;
+  return `Del ${+a.slice(8)} al ${dayMonth(b)}`;
+}
+
+/* ---------- Datos ---------- */
+const str = v => typeof v === 'string' ? v : '';
+const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(parse(v).getTime());
+const isTime = v => /^\d{2}:\d{2}$/.test(v);
+// Solo se toman los campos que se muestran: el programa del culto se ignora.
+function toEvent(d) {
+  const allDay = d.allDay === true;
+  const date = str(d.date), endDate = str(d.endDate) || date, start = str(d.start), end = str(d.end);
+  if (!isDate(date) || !isDate(endDate) || endDate < date || (!allDay && (!isTime(start) || !isTime(end)))) return null;
+  let lastDay = endDate;
+  if (!allDay && end === '00:00' && endDate > date) {
+    const x = parse(endDate); x.setUTCDate(x.getUTCDate() - 1); lastDay = x.toISOString().slice(0,10);
+  }
+  return {title:str(d.title).trim() || '(Sin título)', place:str(d.place).trim(), society:Object.hasOwn(SOC, d.society) ? d.society : '',
+    allDay, date, endDate, lastDay, start, end};
+}
+
+/* ---------- Pantalla ---------- */
+let events = [], loaded = false, problem = '';
+const today = zurich().date;
+
+function state(text, retry) {
+  const box = $('state');
+  box.hidden = !text;
+  const sig = text + !!retry;
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  const button = retry ? el('button', {type:'button'}, 'Volver a intentar') : null;
+  button?.addEventListener('click', () => location.reload());
+  box.replaceChildren(...(text ? [el('p', {}, text), button].filter(Boolean) : []));
+}
+
+function card(e) {
+  const multi = e.lastDay > e.date;
+  return el('li', {},
+    el('p', {class:'title'}, e.title),
+    multi ? el('p', {class:'range'}, range(e.date, e.lastDay)) : null,
+    el('p', {}, e.allDay ? 'Todo el día' : multi ? `Empieza a las ${e.start} y termina a las ${e.end}` : `De ${e.start} a ${e.end}`),
+    e.place ? el('p', {class:'where'}, 'Lugar: ' + e.place) : null,
+    e.society ? el('p', {}, el('span', {class:'soc ' + SOC[e.society]}, e.society)) : null);
+}
+
+function render() {
+  if (!loaded) return state(problem || 'Cargando…', !!problem);
+  const now = zurich(), moment = `${now.date}T${now.time}`;
+  // Lo de un solo día se ve todo el día; lo de varios días, hasta que termina.
+  const open = events.filter(e => e.lastDay >= now.date && (e.allDay || e.lastDay === e.date || `${e.endDate}T${e.end}` > moment));
+  // Una actividad ya empezada se anota en el día de hoy.
+  const day = e => e.date < now.date ? now.date : e.date;
+  open.sort((a, b) => day(a).localeCompare(day(b)) || (a.allDay ? '' : a.start).localeCompare(b.allDay ? '' : b.start) || a.title.localeCompare(b.title, 'es'));
+  const months = new Map();
+  for (const e of open) {
+    const key = day(e), month = key.slice(0,7);
+    if (!months.has(month)) months.set(month, new Map());
+    const days = months.get(month);
+    if (!days.has(key)) days.set(key, []);
+    days.get(key).push(e);
+  }
+  $('list').replaceChildren(...[...months].map(([month, days]) => el('section', {},
+    el('h2', {}, cap(fmt(month + '-01', {month:'long'})) + ' ' + month.slice(0,4)),
+    el('ol', {}, ...[...days].map(([key, list]) => el('li', {class:key === now.date ? 'date today' : 'date', 'data-date':key},
+      el('h3', {}, el('span', {}, key === now.date ? 'Hoy' : cap(fmt(key, {weekday:'long'}))), el('b', {}, String(+key.slice(8)))),
+      el('ul', {}, ...list.map(card))))))));
+  state(problem || (open.length ? '' : 'Por ahora no hay actividades anotadas.'), !!problem && !open.length);
+}
+
+const OFFLINE = 'Sin conexión. Revisa tu internet.';
+async function connect() {
+  let config;
+  try { ({firebaseConfig:config} = await import('./firebase-config.js')); } catch (_) {}
+  if (!config?.apiKey || !config?.projectId) { problem = 'El calendario todavía no está disponible.'; return render(); }
+  const slow = setTimeout(() => { if (!loaded && !problem) { problem = OFFLINE; render(); } }, 12000);
+  try {
+    const [App, F] = await Promise.all(['app', 'firestore'].map(n => import(`${SDK}firebase-${n}.js`)));
+    const db = F.getFirestore(App.initializeApp(config));
+    F.onSnapshot(F.query(F.collection(db, 'events'), F.where('endDate', '>=', today)), {includeMetadataChanges:true}, snap => {
+      const cached = snap.metadata.fromCache;
+      // Antes de la primera respuesta del servidor no se puede decir que no haya nada.
+      if (cached && !loaded) return;
+      clearTimeout(slow);
+      loaded = true;
+      problem = cached ? 'Sin conexión. Se muestra lo último que se leyó.' : '';
+      events = snap.docs.map(d => toEvent(d.data())).filter(Boolean);
+      render();
+    }, () => {
+      clearTimeout(slow);
+      loaded = false; problem = 'No se pudieron leer las fechas. Inténtalo en unos minutos.';
+      $('list').replaceChildren();
+      render();
+    });
+  } catch (_) { clearTimeout(slow); problem = OFFLINE; render(); }
+}
+
+// Al cambiar de día se vuelve a consultar; mientras tanto se quita lo terminado.
+function tick() {
+  if (zurich().date !== today) location.reload();
+  else if (loaded) render();
+}
+setInterval(tick, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+connect();
+</script>
+</body>
+</html>

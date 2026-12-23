@@ -3,6 +3,8 @@
 Dirección del calendario: **https://rito3d.github.io/calendario-mmm/**
 
 - La iglesia solo abre la dirección o escanea el código QR. **No necesita cuenta.**
+- Página sencilla, **solo las fechas con actividades** (letra grande, sin cuenta):
+  https://rito3d.github.io/calendario-mmm/fechas.html
 - Los responsables tocan **«Entrar (responsables)»**, abajo del calendario.
 - Hoja para imprimir con el QR: https://rito3d.github.io/calendario-mmm/qr.html
 
@@ -78,10 +80,14 @@ Si ya tenías la página publicada, vuelve a **copiar y publicar las reglas** (p
 
 ### Las demás personas (desde la página)
 1. El encargado entra, toca **Personas** (abajo del calendario) y escribe nombre y correo.
-2. En **Compartir**, les envía el **enlace del equipo**.
+2. Toca **Compartir** y le envía el enlace de **Invitar a un responsable**.
 3. Cada persona toca **Crear mi cuenta**, abre el enlace de su correo y toca **Ya lo confirmé**.
 
-A los hermanos se les envía el **enlace para los hermanos** o el QR: solo pueden ver.
+### Compartir (cualquier responsable)
+En **Compartir** (abajo del calendario) hay tres cosas:
+1. **Invitar a un responsable** (antes, el encargado añade su correo en **Personas**).
+2. **Enlace sencillo para hermanos**: abre `fechas.html`, para quien no sabe escanear el QR.
+3. **Código QR**: abre el calendario completo. Se puede descargar, compartir o imprimir.
 
 **Quitar el permiso:** **Personas** → **Quitar**. Pierde los botones de editar al momento.
 

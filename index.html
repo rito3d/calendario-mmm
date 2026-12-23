@@ -231,7 +231,14 @@ fieldset{border:0;padding:0;margin:0 0 12px;min-width:0}
 .person p{flex:1 1 100%}
 .person .danger,.person .secondary{width:auto;padding:0 20px}
 .share p.code{overflow-wrap:anywhere;font-size:15px}
-.qr{display:block;width:100%;max-width:240px;margin:0 auto 12px;image-rendering:pixelated}
+.qr{display:block;width:100%;max-width:320px;margin:0 auto 12px;image-rendering:pixelated}
+.share{border-top:1px solid var(--line);padding:4px 0 18px}
+.share:first-of-type{border-top:0}
+.share .note{font-size:15px}
+a.secondary{display:grid;place-items:center;text-decoration:none;color:var(--ink);text-align:center;padding:0 12px}
+.share .two+a.secondary{margin-top:10px}
+.share .ok{margin:10px 0 0}
+.share .ok:empty{margin:0}
 
 .subtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .subtab{flex:1 1 104px;min-height:52px;padding:0 12px;border-radius:14px;background:var(--soft);border:2px solid var(--line);font-size:18px;font-weight:600}
@@ -1161,7 +1168,8 @@ function renderAuth() {
     : `${canEdit ? 'Responsable' : 'Comprobando'}: ${user.email}`;
   box.replaceChildren(el('p', {}, info), ...[
     !user.emailVerified ? link('Cómo confirmar mi correo', openAccount) : null,
-    isAdmin ? el('button', {type:'button', class:'ghost', 'data-f':'auth', onclick:openPeople}, 'Personas') : null,
+    canEdit ? el('button', {type:'button', class:'ghost', 'data-f':'share', onclick:openShare}, 'Compartir') : null,
+    isAdmin ? el('button', {type:'button', class:'ghost', 'data-f':'people', onclick:openPeople}, 'Personas') : null,
     link('Salir', logout)
   ].filter(Boolean));
 }
@@ -1286,7 +1294,53 @@ function openWait() {
     el('button', {type:'button', class:'secondary', onclick:logout}, 'Salir'));
 }
 
-/* ---------- Personas y compartir (solo el encargado) ---------- */
+/* ---------- Compartir (todos los responsables) ---------- */
+function openShare() {
+  if (!canEdit) return;
+  const url = path => new URL(path, location.origin + location.pathname).href;
+  const copier = (link, status) => async () => {
+    try { await navigator.clipboard.writeText(link); status.textContent = 'Enlace copiado.'; }
+    catch (_) { status.textContent = 'No se pudo copiar. Mantén el dedo sobre el enlace para copiarlo.'; }
+  };
+  const share = (title, text, link, extra) => {
+    const status = el('p', {class:'ok', role:'status'});
+    const copy = copier(link, status);
+    return el('section', {class:'share'}, el('h3', {}, title), el('p', {class:'note'}, text),
+      el('p', {class:'code'}, link),
+      el('div', {class:'two'},
+        el('button', {type:'button', class:'primary', onclick:async () => {
+          if (!navigator.share) return copy();
+          try { await navigator.share({title:'Agenda MMM Ginebra', url:link}); }
+          catch (err) { if (err.name !== 'AbortError') copy(); }
+        }}, 'Compartir'),
+        el('button', {type:'button', class:'secondary', onclick:copy}, 'Copiar')),
+      extra || null, status);
+  };
+  // La imagen se lee al abrir: el teléfono solo deja compartirla justo al tocar el botón.
+  let file = null;
+  const send = el('button', {type:'button', class:'primary', hidden:'', onclick:async () => {
+    try { await navigator.share({files:[file]}); }
+    catch (err) { if (err.name !== 'AbortError') toast('No se pudo compartir. Toca «Descargar imagen».'); }
+  }}, 'Compartir imagen');
+  fetch('qr.png').then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
+    file = new File([blob], 'qr-calendario-mmm.png', {type:'image/png'});
+    send.hidden = !navigator.canShare?.({files:[file]});
+  }).catch(() => {});
+  const fechas = url('fechas.html');
+  dlg.dataset.mode = 'share';
+  openSheet('Compartir',
+    share('Invitar a un responsable', 'Antes, el encargado debe añadir su correo en «Personas». Con este enlace entra o crea su cuenta.', url('?equipo=1')),
+    share('Enlace sencillo para hermanos (solo fechas)', 'Letra grande. Solo las fechas con actividades. No necesitan cuenta ni escanear nada.', fechas,
+      el('a', {class:'secondary', href:fechas, target:'_blank', rel:'noopener'}, 'Abrir para verlo')),
+    el('section', {class:'share'}, el('h3', {}, 'Código QR'),
+      el('p', {class:'note'}, 'Este código abre el calendario completo, no la página sencilla.'),
+      el('img', {class:'qr', src:'qr.png', alt:'Código QR que abre el calendario completo'}),
+      el('div', {class:'stack'}, send,
+        el('a', {class:'secondary', href:'qr.png', download:'qr-calendario-mmm.png'}, 'Descargar imagen'),
+        el('a', {class:'secondary', href:url('qr.html'), target:'_blank', rel:'noopener'}, 'Hoja para imprimir'))));
+}
+
+/* ---------- Personas (solo el encargado) ---------- */
 let unsubPeople = null;
 function openPeople() {
   if (!isAdmin) return;
@@ -1341,30 +1395,8 @@ function openPeople() {
     if (await write(b => b.set(F.doc(db, 'editors', id), {name:who, addedAt:F.serverTimestamp()}), 'Persona añadida')) name.value = email.value = '';
     add.disabled = false;
   });
-  const share = (title, text, url, extra) => {
-    const status = el('p', {class:'ok', role:'status'});
-    const copy = async () => {
-      try { await navigator.clipboard.writeText(url); status.textContent = 'Enlace copiado.'; }
-      catch (_) { status.textContent = 'No se pudo copiar. Mantén el dedo sobre el enlace para copiarlo.'; }
-    };
-    return el('div', {class:'share'}, el('h3', {}, title), el('p', {class:'note'}, text),
-      el('p', {class:'code'}, url), extra || null,
-      el('div', {class:'two'},
-        el('button', {type:'button', class:'primary', onclick:async () => {
-          if (!navigator.share) return copy();
-          try { await navigator.share({title:'Agenda MMM Ginebra', url}); }
-          catch (err) { if (err.name !== 'AbortError') copy(); }
-        }}, 'Compartir'),
-        el('button', {type:'button', class:'secondary', onclick:copy}, 'Copiar')),
-      status);
-  };
-  const base = location.origin + location.pathname;
   dlg.dataset.mode = 'people';
-  openSheet('Personas', form, el('h3', {}, 'Pueden hacer cambios'), list,
-    el('h3', {class:'turnhead'}, 'Compartir'),
-    share('Enlace del equipo', 'Solo para las personas de la lista. Sirve para entrar o crear su cuenta.', base + '?equipo=1'),
-    share('Enlace para los hermanos', 'Solo para ver el calendario. No necesitan cuenta.', base,
-      el('img', {class:'qr', src:'qr.png', alt:'Código QR para ver el calendario'})));
+  openSheet('Personas', form, el('h3', {}, 'Pueden hacer cambios'), list);
   unsubPeople?.();
   unsubPeople = F.onSnapshot(F.collection(db, 'editors'), {includeMetadataChanges:true}, snap => {
     if (snap.metadata.fromCache) return;
