@@ -48,8 +48,8 @@ Verás el aviso **«Falta conectar la base de datos»**. Es normal. Sigue con la
 2. Elige **Correo electrónico/contraseña**, activa la primera opción y **Guarda**.
 3. En **Authentication → Configuración → Dominios autorizados**, toca **Agregar dominio**
    y escribe: `rito3d.github.io`
-4. Recomendado: en **Configuración → Acciones del usuario**, desactiva
-   **Habilitar la creación (registro)** y guarda.
+4. En **Configuración → Acciones del usuario**, la opción **Habilitar la creación (registro)**
+   debe estar **activada**. Así cada persona crea su propia cuenta.
 
 ### E. Conectar la página
 1. Toca la rueda ⚙ → **Configuración del proyecto** → pestaña **General**.
@@ -64,24 +64,28 @@ El aviso debe cambiar a **«Todavía no hay actividades en el calendario»**.
 
 ---
 
-## Parte 3 · Dar permiso a los responsables
+## Parte 3 · Dar permiso
 
-Haz esto **por cada persona** que pueda añadir o cambiar actividades.
+Si ya tenías la página publicada, vuelve a **copiar y publicar las reglas** (parte 2, C).
 
-1. Firebase → **Authentication** → **Usuarios** → **Agregar usuario**.
-   Escribe su correo y una clave provisional.
-2. En la lista de usuarios, copia su **UID de usuario** (un código largo).
-3. Firebase → **Firestore Database** → **Datos**.
-4. La primera vez: toca **Iniciar colección** y escribe `editors`.
-   Las siguientes veces: abre `editors` y toca **Agregar documento**.
-5. En **ID del documento** pega el **UID**. (No uses «ID automático».)
-6. Añade un campo: nombre `nombre`, tipo `string`, valor el nombre de la persona. **Guarda**.
-7. La persona abre el calendario, toca **Entrar (responsables)** y escribe su correo y clave.
-   Para poner su propia clave: escribe su correo y toca **«¿Olvidaste la clave?»**.
+### El primer encargado (una sola vez, en la consola)
+1. Firebase → **Firestore Database** → **Datos** → **Iniciar colección**: `admins`.
+2. En **ID del documento** escribe el **correo** del encargado, todo en **minúsculas**.
+3. Añade un campo: `nombre`, tipo `string`, con su nombre. **Guarda**.
+4. Abre `https://rito3d.github.io/calendario-mmm/?equipo=1`, toca **Crear mi cuenta**
+   (o **Entrar** si ya la tienes) y abre el enlace que llega al correo. Mira en «spam».
+5. Vuelve a la página y toca **Ya lo confirmé**.
 
-Si alguien entra sin permiso, la página le muestra su **código (UID)** para copiarlo en el paso 5.
+### Las demás personas (desde la página)
+1. El encargado entra, toca **Personas** (abajo del calendario) y escribe nombre y correo.
+2. En **Compartir**, les envía el **enlace del equipo**.
+3. Cada persona toca **Crear mi cuenta**, abre el enlace de su correo y toca **Ya lo confirmé**.
 
-**Quitar el permiso:** borra su documento en `editors`.
+A los hermanos se les envía el **enlace para los hermanos** o el QR: solo pueden ver.
+
+**Quitar el permiso:** **Personas** → **Quitar**. Pierde los botones de editar al momento.
+
+Nadie debe confirmar un correo de cuenta que no haya creado.
 
 ---
 

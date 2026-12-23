@@ -223,6 +223,15 @@ fieldset{border:0;padding:0;margin:0 0 12px;min-width:0}
 .link{min-height:44px;padding:0 8px;text-decoration:underline;color:var(--muted);font-size:14px}
 .code{user-select:all;font-weight:600;color:var(--ink)}
 .ok{font-weight:600;margin:0 0 12px}
+.sheet .stack{display:grid;gap:10px}
+.sheet h3{font-size:18px;margin:20px 0 8px}
+.person{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.person>div{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.person small{display:block;font-size:15px}
+.person p{flex:1 1 100%}
+.person .danger,.person .secondary{width:auto;padding:0 20px}
+.share p.code{overflow-wrap:anywhere;font-size:15px}
+.qr{display:block;width:100%;max-width:240px;margin:0 auto 12px;image-rendering:pixelated}
 
 .subtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .subtab{flex:1 1 104px;min-height:52px;padding:0 12px;border-radius:14px;background:var(--soft);border:2px solid var(--line);font-size:18px;font-weight:600}
@@ -432,9 +441,10 @@ let phase = 'loading';      // loading | ok | offline | error | unconfigured | b
 let loaded = false;         // ¿hay datos leídos que mostrar?
 let canEdit = false;        // responsable confirmado y con los programas leídos
 let lastError = null;
-let user = null, isEditor = false, notEditor = false, privReady = false;
+let user = null, isEditor = false, isAdmin = false, notEditor = false, privReady = false;
 let publicDocs = [], privates = new Map();
-let unsubEvents = null, unsubEditor = null, unsubPriv = null, slowTimer = null;
+let unsubEvents = null, unsubRoles = [], unsubPriv = null, slowTimer = null;
+let userRun = 0, announce = false;   // announce: acaba de entrar y hay que avisarle si no está en la lista
 
 const todayKey = zoned(new Date()).date;
 // Se lee desde hace un año en adelante.
@@ -524,22 +534,39 @@ function listenPrivate() {
   });
 }
 
-// Es responsable quien tiene el documento editors/{su código de usuario}.
-function onUser(u) {
-  unsubEditor?.(); unsubEditor = null;
+// Puede editar quien tiene el correo confirmado y está en editors/{correo} o admins/{correo}.
+async function onUser(u) {
+  const run = ++userRun;
+  unsubRoles.forEach(f => f()); unsubRoles = [];
   stopPrivate();
-  user = u; isEditor = false; notEditor = false;
+  user = u; isEditor = false; isAdmin = false; notEditor = false;
   build();
-  if (!u) return;
+  if (!u || !u.emailVerified) return;
+  // Recién confirmado el correo, el permiso guardado puede ser antiguo: se pide uno nuevo.
+  try { if (!(await u.getIdTokenResult()).claims.email_verified) await u.getIdToken(true); }
+  catch (_) {}
+  if (run !== userRun) return;
   const {F, db} = fb;
-  const deny = () => { isEditor = false; notEditor = true; stopPrivate(); build(); };
-  unsubEditor = F.onSnapshot(F.doc(db, 'editors', u.uid), {includeMetadataChanges:true}, snap => {
-    if (snap.metadata.fromCache) return;
-    if (!snap.exists()) return deny();
-    isEditor = true; notEditor = false;
-    listenPrivate();
+  const found = {};   // sin respuesta todavía: undefined
+  const apply = () => {
+    isAdmin = found.admins === true;
+    isEditor = isAdmin || found.editors === true;
+    notEditor = found.admins === false && found.editors === false;
+    if (!isAdmin && dlg.open && dlg.dataset.mode === 'people') dlg.close();
+    if (isEditor) {
+      announce = false;
+      if (dlg.open && ['verify','wait'].includes(dlg.dataset.mode)) { dlg.close(); toast('Ya puedes hacer cambios'); }
+      listenPrivate();
+    } else if (notEditor) {
+      stopPrivate();
+    }
     build();
-  }, deny);
+    if (notEditor && (announce || (dlg.open && dlg.dataset.mode === 'verify'))) { announce = false; openAccount(); }
+  };
+  unsubRoles = ['admins','editors'].map(c => F.onSnapshot(F.doc(db, c, u.email.toLowerCase()), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache) return;
+    found[c] = snap.exists(); apply();
+  }, () => { found[c] = false; apply(); }));
 }
 
 async function connect() {
@@ -555,7 +582,12 @@ async function connect() {
     fb.auth.languageCode = 'es';
   } catch (err) { lastError = err; phase = 'error'; refresh(); return; }
   listenEvents();
-  fb.A.onAuthStateChanged(fb.auth, onUser);
+  // Enlace del equipo (?equipo=1): abre directamente «Entrar» si hace falta.
+  let team = new URLSearchParams(location.search).get('equipo') === '1';
+  fb.A.onAuthStateChanged(fb.auth, u => {
+    onUser(u);
+    if (team) { team = false; if (!u || !u.emailVerified) openAccount(); }
+  });
 }
 function reload() {
   if (!fb) return location.reload();
@@ -1119,18 +1151,27 @@ function renderAuth() {
   const box = $('auth');
   box.hidden = !fb;
   if (!fb) return;
-  const sig = user ? [user.uid, canEdit, notEditor].join() : 'out';
+  const sig = user ? [user.uid, user.emailVerified, canEdit, isAdmin, notEditor].join() : 'out';
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
   const link = (text, fn) => el('button', {type:'button', class:'link', 'data-f':'auth', onclick:fn}, text);
-  if (!user) return box.replaceChildren(link('Entrar (responsables)', openLogin));
-  const info = notEditor
-    ? el('p', {}, `La cuenta ${user.email} todavía no es responsable. Código para añadirla: `, el('span', {class:'code'}, user.uid))
-    : el('p', {}, `${canEdit ? 'Responsable' : 'Comprobando'}: ${user.email}`);
-  box.replaceChildren(info, link('Salir', async () => {
-    try { await fb.A.signOut(fb.auth); toast('Has salido'); }
-    catch (_) { toast('No se pudo salir. Inténtalo otra vez.'); }
-  }));
+  if (!user) return box.replaceChildren(link('Entrar (responsables)', () => openLogin()));
+  const info = !user.emailVerified ? `Falta confirmar tu correo: ${user.email}`
+    : notEditor ? `La cuenta ${user.email} todavía no está en la lista. Pide al encargado que la añada.`
+    : `${canEdit ? 'Responsable' : 'Comprobando'}: ${user.email}`;
+  box.replaceChildren(el('p', {}, info), ...[
+    !user.emailVerified ? link('Cómo confirmar mi correo', openAccount) : null,
+    isAdmin ? el('button', {type:'button', class:'ghost', 'data-f':'auth', onclick:openPeople}, 'Personas') : null,
+    link('Salir', logout)
+  ].filter(Boolean));
+}
+async function logout() {
+  announce = false;
+  try {
+    await fb.A.signOut(fb.auth);
+    if (dlg.open && ['verify','wait'].includes(dlg.dataset.mode)) dlg.close();
+    toast('Has salido');
+  } catch (_) { toast('No se pudo salir. Inténtalo otra vez.'); }
 }
 
 function authText(err) {
@@ -1140,18 +1181,29 @@ function authText(err) {
     case 'auth/too-many-requests': return 'Demasiados intentos. Espera unos minutos.';
     case 'auth/network-request-failed': return 'No hay conexión a internet.';
     case 'auth/user-disabled': return 'Esta cuenta está desactivada.';
+    case 'auth/email-already-in-use': return 'Ese correo ya tiene cuenta. Toca «Ya tengo cuenta» para entrar. Si no recuerdas la clave, toca allí «¿Olvidaste la clave?».';
+    case 'auth/weak-password': case 'auth/password-does-not-meet-requirements': return 'La clave es muy fácil. Usa al menos 8 letras y números.';
+    case 'auth/operation-not-allowed': case 'auth/admin-restricted-operation': return 'Ahora no se pueden crear cuentas. Avisa al encargado.';
     default: return 'No se pudo completar. Inténtalo más tarde.';
   }
 }
 
-function openLogin() {
+// Muestra lo que corresponde: entrar, confirmar el correo o esperar permiso.
+function openAccount() {
+  if (!user) openLogin();
+  else if (!user.emailVerified) openVerify();
+  else if (notEditor) openWait();
+}
+
+function openLogin(create = false) {
   const email = el('input', {id:'f-email', type:'email', autocomplete:'username', autocapitalize:'none', spellcheck:'false'});
-  const pass = el('input', {id:'f-pass', type:'password', autocomplete:'current-password'});
+  const pass = el('input', {id:'f-pass', type:'password', autocomplete:create ? 'new-password' : 'current-password'});
   const error = el('p', {class:'error', role:'alert', hidden:''});
   const ok = el('p', {class:'ok', role:'status', hidden:''});
-  const submit = el('button', {type:'submit', class:'primary'}, 'Entrar');
+  const label = create ? 'Crear mi cuenta' : 'Entrar';
+  const submit = el('button', {type:'submit', class:'primary'}, label);
   const say = (node, text) => { error.hidden = ok.hidden = true; node.textContent = text; node.hidden = false; };
-  const forgot = el('button', {type:'button', class:'link', onclick:async () => {
+  const forgot = create ? null : el('button', {type:'button', class:'link', onclick:async () => {
     const to = email.value.trim();
     if (!to) { say(error, 'Escribe tu correo y vuelve a tocar «¿Olvidaste la clave?».'); return email.focus(); }
     forgot.disabled = true;
@@ -1161,28 +1213,174 @@ function openLogin() {
     } catch (err) { say(error, authText(err)); }
     finally { forgot.disabled = false; }
   }}, '¿Olvidaste la clave?');
+  const other = el('button', {type:'button', class:'secondary', onclick:() => {
+    const typed = email.value;
+    openLogin(!create);
+    $('f-email').value = typed;
+  }}, create ? 'Ya tengo cuenta' : 'Crear mi cuenta');
   const form = el('form', {novalidate:''},
-    el('p', {class:'note'}, 'Solo para quienes organizan el calendario. Para verlo no hace falta cuenta.'),
+    el('p', {class:'note'}, create ? 'Escribe tu correo e inventa una clave. Después te llegará un correo para confirmar.'
+      : 'Solo para quienes organizan el calendario. Para verlo no hace falta cuenta.'),
     el('div', {class:'field'}, el('label', {for:'f-email'}, 'Correo'), email),
-    el('div', {class:'field'}, el('label', {for:'f-pass'}, 'Clave'), pass),
-    error, ok, submit, forgot);
+    el('div', {class:'field'}, el('label', {for:'f-pass'}, create ? 'Inventa una clave (mínimo 8)' : 'Clave'), pass),
+    error, ok, el('div', {class:'stack'}, submit, other), ...(forgot ? [forgot] : []));
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
     if (submit.disabled) return;
-    if (!email.value.trim() || !pass.value) return say(error, 'Escribe tu correo y tu clave.');
-    submit.disabled = true; submit.textContent = 'Entrando…';
+    const to = email.value.trim();
+    if (!to || !pass.value) return say(error, 'Escribe tu correo y tu clave.');
+    if (create && pass.value.length < 8) return say(error, 'La clave debe tener al menos 8 letras o números.');
+    submit.disabled = true; submit.textContent = create ? 'Creando…' : 'Entrando…';
+    announce = true;
     try {
-      await fb.A.signInWithEmailAndPassword(fb.auth, email.value.trim(), pass.value);
-      if (form.isConnected) dlg.close();
-    } catch (err) { say(error, authText(err)); }
-    finally { submit.disabled = false; submit.textContent = 'Entrar'; }
+      if (create) {
+        const {user:created} = await fb.A.createUserWithEmailAndPassword(fb.auth, to, pass.value);
+        try { await fb.A.sendEmailVerification(created); openVerify('Te hemos enviado un correo.'); }
+        catch (_) { openVerify('', 'No se pudo enviar el correo. Toca «Reenviar correo».'); }
+      } else {
+        await fb.A.signInWithEmailAndPassword(fb.auth, to, pass.value);
+        if (!fb.auth.currentUser.emailVerified) openVerify();
+        else if (form.isConnected) dlg.close();
+      }
+    } catch (err) { announce = false; say(error, authText(err)); }
+    finally { submit.disabled = false; submit.textContent = label; }
   });
   dlg.dataset.mode = 'login';
-  openSheet('Responsables', form);
+  openSheet(create ? 'Crear mi cuenta' : 'Responsables', form);
   email.focus();
 }
+
+function openVerify(sent = '', failed = '') {
+  const error = el('p', {class:'error', role:'alert'}, failed);
+  const ok = el('p', {class:'ok', role:'status'}, sent);
+  const say = (node, text) => { error.textContent = ok.textContent = ''; node.textContent = text; };
+  const done = el('button', {type:'button', class:'primary', onclick:async () => {
+    done.disabled = true;
+    say(ok, 'Comprobando…');
+    try {
+      const u = fb.auth.currentUser;
+      await u.reload();
+      if (!u.emailVerified) say(error, 'Todavía no está confirmado. Abre el enlace del correo y vuelve a tocar el botón.');
+      else { await u.getIdToken(true); announce = true; onUser(u); }
+    } catch (err) { say(error, authText(err)); }
+    finally { done.disabled = false; }
+  }}, 'Ya lo confirmé');
+  const again = el('button', {type:'button', class:'secondary', onclick:async () => {
+    again.disabled = true;
+    try { await fb.A.sendEmailVerification(fb.auth.currentUser); say(ok, 'Correo enviado otra vez.'); }
+    catch (err) { say(error, authText(err)); }
+    finally { again.disabled = false; }
+  }}, 'Reenviar correo');
+  dlg.dataset.mode = 'verify';
+  openSheet('Confirma tu correo',
+    el('p', {}, 'Abre el enlace del correo que enviamos a ', el('strong', {class:'code'}, fb.auth.currentUser.email), '.'),
+    el('p', {}, 'Si no lo ves, mira en «spam» o «correo no deseado». Después vuelve aquí.'),
+    error, ok, el('div', {class:'stack'}, done, again), el('button', {type:'button', class:'link', onclick:logout}, 'Salir'));
+}
+
+function openWait() {
+  dlg.dataset.mode = 'wait';
+  openSheet('Falta el permiso',
+    el('p', {}, 'Tu correo es ', el('strong', {class:'code'}, user.email), '.'),
+    el('p', {}, 'Pide al encargado que lo añada a la lista. Cuando lo haga, podrás hacer cambios.'),
+    el('button', {type:'button', class:'secondary', onclick:logout}, 'Salir'));
+}
+
+/* ---------- Personas y compartir (solo el encargado) ---------- */
+let unsubPeople = null;
+function openPeople() {
+  if (!isAdmin) return;
+  const {F, db} = fb;
+  const me = user.email.toLowerCase();
+  const people = new Map();
+  const name = el('input', {id:'f-name', type:'text', maxlength:'60', autocomplete:'off'});
+  const email = el('input', {id:'f-person', type:'email', autocomplete:'off', autocapitalize:'none', spellcheck:'false'});
+  const error = el('p', {class:'error', role:'alert'});
+  const add = el('button', {type:'submit', class:'primary'}, 'Añadir persona');
+  const list = el('div', {class:'people'}, el('p', {class:'note'}, 'Cargando…'));
+  const write = async (change, done) => {
+    error.textContent = '';
+    try {
+      const batch = F.writeBatch(db);
+      change(batch);
+      await commit(batch);
+      toast(done);
+      return true;
+    } catch (err) {
+      const message = err.userMessage || writeError(err);
+      error.textContent = message; toast(message);
+      return false;
+    }
+  };
+  const row = ([id, who]) => {
+    const box = el('div', {class:'person'});
+    const normal = () => box.replaceChildren(
+      el('div', {}, el('strong', {}, who), el('small', {}, id)),
+      el('button', {type:'button', class:'danger', onclick:ask}, 'Quitar'));
+    const ask = () => box.replaceChildren(
+      el('p', {class:'error'}, `¿Quitar a ${who}? Ya no podrá hacer cambios.`),
+      el('button', {type:'button', class:'danger solid', onclick:() => write(b => b.delete(F.doc(db, 'editors', id)), 'Persona quitada')}, 'Sí, quitar'),
+      el('button', {type:'button', class:'secondary', onclick:normal}, 'No'));
+    normal();
+    return box;
+  };
+  const form = el('form', {novalidate:''},
+    el('div', {class:'field'}, el('label', {for:'f-name'}, 'Nombre'), name),
+    el('div', {class:'field'}, el('label', {for:'f-person'}, 'Correo'), email),
+    error, add);
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (add.disabled) return;
+    const who = name.value.trim(), id = email.value.trim().toLowerCase();
+    const bad = !who ? 'Escribe el nombre.'
+      : !/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(id) ? 'Escribe bien el correo.'
+      : id === me ? 'Tú ya tienes permiso.'
+      : people.has(id) ? 'Ese correo ya está en la lista.' : '';
+    if (bad) return error.textContent = bad;
+    add.disabled = true;
+    if (await write(b => b.set(F.doc(db, 'editors', id), {name:who, addedAt:F.serverTimestamp()}), 'Persona añadida')) name.value = email.value = '';
+    add.disabled = false;
+  });
+  const share = (title, text, url, extra) => {
+    const status = el('p', {class:'ok', role:'status'});
+    const copy = async () => {
+      try { await navigator.clipboard.writeText(url); status.textContent = 'Enlace copiado.'; }
+      catch (_) { status.textContent = 'No se pudo copiar. Mantén el dedo sobre el enlace para copiarlo.'; }
+    };
+    return el('div', {class:'share'}, el('h3', {}, title), el('p', {class:'note'}, text),
+      el('p', {class:'code'}, url), extra || null,
+      el('div', {class:'two'},
+        el('button', {type:'button', class:'primary', onclick:async () => {
+          if (!navigator.share) return copy();
+          try { await navigator.share({title:'Agenda MMM Ginebra', url}); }
+          catch (err) { if (err.name !== 'AbortError') copy(); }
+        }}, 'Compartir'),
+        el('button', {type:'button', class:'secondary', onclick:copy}, 'Copiar')),
+      status);
+  };
+  const base = location.origin + location.pathname;
+  dlg.dataset.mode = 'people';
+  openSheet('Personas', form, el('h3', {}, 'Pueden hacer cambios'), list,
+    el('h3', {class:'turnhead'}, 'Compartir'),
+    share('Enlace del equipo', 'Solo para las personas de la lista. Sirve para entrar o crear su cuenta.', base + '?equipo=1'),
+    share('Enlace para los hermanos', 'Solo para ver el calendario. No necesitan cuenta.', base,
+      el('img', {class:'qr', src:'qr.png', alt:'Código QR para ver el calendario'})));
+  unsubPeople?.();
+  unsubPeople = F.onSnapshot(F.collection(db, 'editors'), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache) return;
+    people.clear();
+    snap.docs.forEach(d => { if (d.id !== me) people.set(d.id, str(d.data().name) || d.id); });
+    list.replaceChildren(...(people.size ? [...people].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(row)
+      : [el('p', {class:'note'}, 'Todavía no has añadido a nadie.')]));
+  }, () => list.replaceChildren(el('p', {class:'error'}, 'No se pudo leer la lista.')));
+}
+
 // Al cerrar la ventana no queda nada escrito ni ningún programa en la página.
-dlg.addEventListener('close', () => { if (!dlg.open) $('sheet').replaceChildren(); });
+dlg.addEventListener('close', () => {
+  if (dlg.open) return;
+  $('sheet').replaceChildren();
+  unsubPeople?.(); unsubPeople = null;
+});
 
 /* ---------- Controles ---------- */
 let toastTimer;

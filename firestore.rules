@@ -4,10 +4,29 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Responsable = existe el documento editors/{su UID}.
+    // Solo cuenta un correo confirmado.
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    // Encargado = existe admins/{su correo en minúsculas}.
+    function isAdmin() {
+      return verified() && exists(/databases/$(database)/documents/admins/$(myEmail()));
+    }
+    // Responsable = está en la lista editors, o es encargado.
     function isEditor() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/editors/$(request.auth.uid));
+      return verified()
+        && (exists(/databases/$(database)/documents/editors/$(myEmail())) || isAdmin());
+    }
+    function isMine(email) {
+      return request.auth != null && request.auth.token.email.lower() == email;
+    }
+    function validPerson(p) {
+      return p.keys().hasOnly(['name', 'addedAt']) && p.keys().hasAll(['name', 'addedAt'])
+        && p.name is string && p.name.size() > 0 && p.name.size() <= 60
+        && p.addedAt == request.time;
     }
 
     function shortText(m, key) {
@@ -57,11 +76,18 @@ service cloud.firestore {
         && !('program' in getAfter(/databases/$(database)/documents/events/$(eventId)).data);
     }
 
-    // La lista de responsables solo se cambia a mano en la consola de Firebase.
-    // Cada persona puede comprobar únicamente su propio documento.
-    match /editors/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
+    // Encargados: solo se crean a mano en la consola de Firebase.
+    match /admins/{email} {
+      allow get: if isMine(email);
       allow list, write: if false;
+    }
+
+    // Lista de responsables: la maneja el encargado desde la página («Personas»).
+    match /editors/{email} {
+      allow get: if isMine(email) || isAdmin();
+      allow list, delete: if isAdmin();
+      allow create: if isAdmin() && email == email.lower() && validPerson(request.resource.data);
+      allow update: if false;
     }
   }
 }
