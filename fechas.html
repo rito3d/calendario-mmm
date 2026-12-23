@@ -4,57 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#F3F1FB">
+<meta name="theme-color" content="#EEEEFB">
 <title>Fechas · Iglesia MMM Ginebra</title>
 <meta name="description" content="Fechas con actividades en la Iglesia MMM Ginebra">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
 /* Página sencilla: solo las fechas con actividades. Letra nunca menor de 18px. */
-:root{color-scheme:light;--ink:#161326;--muted:#55506B;--bg:#F3F1FB;--violet:#5B3FD6;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif}
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/jakarta-500.woff2) format('woff2')}
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/jakarta-600.woff2) format('woff2')}
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/jakarta-700.woff2) format('woff2')}
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/jakarta-800.woff2) format('woff2')}
+:root{color-scheme:light;--ink:#0B0F2E;--muted:#4C5074;--bg:#EEEEFB;--violet:#5B52E0;--grad:linear-gradient(150deg,#6E69F4,#544AE0);
+--glass:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.62));--shadow:0 10px 26px rgba(91,96,180,.13),inset 0 1px 0 #fff;--sans:'Jakarta',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:400 20px/1.4 var(--sans);overflow-wrap:anywhere}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 20px/1.45 var(--sans);overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background:radial-gradient(260px 300px at -8% 47%,rgba(128,158,255,.40),transparent 72%),radial-gradient(280px 320px at 108% 40%,rgba(184,140,255,.36),transparent 72%),radial-gradient(330px 240px at 90% 96%,rgba(150,150,255,.30),transparent 70%),radial-gradient(300px 220px at 5% 0,rgba(190,200,255,.40),transparent 70%),var(--bg)}
 header,main{max-width:640px;margin:0 auto;padding-left:16px;padding-right:16px}
-header{padding-top:calc(24px + env(safe-area-inset-top))}
-h1{margin:0;font-size:32px;font-weight:500;line-height:1.15}
-header p{margin:4px 0 0;font-size:18px;color:var(--muted)}
+header{display:flex;align-items:center;gap:12px;padding-top:calc(24px + env(safe-area-inset-top));padding-left:20px}
+header div{flex:1;min-width:0}
+h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2}
+header p{margin:6px 0 0;font-size:18px;color:var(--muted)}
+.avatar{flex:none;width:104px;height:104px;filter:drop-shadow(0 10px 18px rgba(110,110,230,.3))}
 main{padding-top:16px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
-.state{background:#fff;border-radius:22px;padding:18px 16px;margin:0 0 16px;text-align:center;font-size:21px}
+.state{background:#fff;border-radius:28px;padding:20px 18px;margin:0 0 16px;text-align:center;font-size:21px;box-shadow:var(--shadow)}
 .state p{margin:0}
-.state button{margin-top:12px;min-height:56px;padding:0 28px;border:0;border-radius:28px;background:var(--violet);color:#fff;font:500 20px var(--sans);cursor:pointer}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-h2{margin:24px 4px 4px;font-size:26px;font-weight:500;line-height:1.2}
+.state button{margin-top:12px;min-height:56px;padding:0 28px;border:0;border-radius:28px;background:var(--grad);color:#fff;font:700 20px var(--sans);cursor:pointer;box-shadow:0 10px 18px rgba(96,86,232,.35)}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+h2{margin:28px 6px 4px;font-size:26px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
 h2:first-child{margin-top:4px}
 ol,ul{list-style:none;margin:0;padding:0}
-.date{margin-top:14px}
-h3{display:flex;align-items:baseline;gap:8px;margin:0 4px 8px;font-weight:500;line-height:1.2}
+.date{margin-top:16px}
+h3{display:flex;align-items:baseline;gap:8px;margin:0 6px 8px;font-weight:700;line-height:1.2}
 h3 span{font-size:20px}
-h3 b{font-size:28px;font-weight:600}
-.today h3{display:inline-flex;margin-left:0;background:var(--ink);color:#fff;border-radius:22px;padding:6px 18px}
-.date li{background:#FFCEC2;border-radius:22px;padding:16px;min-width:0}
+h3 b{font-size:28px;font-weight:800}
+.today h3{display:inline-flex;margin-left:0;background:var(--grad);color:#fff;border-radius:24px;padding:7px 20px;box-shadow:0 10px 18px rgba(96,86,232,.35)}
+.date li{--card:#9094B4;background:var(--glass);border:1px solid #fff;border-left:9px solid var(--card);box-shadow:var(--shadow);border-radius:26px;padding:16px 18px;min-width:0}
 .date li+li{margin-top:10px}
-.date li.cena{background:#F6B8EA}
-.date li.vig{background:#FFD43B}
-.date li.no{background:#D5D5CC}
-.date li.dom{background:#CDBBFF}
-.date li.culto{background:#9CCBFF}
-.date li.mis{background:#A6E8B8}
-.date li.cus{background:#FFC98A}
+.date li.cena{--card:#8062EE;background:#EDE7FD}
+.date li.vig{--card:#4F86F7;background:#E2ECFE}
+.date li.no{--card:#FB8078;background:#FEE7E4}
+.date li.dom{--card:#C45FD0}
+.date li.culto{--card:#2FA0D8}
+.date li.mis{--card:#35B27C}
+.date li.cus{--card:#EC9A3C}
 .date li p{margin:4px 0 0}
-li p.title{margin:0;font-size:23px;font-weight:600;line-height:1.25}
-.range{font-weight:600}
+li p.title{margin:0;font-size:23px;font-weight:800;letter-spacing:-.3px;line-height:1.3}
+.range{font-weight:700}
 .soc+.soc{margin-left:6px}
-.soc{display:inline-block;padding:4px 14px;border-radius:16px;background:#fff;font-size:18px}
+.soc{display:inline-block;padding:4px 14px;border-radius:16px;background:#fff;font-size:18px;font-weight:600;box-shadow:0 2px 8px rgba(91,96,180,.14)}
+@media (max-width:359px){.avatar{width:76px;height:76px}h1{font-size:27px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Iglesia MMM Ginebra</h1>
-  <p>Fechas con actividades</p>
+  <div>
+    <h1>Iglesia MMM Ginebra</h1>
+    <p>Fechas con actividades</p>
+  </div>
+  <svg class="avatar" aria-hidden="true" viewBox="0 0 120 120"><defs><linearGradient id="chbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c9d4ff"/><stop offset=".55" stop-color="#8f9bf7"/><stop offset="1" stop-color="#b58cf6"/></linearGradient><clipPath id="chclip"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#chclip)"><rect width="120" height="120" fill="url(#chbg)"/><circle cx="92" cy="30" r="9" fill="#fff" opacity=".55"/><path d="M14 38q4-8 12-4 6-5 11 4z" fill="#fff" opacity=".55"/><path d="M-5 104q35-18 70-6t60-4v30H-5z" fill="#6f74e6" opacity=".55"/><path d="M22 76l20-11v37H22zM98 76 78 65v37h20z" fill="#e4e7ff"/><path d="M19 77l23-14v7L22 82zM101 77 78 63v7l20 12z" fill="#6357d8"/><path d="M40 102V58l20-17 20 17v44z" fill="#fff"/><path d="M36 60 60 39l24 21-3 4-21-18-21 18z" fill="#5446cc"/><path d="M53 42V30l7-9 7 9v12l-7-5z" fill="#fff"/><path d="M51 31 60 19l9 12-2.500 2-6.500-9-6.500 9z" fill="#5446cc"/><path d="M60 8v12M55.500 12h9" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><circle cx="60" cy="62" r="6" fill="#8f9bf7"/><path d="M60 56v12M54 62h12" stroke="#fff" stroke-width="1.600"/><path d="M51 102V85a9 9 0 0 1 18 0v17z" fill="#5446cc"/><path d="M27 86a3.500 3.500 0 0 1 7 0v9h-7zM86 86a3.500 3.500 0 0 1 7 0v9h-7z" fill="#8f9bf7"/><path d="M-5 108q40-12 70-6t60-2v25H-5z" fill="#eef0ff"/><path d="M54 102h12l9 20H45z" fill="#cfd4fb"/></g></svg>
 </header>
 <main>
   <div class="state" id="state" role="status"><p>Cargando…</p></div>

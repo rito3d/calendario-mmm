@@ -5,7 +5,7 @@ Dirección del calendario: **https://rito3d.github.io/calendario-mmm/**
 - La iglesia solo abre la dirección o escanea el código QR. **No necesita cuenta.**
 - Página sencilla, **solo las fechas con actividades** (letra grande, sin cuenta):
   https://rito3d.github.io/calendario-mmm/fechas.html
-- Los responsables tocan **«Entrar (responsables)»**, abajo del calendario.
+- Los responsables tocan **Perfil** (abajo a la derecha) y luego **«Entrar (responsables)»**.
 - Hoja para imprimir con el QR: https://rito3d.github.io/calendario-mmm/qr.html
 
 Todo se hace desde el navegador. Se hace **una sola vez**.
@@ -79,7 +79,7 @@ Si ya tenías la página publicada, vuelve a **copiar y publicar las reglas** (p
 5. Vuelve a la página y toca **Ya lo confirmé**.
 
 ### Las demás personas (desde la página)
-1. El encargado entra, toca **Personas** (abajo del calendario) y escribe nombre y correo.
+1. El encargado entra, toca **Perfil → Personas** y escribe nombre y correo.
    Ahí mismo elige su permiso para el programa del culto (ver más abajo).
 2. Toca **Compartir** y le envía el enlace de **Invitar a un responsable**.
 3. Cada persona toca **Crear mi cuenta**, abre el enlace de su correo y toca **Ya lo confirmé**.
@@ -93,7 +93,7 @@ En **Personas**, cada persona tiene una de estas opciones:
 El encargado **tampoco lo ve** hasta que lo elija en **Personas → Tu permiso**.
 
 ### Compartir (cualquier responsable)
-En **Compartir** (abajo del calendario) hay tres cosas:
+En **Perfil → Compartir** hay tres cosas:
 1. **Invitar a un responsable** (antes, el encargado añade su correo en **Personas**).
 2. **Enlace sencillo para hermanos**: abre `fechas.html`, para quien no sabe escanear el QR.
 3. **Código QR**: abre el calendario completo. Se puede descargar, compartir o imprimir.
@@ -106,8 +106,9 @@ Nadie debe confirmar un correo de cuenta que no haya creado.
 
 ## Uso diario (responsables)
 
-- Vistas: **Semana** (la primera que se abre), **Mes**, **Turnos**, **Día** y **Lista**.
-- **Nuevo** (en el celular, el botón **+**) para añadir una actividad.
+- Se abre en **Inicio**: el próximo culto y las próximas fechas. Abajo están **Calendario** (Mes, Semana, Día, Lista),
+  **Turnos** y **Perfil** (entrar, salir, Compartir, Personas y filtros).
+- El botón **+** (solo responsables) añade una actividad.
 - Toca una actividad para **Editar** o **Eliminar**.
 - El programa del culto puede ser **Todos** o **Solo quienes tienen permiso**.
 - **Copiar programa** lo copia como texto para enviarlo. **Pegar** (solo quien escribe) rellena
