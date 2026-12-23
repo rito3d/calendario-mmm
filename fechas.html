@@ -166,7 +166,7 @@ async function showVerse() {
     const {versiculoDelDia} = await import('./versiculos.js');
     const {ref, text} = versiculoDelDia(today);
     $('verse').replaceChildren(el('div', {class:'vh'}, circle(null, 'book'), el('h2', {}, 'Versículo de hoy')),
-      el('p', {}, `«${text}»`), el('small', {}, ref + ' ', el('span', {}, '(Reina-Valera 1909)')));
+      el('p', {}, `«${text}»`), el('small', {}, ref));
     $('verse').hidden = false;
   } catch (_) {}   // sin el archivo, la página sigue mostrando las fechas
 }

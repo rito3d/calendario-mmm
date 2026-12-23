@@ -1588,7 +1588,7 @@ function renderVerse() {
   if (!verseOf) return;
   const {ref, text} = verseOf(zoned(new Date()).date);
   $('vtext').textContent = `«${text}»`;
-  $('vref').textContent = `${ref} (Reina-Valera 1909)`;
+  $('vref').textContent = ref;
   $('vtext').hidden = $('vref').hidden = false;
 }
 import('./versiculos.js').then(m => { verseOf = m.versiculoDelDia; renderVerse(); }).catch(() => {});
