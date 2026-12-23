@@ -21,7 +21,7 @@
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.35 var(--sans);overflow-x:hidden}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:disabled{opacity:.55;cursor:default}
 button,a.secondary{transition:transform .14s var(--ease-out)}
@@ -191,7 +191,12 @@ dialog::backdrop{background:rgba(12,12,18,.55)}
 .close{width:44px;height:44px;border-radius:22px;background:var(--soft);display:grid;place-items:center;flex:none}
 label,legend{display:block;font-weight:500;font-size:13px;margin-bottom:5px;color:var(--muted)}
 input,select{width:100%;min-width:0;min-height:48px;border:1px solid transparent;border-radius:13px;padding:0 14px;background:var(--soft);font-size:16px}
-input:focus,select:focus{border-color:var(--ink);background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);background:#fff}
+textarea{display:block;width:100%;min-width:0;border:1px solid transparent;border-radius:13px;padding:12px 14px;background:var(--soft);font-size:16px;resize:vertical;margin:0 0 10px}
+.copyprog{margin:0 0 12px}
+.copybox:not(:empty){margin-top:10px}
+.program .secondary{margin-top:12px}
+.person select{flex:1 1 100%}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none}
 .field{margin-bottom:12px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -425,7 +430,7 @@ const stamp = (d, t) => Date.parse(`${d}T${t}:00Z`);
 /* =====================================================================
    CAPA DE DATOS (Firebase). Dos colecciones:
    events/{id}            lo que ve todo el mundo
-   private_programs/{id}  programas «Solo responsables» (mismo id)
+   private_programs/{id}  programas «Solo quienes tienen permiso» (mismo id)
    El programa privado solo vive en memoria: nunca se copia a "events"
    ni se guarda en el dispositivo.
    ===================================================================== */
@@ -434,7 +439,10 @@ let fb = null;              // {F, A, db, auth} cuando hay conexión configurada
 let events = [];
 let phase = 'loading';      // loading | ok | offline | error | unconfigured | badconfig
 let loaded = false;         // ¿hay datos leídos que mostrar?
-let canEdit = false;        // responsable confirmado y con los programas leídos
+let canEdit = false;        // responsable confirmado (no depende de los programas)
+// Permiso del programa en editors/{correo}: 'no' | 'ver' | 'escribir'.
+let progLevel = 'no';
+let canReadProg = false, canWriteProg = false;
 let lastError = null;
 let user = null, isEditor = false, isAdmin = false, notEditor = false, privReady = false;
 let publicDocs = [], privates = new Map();
@@ -466,15 +474,21 @@ function toEvent([id, d]) {
     id, title, type:typeOf(title), place:str(d.place), society:SOCS.includes(d.society) ? d.society : '',
     allDay, date, endDate, lastDay, start:allDay ? '' : start, end:allDay ? '' : end,
     long:!allDay && stamp(endDate, end) - stamp(date, start) >= 864e5,
-    program:cleanProgram(d.program), programPrivate:canEdit ? privates.get(id) || null : null
+    program:cleanProgram(d.program), programPrivate:canReadProg ? privates.get(id) || null : null
   };
 }
 
 function build() {
-  const next = isEditor && privReady;
-  // Si se pierde el permiso, se cierra lo que estuviera abierto con datos de responsable.
-  if (canEdit && !next && $('dlg').open) $('dlg').close();
-  canEdit = next;
+  const read = isEditor && progLevel !== 'no' && privReady;
+  const write = read && progLevel === 'escribir';
+  // Si se pierde un permiso, se cierra lo abierto y se borra lo que hubiera escrito en la página.
+  const lostEdit = canEdit && !isEditor;
+  const lostProg = (canReadProg && !read) || (canWriteProg && !write);
+  if ($('dlg').open && (lostEdit || (lostProg && ['detail','form'].includes($('dlg').dataset.mode)))) {
+    $('dlg').close();
+    $('sheet').replaceChildren();
+  }
+  canEdit = isEditor; canReadProg = read; canWriteProg = write;
   events = publicDocs.map(toEvent).filter(Boolean);
   refresh();
 }
@@ -525,7 +539,8 @@ function listenPrivate() {
     build();
   }, () => {
     stopPrivate(); build();
-    toast('No se pudieron leer los programas privados. Recarga la página.');
+    // Si fue porque se quitó el permiso, no hay nada que avisar.
+    setTimeout(() => { if (progLevel !== 'no' && !unsubPriv) toast('No se pudieron leer los programas privados. Recarga la página.'); }, 2000);
   });
 }
 
@@ -534,7 +549,7 @@ async function onUser(u) {
   const run = ++userRun;
   unsubRoles.forEach(f => f()); unsubRoles = [];
   stopPrivate();
-  user = u; isEditor = false; isAdmin = false; notEditor = false;
+  user = u; isEditor = false; isAdmin = false; notEditor = false; progLevel = 'no';
   build();
   if (!u || !u.emailVerified) return;
   // Recién confirmado el correo, el permiso guardado puede ser antiguo: se pide uno nuevo.
@@ -548,20 +563,22 @@ async function onUser(u) {
     isEditor = isAdmin || found.editors === true;
     notEditor = found.admins === false && found.editors === false;
     if (!isAdmin && dlg.open && dlg.dataset.mode === 'people') dlg.close();
+    // El encargado no ve el programa por serlo: cuenta solo lo que diga su ficha en editors.
+    progLevel = found.editors === true && ['ver','escribir'].includes(found.programa) ? found.programa : 'no';
     if (isEditor) {
       announce = false;
       if (dlg.open && ['verify','wait'].includes(dlg.dataset.mode)) { dlg.close(); toast('Ya puedes hacer cambios'); }
-      listenPrivate();
-    } else if (notEditor) {
-      stopPrivate();
     }
+    if (isEditor && progLevel !== 'no') listenPrivate(); else stopPrivate();
     build();
     if (notEditor && (announce || (dlg.open && dlg.dataset.mode === 'verify'))) { announce = false; openAccount(); }
   };
   unsubRoles = ['admins','editors'].map(c => F.onSnapshot(F.doc(db, c, u.email.toLowerCase()), {includeMetadataChanges:true}, snap => {
     if (snap.metadata.fromCache) return;
-    found[c] = snap.exists(); apply();
-  }, () => { found[c] = false; apply(); }));
+    found[c] = snap.exists();
+    if (c === 'editors') found.programa = found[c] ? snap.data().programa : undefined;
+    apply();
+  }, () => { found[c] = false; if (c === 'editors') found.programa = undefined; apply(); }));
 }
 
 async function connect() {
@@ -949,6 +966,74 @@ function renderTurns() {
     ...block('Próximos', coming, 'No hay fechas anotadas.'), ...block('Ya pasaron', past, 'Todavía no hay fechas pasadas.'));
 }
 
+/* ---------- Programa del culto: copiar y pegar ---------- */
+// Texto sencillo, para enviarlo por mensaje y volver a pegarlo.
+function programText(title, date, values) {
+  const head = [title, date ? `${longDate(parse(date))} de ${date.slice(0,4)}` : ''].filter(Boolean).join(' — ');
+  return [head, ...FIELDS.map(([k, label]) => `${label}: ${values[k] || ''}`.trim())].filter(Boolean).join('\n');
+}
+// Lee «Etiqueta: valor». Sin importar acentos ni mayúsculas; lo demás se ignora.
+const PROG_ALIAS = {predicador:'predica', ofrendas:'ofrenda'};
+function parseProgram(text) {
+  const out = {};
+  for (const line of String(text).split(/\r\n|\r|\n/)) {
+    const m = line.match(/^[\s*_•·>\-–]*([^:：*_]{3,20}?)[\s*_]*[:：](.*)$/);
+    if (!m) continue;
+    const name = norm(m[1].trim());
+    const key = FIELDS.find(([, label]) => norm(label) === name)?.[0] || (Object.hasOwn(PROG_ALIAS, name) ? PROG_ALIAS[name] : null);
+    const value = m[2].replace(/^[\s*_]+|[\s*_]+$/g, '').slice(0, 200).replace(/[\uD800-\uDBFF]$/, '');
+    if (key && value) out[key] = value;
+  }
+  return out;
+}
+const pasteArea = (label, extra = {}) => el('textarea', {rows:'7', 'aria-label':label, ...extra});
+
+// Botón «Copiar programa»; si el teléfono no deja, se muestra el texto para copiarlo a mano.
+function copyButton(getText, status) {
+  return el('button', {type:'button', class:'secondary', onclick:async () => {
+    const text = getText();
+    try {
+      await navigator.clipboard.writeText(text);
+      status.replaceChildren(el('p', {class:'note'}, 'Programa copiado.'));
+    } catch (_) {
+      const area = pasteArea('Texto del programa', {readonly:''});
+      area.value = text;
+      status.replaceChildren(el('p', {class:'note'}, 'No se pudo copiar solo. Mantén el dedo sobre el texto y toca «Copiar».'), area);
+      area.select();
+    }
+  }}, 'Copiar programa');
+}
+
+// «Pegar» y «Copiar programa» del formulario.
+function programTools(inputs, getText) {
+  const status = el('div', {class:'copybox', role:'status'});
+  const say = text => status.replaceChildren(el('p', {class:'note'}, text));
+  const apply = found => {
+    const keys = Object.keys(found);
+    keys.forEach(k => { inputs[k].value = found[k]; });
+    say(`Se ${keys.length === 1 ? 'rellenó 1 campo' : `rellenaron ${keys.length} campos`}. Revisa y guarda.`);
+  };
+  const manual = message => {
+    const area = pasteArea('Pega aquí el programa');
+    const error = el('p', {class:'error', role:'alert'});
+    status.replaceChildren(el('p', {class:'note'}, message), area, error,
+      el('button', {type:'button', class:'secondary', onclick:() => {
+        const found = parseProgram(area.value);
+        if (Object.keys(found).length) apply(found);
+        else error.textContent = 'No se reconoció nada. Cada línea debe ser como «Dirige: nombre».';
+      }}, 'Aplicar'));
+    area.focus();
+  };
+  const paste = el('button', {type:'button', class:'secondary', onclick:async () => {
+    let text = '';
+    try { text = await navigator.clipboard.readText(); } catch (_) {}
+    if (!paste.isConnected) return;
+    const found = parseProgram(text);
+    if (Object.keys(found).length) apply(found);
+    else manual('Mantén el dedo en el cuadro, toca «Pegar» y después «Aplicar».');
+  }}, 'Pegar');
+  return el('div', {class:'copyprog'}, el('div', {class:'two'}, copyButton(getText, status), paste), status);
+}
 /* ---------- Ventana ---------- */
 const dlg = $('dlg');
 function openSheet(title, ...content) {
@@ -994,14 +1079,16 @@ function openForm(id, date, start) {
   const submit = el('button', {type:'submit', class:'primary'}, e ? 'Guardar cambios' : 'Añadir');
 
   // Programa del culto
+  const writer = canWriteProg;
   const inputs = Object.fromEntries(FIELDS.map(([k]) => [k, el('input', {id:'f-p-'+k, name:k, type:'text', maxlength:'200', autocomplete:'off'})]));
   const radio = (value, text) => { const i = el('input', {type:'radio', name:'vis', value}); return {i, node:el('label', {}, i, el('span', {}, text))}; };
-  const rPub = radio('pub', 'Todos'), rPriv = radio('priv', 'Solo responsables');
+  const rPub = radio('pub', 'Todos'), rPriv = radio('priv', 'Solo quienes tienen permiso');
   const initVis = e && Object.keys(e.program).length ? 'pub' : 'priv';
   (initVis === 'priv' ? rPriv : rPub).i.checked = true;
   const initValues = e?.programPrivate || e?.program || {};
   FIELDS.forEach(([k]) => { inputs[k].value = initValues[k] || ''; });
   const prog = el('details', {class:'prog'}, el('summary', {}, 'Programa del culto (opcional)'),
+    programTools(inputs, () => programText(fTitle.value.trim(), fDate.value, values())),
     ...FIELDS.map(([k, label]) => field('p-'+k, label, inputs[k])),
     el('fieldset', {}, el('legend', {}, 'Visible para'), el('div', {class:'types'}, rPub.node, rPriv.node)));
   if (Object.keys(initValues).length) prog.open = true;
@@ -1022,7 +1109,7 @@ function openForm(id, date, start) {
     el('div', {class:'two'}, field('date', 'Empieza', fDate), field('endDate', 'Termina', fEndDate)),
     times,
     field('place', 'Lugar', fPlace),
-    prog,
+    writer ? prog : null,
     error, submit);
 
   // La sociedad sigue al título mientras no se elija a mano ni esté escrita en el evento.
@@ -1070,7 +1157,7 @@ function openForm(id, date, start) {
       }
     }
     const program = values();
-    if (sigValues(program) !== sigValues(initValues) || (Object.keys(program).length && vis() !== initVis)) { v.program = program; v.visibility = vis(); }
+    if (writer && (sigValues(program) !== sigValues(initValues) || (Object.keys(program).length && vis() !== initVis))) { v.program = program; v.visibility = vis(); }
     saving = true; submit.disabled = true; error.hidden = true; submit.textContent = 'Guardando…';
     try {
       const changed = await saveEvent(e, v);
@@ -1092,10 +1179,12 @@ function openForm(id, date, start) {
   if (!e && matchMedia('(min-width:1000px)').matches) fTitle.focus();
 }
 
-function programCard(values, isPrivate) {
+function programCard(values, isPrivate, e) {
+  const status = el('div', {class:'copybox', role:'status'});
   return el('section', {class:'program'},
-    el('h3', {}, 'Programa del culto', el('span', {class:'chip'}, icon(isPrivate ? 'lock' : 'people', 13), isPrivate ? 'Solo responsables' : 'Visible para todos')),
-    el('dl', {}, ...FIELDS.filter(([k]) => values[k]).flatMap(([k, label]) => [el('dt', {}, label), el('dd', {}, values[k])])));
+    el('h3', {}, 'Programa del culto', el('span', {class:'chip'}, icon(isPrivate ? 'lock' : 'people', 13), isPrivate ? 'Solo con permiso' : 'Visible para todos')),
+    el('dl', {}, ...FIELDS.filter(([k]) => values[k]).flatMap(([k, label]) => [el('dt', {}, label), el('dd', {}, values[k])])),
+    copyButton(() => programText(e.title, e.date, values), status), status);
 }
 
 function openDetail(id) {
@@ -1104,8 +1193,8 @@ function openDetail(id) {
   const status = el('div', {class:'status', role:'status'});
   const actions = el('div', {class:'stack'});
   const programs = el('div', {}, ...[
-    e.programPrivate ? programCard(e.programPrivate, true) : null,
-    Object.keys(e.program).length ? programCard(e.program, false) : null
+    e.programPrivate ? programCard(e.programPrivate, true, e) : null,
+    Object.keys(e.program).length ? programCard(e.program, false, e) : null
   ].filter(Boolean));
   const normal = () => actions.replaceChildren(
     el('button', {type:'button', class:'primary', onclick:() => exportIcs(e, status)}, 'Añadir a mi teléfono'),
@@ -1375,6 +1464,8 @@ function openShare() {
 }
 
 /* ---------- Personas (solo el encargado) ---------- */
+const PROG_LEVELS = [['no','No ve el programa'],['ver','Puede ver'],['escribir','Puede ver y escribir']];
+const levelOf = d => ['ver','escribir'].includes(d?.programa) ? d.programa : 'no';
 let unsubPeople = null;
 function openPeople() {
   if (!isAdmin) return;
@@ -1385,6 +1476,24 @@ function openPeople() {
   const email = el('input', {id:'f-person', type:'email', autocomplete:'off', autocapitalize:'none', spellcheck:'false'});
   const error = el('p', {class:'error', role:'alert'});
   const add = el('button', {type:'submit', class:'primary'}, 'Añadir persona');
+  // Selector del permiso sobre el programa del culto.
+  const level = (id, value) => {
+    const s = el('select', {id}, ...PROG_LEVELS.map(([v, text]) => el('option', {value:v}, text)));
+    s.value = value;
+    return s;
+  };
+  const newLevel = level('f-programa', 'no');
+  let mine = null;            // mi propia ficha en editors, si existe
+  const mineLevel = level('f-mine', 'no');
+  mineLevel.disabled = true;
+  mineLevel.addEventListener('change', async () => {
+    const value = mineLevel.value;
+    mineLevel.disabled = true;
+    const ref = F.doc(db, 'editors', me);
+    const ok = await write(b => mine ? b.update(ref, {programa:value}) : b.set(ref, {name:'Encargado', addedAt:F.serverTimestamp(), programa:value}), 'Permiso guardado');
+    if (!ok) mineLevel.value = levelOf(mine);
+    mineLevel.disabled = false;
+  });
   const list = el('div', {class:'people'}, el('p', {class:'note'}, 'Cargando…'));
   const write = async (change, done) => {
     error.textContent = '';
@@ -1400,11 +1509,19 @@ function openPeople() {
       return false;
     }
   };
-  const row = ([id, who]) => {
+  const row = ([id, {name:who, programa}]) => {
     const box = el('div', {class:'person'});
+    const pick = level('p-' + id, programa);
+    pick.setAttribute('aria-label', `Programa del culto: permiso de ${who}`);
+    pick.addEventListener('change', async () => {
+      pick.disabled = true;
+      if (!await write(b => b.update(F.doc(db, 'editors', id), {programa:pick.value}), 'Permiso guardado')) pick.value = programa;
+      pick.disabled = false;
+    });
     const normal = () => box.replaceChildren(
       el('div', {}, el('strong', {}, who), el('small', {}, id)),
-      el('button', {type:'button', class:'danger', onclick:ask}, 'Quitar'));
+      el('button', {type:'button', class:'danger', onclick:ask}, 'Quitar'),
+      pick);
     const ask = () => box.replaceChildren(
       el('p', {class:'error'}, `¿Quitar a ${who}? Ya no podrá hacer cambios.`),
       el('button', {type:'button', class:'danger solid', onclick:() => write(b => b.delete(F.doc(db, 'editors', id)), 'Persona quitada')}, 'Sí, quitar'),
@@ -1415,6 +1532,7 @@ function openPeople() {
   const form = el('form', {novalidate:''},
     el('div', {class:'field'}, el('label', {for:'f-name'}, 'Nombre'), name),
     el('div', {class:'field'}, el('label', {for:'f-person'}, 'Correo'), email),
+    el('div', {class:'field'}, el('label', {for:'f-programa'}, 'Programa del culto'), newLevel),
     error, add);
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
@@ -1426,17 +1544,26 @@ function openPeople() {
       : people.has(id) ? 'Ese correo ya está en la lista.' : '';
     if (bad) return error.textContent = bad;
     add.disabled = true;
-    if (await write(b => b.set(F.doc(db, 'editors', id), {name:who, addedAt:F.serverTimestamp()}), 'Persona añadida')) name.value = email.value = '';
+    if (await write(b => b.set(F.doc(db, 'editors', id), {name:who, addedAt:F.serverTimestamp(), programa:newLevel.value}), 'Persona añadida')) { name.value = email.value = ''; newLevel.value = 'no'; }
     add.disabled = false;
   });
   dlg.dataset.mode = 'people';
-  openSheet('Personas', form, el('h3', {}, 'Pueden hacer cambios'), list);
+  openSheet('Personas', form,
+    el('h3', {}, 'Tu permiso'),
+    el('div', {class:'field'}, el('label', {for:'f-mine'}, 'Programa del culto, para tu cuenta'), mineLevel),
+    el('h3', {}, 'Pueden hacer cambios'), list);
   unsubPeople?.();
   unsubPeople = F.onSnapshot(F.collection(db, 'editors'), {includeMetadataChanges:true}, snap => {
     if (snap.metadata.fromCache) return;
     people.clear();
-    snap.docs.forEach(d => { if (d.id !== me) people.set(d.id, str(d.data().name) || d.id); });
-    list.replaceChildren(...(people.size ? [...people].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(row)
+    mine = null;
+    snap.docs.forEach(d => {
+      if (d.id === me) mine = d.data();
+      else people.set(d.id, {name:str(d.data().name) || d.id, programa:levelOf(d.data())});
+    });
+    mineLevel.value = levelOf(mine);
+    mineLevel.disabled = false;
+    list.replaceChildren(...(people.size ? [...people].sort((a, b) => a[1].name.localeCompare(b[1].name, 'es')).map(row)
       : [el('p', {class:'note'}, 'Todavía no has añadido a nadie.')]));
   }, () => list.replaceChildren(el('p', {class:'error'}, 'No se pudo leer la lista.')));
 }

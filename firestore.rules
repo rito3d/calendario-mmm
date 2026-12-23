@@ -20,11 +20,25 @@ service cloud.firestore {
       return verified()
         && (exists(/databases/$(database)/documents/editors/$(myEmail())) || isAdmin());
     }
+    // Permiso del programa del culto: campo «programa» de editors/{correo}
+    // ('no', 'ver' o 'escribir'). Ser encargado no lo da por sí solo.
+    function programLevel() {
+      return verified() && exists(/databases/$(database)/documents/editors/$(myEmail()))
+        ? get(/databases/$(database)/documents/editors/$(myEmail())).data.get('programa', 'no')
+        : 'no';
+    }
+    function canSeeProgram() {
+      return programLevel() in ['ver', 'escribir'];
+    }
+    function canWriteProgram() {
+      return programLevel() == 'escribir';
+    }
     function isMine(email) {
       return request.auth != null && request.auth.token.email.lower() == email;
     }
     function validPerson(p) {
-      return p.keys().hasOnly(['name', 'addedAt']) && p.keys().hasAll(['name', 'addedAt'])
+      return p.keys().hasOnly(['name', 'addedAt', 'programa']) && p.keys().hasAll(['name', 'addedAt'])
+        && p.get('programa', 'no') in ['no', 'ver', 'escribir']
         && p.name is string && p.name.size() > 0 && p.name.size() <= 60
         && p.addedAt == request.time;
     }
@@ -61,15 +75,22 @@ service cloud.firestore {
     // El calendario: lo lee cualquiera, lo cambian los responsables.
     match /events/{eventId} {
       allow read: if true;
-      allow create, update: if isEditor() && validEvent(request.resource.data);
+      // El programa público solo lo pone, cambia o quita quien puede escribirlo.
+      allow create: if isEditor() && validEvent(request.resource.data)
+        && (!('program' in request.resource.data) || canWriteProgram());
+      allow update: if isEditor() && validEvent(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['program']) || canWriteProgram());
       allow delete: if isEditor();
     }
 
-    // Programas «Solo responsables».
+    // Programas «Solo quienes tienen permiso».
     match /private_programs/{eventId} {
-      allow read, delete: if isEditor();
+      allow read: if canSeeProgram();
+      // Quien no escribe solo puede borrarlo junto con su evento.
+      allow delete: if canWriteProgram()
+        || (isEditor() && !existsAfter(/databases/$(database)/documents/events/$(eventId)));
       // Solo si el evento existe y no tiene a la vez un programa público.
-      allow create, update: if isEditor()
+      allow create, update: if canWriteProgram()
         && request.resource.data.keys().hasOnly(['program'])
         && validProgram(request.resource.data.program)
         && existsAfter(/databases/$(database)/documents/events/$(eventId))
@@ -87,7 +108,10 @@ service cloud.firestore {
       allow get: if isMine(email) || isAdmin();
       allow list, delete: if isAdmin();
       allow create: if isAdmin() && email == email.lower() && validPerson(request.resource.data);
-      allow update: if false;
+      // Después solo se puede cambiar el permiso del programa.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['programa'])
+        && request.resource.data.programa in ['no', 'ver', 'escribir'];
     }
   }
 }

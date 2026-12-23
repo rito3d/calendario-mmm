@@ -80,8 +80,17 @@ Si ya tenías la página publicada, vuelve a **copiar y publicar las reglas** (p
 
 ### Las demás personas (desde la página)
 1. El encargado entra, toca **Personas** (abajo del calendario) y escribe nombre y correo.
+   Ahí mismo elige su permiso para el programa del culto (ver más abajo).
 2. Toca **Compartir** y le envía el enlace de **Invitar a un responsable**.
 3. Cada persona toca **Crear mi cuenta**, abre el enlace de su correo y toca **Ya lo confirmé**.
+
+### Quién ve el programa del culto
+En **Personas**, cada persona tiene una de estas opciones:
+- **No ve el programa** (lo normal): puede añadir y cambiar actividades, pero no ve el programa reservado.
+- **Puede ver**: por ejemplo, el pastor.
+- **Puede ver y escribir**: por ejemplo, la hermana responsable de la lista.
+
+El encargado **tampoco lo ve** hasta que lo elija en **Personas → Tu permiso**.
 
 ### Compartir (cualquier responsable)
 En **Compartir** (abajo del calendario) hay tres cosas:
@@ -100,7 +109,10 @@ Nadie debe confirmar un correo de cuenta que no haya creado.
 - Vistas: **Semana** (la primera que se abre), **Mes**, **Turnos**, **Día** y **Lista**.
 - **Nuevo** (en el celular, el botón **+**) para añadir una actividad.
 - Toca una actividad para **Editar** o **Eliminar**.
-- El programa del culto puede ser **Todos** o **Solo responsables**.
+- El programa del culto puede ser **Todos** o **Solo quienes tienen permiso**.
+- **Copiar programa** lo copia como texto para enviarlo. **Pegar** (solo quien escribe) rellena
+  las casillas con líneas como `Dirige: …`, `Lectura: …`, `Himno: …`, `Especial: …`, `Prédica: …`, `Ofrenda: …`.
+  Si el teléfono no deja pegar solo, aparece un cuadro para pegar a mano y tocar **Aplicar**.
   El título, la fecha, la hora, el lugar y la sociedad **los ve todo el mundo**.
 
 ## Pestaña «Turnos»
