@@ -8,6 +8,7 @@
 <title>Agenda MMM Ginebra</title>
 <meta name="description" content="Actividades de la Iglesia MMM Ginebra">
 <link rel="manifest" href="manifest.webmanifest">
+<script type="module" src="avisos.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Agenda MMM">
@@ -416,6 +417,7 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
   .sheet{padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.netnote{position:fixed;z-index:40;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:92%;padding:4px 14px;border-radius:20px;background:#2E2E31;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}
 </style>
 </head>
 <body>
@@ -456,6 +458,7 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
     <section id="listview" aria-label="Lista de eventos" hidden></section>
     <section id="turnsview" aria-label="Turnos por sociedad" hidden></section>
     <section id="profileview" aria-label="Perfil" hidden>
+<div data-avisos="app" hidden></div>
     <footer class="auth" id="auth" hidden></footer>
     <details class="more side">
       <summary>Filtros y quién dirige</summary>
@@ -475,6 +478,7 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
 </nav>
 
 <dialog id="dlg" aria-labelledby="dlgtitle"><div class="sheet" id="sheet"></div></dialog>
+<div class="netnote" id="netnote" role="status" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <noscript><p style="padding:20px">Para ver el calendario hay que activar JavaScript.</p></noscript>
 
@@ -573,8 +577,8 @@ const stamp = (d, t) => Date.parse(`${d}T${t}:00Z`);
    CAPA DE DATOS (Firebase). Dos colecciones:
    events/{id}            lo que ve todo el mundo
    private_programs/{id}  programas «Solo quienes tienen permiso» (mismo id)
-   El programa privado solo vive en memoria: nunca se copia a "events"
-   ni se guarda en el dispositivo.
+   El programa privado nunca se copia a "events". Para funcionar sin internet,
+   Firestore guarda una copia en el teléfono; al salir o perder el permiso se borra.
    ===================================================================== */
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 let fb = null;              // {F, A, db, auth} cuando hay conexión configurada
@@ -676,8 +680,9 @@ function listenAltar() {
   if (unsubAltar) return;
   const {F, db} = fb;
   let ready = false;
+  keepFlag('equipo');
   unsubAltar = F.onSnapshot(F.query(F.collection(db, 'altar'), F.where('date', '>=', SINCE)), {includeMetadataChanges:true}, snap => {
-    if (snap.metadata.fromCache && !ready) return;
+    if (snap.metadata.fromCache && !ready && navigator.onLine && snap.empty) return;
     ready = true;
     altarDocs = snap.docs.map(d => [d.id, d.data()]);
     build();
@@ -702,12 +707,16 @@ function listenEvents() {
   unsubEvents?.();
   clearTimeout(slowTimer);
   if (!loaded) { phase = 'loading'; refresh(); }
-  slowTimer = setTimeout(() => { if (!loaded && phase === 'loading') { phase = 'offline'; refresh(); } }, 12000);
+  slowTimer = setTimeout(() => {
+    if (phase === 'loading' || (cachedOnly && phase === 'ok')) { phase = 'offline'; refresh(); }
+  }, navigator.onLine ? 12000 : 1500);
   unsubEvents = F.onSnapshot(F.query(F.collection(db, 'events'), F.where('endDate', '>=', SINCE)), {includeMetadataChanges:true}, snap => {
     const cached = snap.metadata.fromCache;
     // Antes de la primera respuesta del servidor no se puede decir que esté vacío.
-    if (cached && !loaded) return;
-    loaded = true; phase = cached ? 'offline' : 'ok'; lastError = null;
+    if (cached && !loaded && snap.empty) return;
+    // La copia del teléfono se enseña enseguida; «Sin conexión» solo si de verdad no llega el servidor.
+    phase = !cached || (!loaded && navigator.onLine) ? 'ok' : 'offline';
+    cachedOnly = cached; loaded = true; lastError = null;
     publicDocs = snap.docs.map(d => [d.id, d.data()]);
     build();
   }, err => {
@@ -723,8 +732,9 @@ function stopPrivate() {
 function listenPrivate() {
   if (unsubPriv) return;
   const {F, db} = fb;
+  keepFlag('prog');
   unsubPriv = F.onSnapshot(F.collection(db, 'private_programs'), {includeMetadataChanges:true}, snap => {
-    if (snap.metadata.fromCache && !privReady) return;
+    if (snap.metadata.fromCache && !privReady && navigator.onLine && snap.empty) return;
     privates = new Map(snap.docs.map(d => [d.id, cleanProgram(d.data().program)]));
     privReady = true;
     build();
@@ -743,6 +753,7 @@ async function onUser(u) {
   user = u; isEditor = false; isAdmin = false; notEditor = false; progLevel = 'no';
   me = {name:'', trato:''}; adminName = '';
   build();
+  if (!u && (flag('equipo') || flag('prog'))) return purge(null);
   if (!u || !u.emailVerified) return;
   // Recién confirmado el correo, el permiso guardado puede ser antiguo: se pide uno nuevo.
   try { if (!(await u.getIdTokenResult()).claims.email_verified) await u.getIdToken(true); }
@@ -768,10 +779,14 @@ async function onUser(u) {
     if (isEditor && progLevel !== 'no') listenPrivate(); else stopPrivate();
     if (isEditor) listenAltar(); else stopAltar();
     build();
+    // Quitado el permiso, se borra la copia guardada en el teléfono.
+    if ((notEditor && (flag('equipo') || flag('prog'))) || (isEditor && progLevel === 'no' && flag('prog'))) return purge(u);
+    if (isEditor) flush();
     if (notEditor && (announce || (dlg.open && dlg.dataset.mode === 'verify'))) { announce = false; openAccount(); }
   };
   unsubRoles = ['admins','editors'].map(c => F.onSnapshot(F.doc(db, c, u.email.toLowerCase()), {includeMetadataChanges:true}, snap => {
-    if (snap.metadata.fromCache) return;
+    // Sin internet vale la ficha guardada en el teléfono (las reglas vuelven a comprobarlo al enviar).
+    if (snap.metadata.fromCache && !snap.exists()) return;
     found[c] = snap.exists();
     const d = found[c] ? snap.data() : {};
     if (c === 'editors') { found.programa = d.programa; found.editorName = str(d.name).trim(); found.trato = str(d.trato); }
@@ -793,11 +808,11 @@ async function connect() {
   try {
     const [App, A, F] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(`${SDK}firebase-${n}.js`)));
     const app = App.initializeApp(config);
-    // Firestore sin caché en disco (es lo predeterminado): no activar la persistencia.
-    fb = {F, A, db:F.getFirestore(app), auth:A.getAuth(app)};
+    fb = {F, A, app, db:openDb(F, app), auth:A.getAuth(app)};
     fb.auth.languageCode = 'es';
   } catch (err) { lastError = err; phase = 'error'; refresh(); return; }
   listenEvents();
+  netNote();
   // Enlace del equipo (?equipo=1): abre directamente «Entrar» si hace falta.
   let team = new URLSearchParams(location.search).get('equipo') === '1';
   fb.A.onAuthStateChanged(fb.auth, u => {
@@ -810,14 +825,138 @@ function reload() {
   listenEvents();
 }
 
-// Cambios en bloque: o se guarda todo (evento y programa) o nada.
-async function commit(batch) {
-  if (!navigator.onLine) throw {userMessage:'No hay internet. No se ha guardado nada.'};
-  let timer;
-  try {
-    await Promise.race([batch.commit(), new Promise((_, no) => { timer = setTimeout(() => no({code:'deadline-exceeded'}), 15000); })]);
-  } finally { clearTimeout(timer); }
+/* ---------- Sin internet ---------- */
+// Copia en el teléfono, para ver las fechas y apuntar cambios sin conexión.
+function openDb(F, app) {
+  try { return F.initializeFirestore(app, {localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})}); }
+  catch (_) { return F.getFirestore(app); }
 }
+let cachedOnly = false;   // lo que se ve viene solo de la copia del teléfono
+
+const readJson = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (_) { return {}; } };
+const writeJson = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (_) {} };
+// Qué clase de datos privados hay copiados en este teléfono.
+const flag = name => !!readJson('agenda-privado')[name];
+const keepFlag = name => writeJson('agenda-privado', {...readJson('agenda-privado'), [name]:true});
+
+async function purge(next) {
+  const {F, app} = fb;
+  unsubRoles.forEach(f => f()); unsubRoles = [];
+  stopPrivate(); stopAltar();
+  unsubEvents?.(); unsubEvents = null; unsubCats?.(); unsubCats = null;
+  if (Object.keys(outbox()).length) toast('Había cambios sin enviar y no se han podido guardar.');
+  writeJson('agenda-cola', {});
+  try {
+    await F.terminate(fb.db);
+    await F.clearIndexedDbPersistence(fb.db);
+    writeJson('agenda-privado', {});
+  } catch (_) {
+    // Otra pestaña la está usando: se vuelve a intentar la próxima vez.
+    writeJson('agenda-privado', next ? {} : readJson('agenda-privado'));
+  }
+  fb.db = openDb(F, app);
+  netNote();
+  listenEvents();
+  if (next) onUser(next);
+}
+
+// Cola de cambios sin confirmar. No guarda lo escrito, solo una huella para comprobarlo después.
+const outbox = () => readJson('agenda-cola');
+const stable = v => JSON.stringify(v, (_, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
+const hash = v => { let h = 2166136261; for (const c of stable(v)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const plain = v => v === null || typeof v !== 'object' || Array.isArray(v) || Object.getPrototypeOf(v) === Object.prototype;
+
+function newBatch() {
+  const real = fb.F.writeBatch(fb.db), ops = [];
+  const path = r => r.path || `${r.c}/${r.id}`;
+  return {
+    ops,
+    set(r, v, o) { ops.push({path:path(r), v}); o ? real.set(r, v, o) : real.set(r, v); },
+    update(r, v) { ops.push({path:path(r), v}); real.update(r, v); },
+    delete(r) { ops.push({path:path(r), v:null}); real.delete(r); },
+    commit:() => real.commit()
+  };
+}
+const within = (promise, ms) => {
+  let timer;
+  return Promise.race([promise.then(() => true), new Promise(ok => { timer = setTimeout(() => ok(false), ms); })]).finally(() => clearTimeout(timer));
+};
+const rejected = title => toast(`No se guardó el cambio en «${title}»: el servidor no lo aceptó. Revisa el calendario.`);
+
+// Personas: solo vale con respuesta del servidor.
+async function confirmed(batch) {
+  if (!await within(batch.commit(), 15000)) throw {code:'deadline-exceeded'};
+}
+// Cambios en bloque: o se guarda todo (evento y programa) o nada.
+// Sin internet (o si tarda) no se espera: Firestore lo guarda y lo envía después.
+async function commit(batch, title) {
+  const done = batch.commit();
+  if (navigator.onLine) {
+    if (await within(done, 8000)) return;
+  }
+  if (!title) return void done.catch(() => toast('No se guardó la categoría. Inténtalo otra vez.'));
+  const id = Date.now() + '-' + Math.random().toString(36).slice(2);
+  const queue = outbox();
+  for (const {path, v} of batch.ops) {
+    const keys = v ? Object.keys(v) : [];
+    const written = keys.filter(k => plain(v[k]));
+    queue[path] = {id, title, del:!v, keys:written, absent:keys.filter(k => !plain(v[k])), hash:hash(written.map(k => v[k]))};
+  }
+  writeJson('agenda-cola', queue);
+  live.add(id);
+  netNote();
+  const forget = () => {
+    const now = outbox();
+    for (const [path, x] of Object.entries(now)) if (x.id === id) delete now[path];
+    writeJson('agenda-cola', now); netNote();
+  };
+  done.then(forget, () => { forget(); rejected(title); });
+}
+const sent = async () => {
+  if (!fb.F.waitForPendingWrites) return true;
+  if (!await within(fb.F.waitForPendingWrites(fb.db), 8000)) return false;
+  await flush();
+  return true;
+};
+
+// Tras cerrar la app con cambios en cola ya no llega la respuesta: se comprueba en el servidor.
+const live = new Set();   // en esta sesión la respuesta llega sola
+let flushing = null;
+function flush() {
+  if (!fb || !navigator.onLine || !isEditor || !Object.keys(outbox()).length) return Promise.resolve();
+  return flushing ||= (async () => {
+    const {F, db} = fb;
+    const seen = outbox();
+    await F.waitForPendingWrites(db);
+    const lost = new Set();
+    for (const [path, x] of Object.entries(seen)) {
+      if (live.has(x.id) || outbox()[path]?.id !== x.id) continue;
+      try {
+        const snap = await F.getDocFromServer(F.doc(db, ...path.split('/')));
+        const d = snap.exists() ? snap.data() : null;
+        const ok = x.del ? !d : !!d && hash(x.keys.map(k => d[k])) === x.hash && x.absent.every(k => !(k in d));
+        if (!ok) lost.add(x.title);
+      } catch (err) {
+        if (err?.code !== 'permission-denied') continue;   // sin respuesta: se comprobará luego
+        lost.add(x.title);
+      }
+      const now = outbox(); delete now[path]; writeJson('agenda-cola', now);
+    }
+    lost.forEach(rejected);
+    netNote();
+  })().catch(() => {}).finally(() => { flushing = null; });
+}
+
+// Aviso pequeño: «Sin conexión» / «Pendiente de enviar».
+function netNote() {
+  const box = $('netnote');
+  const pending = new Set(Object.values(outbox()).map(x => x.id)).size;
+  const text = [navigator.onLine ? '' : 'Sin conexión', pending ? `Pendiente de enviar (${pending})` : ''].filter(Boolean).join(' · ');
+  box.textContent = text;
+  box.hidden = !text;
+}
+window.addEventListener('online', () => { netNote(); flush(); });
+window.addEventListener('offline', netNote);
 
 // rec = {title, allDay, date, endDate, start, end, place, society, program, visibility}
 // program: campos rellenados, o undefined si no se ha tocado. Devuelve false si no había nada que cambiar.
@@ -838,42 +977,42 @@ async function saveEvent(prev, rec) {
   const privateRef = F.doc(db, 'private_programs', ref.id);
   const filled = !!rec.program && Object.keys(rec.program).length > 0;
   const isPublic = filled && rec.visibility === 'pub';
-  const batch = F.writeBatch(db);
+  const batch = newBatch();
   if (prev) batch.update(ref, rec.program ? {...data, program:isPublic ? rec.program : F.deleteField()} : data);
   else batch.set(ref, isPublic ? {...data, program:rec.program} : data);
   if (rec.program) {
     if (filled && !isPublic) batch.set(privateRef, {program:rec.program});
     else if (prev) batch.delete(privateRef);
   }
-  await commit(batch);
+  await commit(batch, data.title);
   return true;
 }
 async function removeEvent(e) {
   const {F, db} = fb;
-  const batch = F.writeBatch(db);
+  const batch = newBatch();
   batch.delete(F.doc(db, 'events', e.id));
   batch.delete(F.doc(db, 'private_programs', e.id));
-  await commit(batch);
+  await commit(batch, e.title);
 }
 // Añadir o quitar un nombre propio sin pisar los que añada otra persona.
 async function saveCategory(key, name, remove) {
   const {F, db} = fb;
-  const batch = F.writeBatch(db);
+  const batch = newBatch();
   batch.set(F.doc(db, 'config', 'categorias'), {[key]:remove ? F.arrayRemove(name) : F.arrayUnion(name)}, {merge:true});
   await commit(batch);
 }
 async function saveAltar(prev, data) {
   const {F, db} = fb;
-  const batch = F.writeBatch(db);
+  const batch = newBatch();
   if (prev) batch.update(F.doc(db, 'altar', prev.id), data);
   else batch.set(F.doc(F.collection(db, 'altar')), data);
-  await commit(batch);
+  await commit(batch, 'Limpieza del altar');
 }
 async function removeAltar(a) {
   const {F, db} = fb;
-  const batch = F.writeBatch(db);
+  const batch = newBatch();
   batch.delete(F.doc(db, 'altar', a.id));
-  await commit(batch);
+  await commit(batch, 'Limpieza del altar');
 }
 /* ================= fin de la capa de datos ================= */
 
@@ -1968,7 +2107,10 @@ function renderAuth() {
 }
 async function logout() {
   announce = false;
+  // Al salir se borra la copia del teléfono: antes tiene que estar todo enviado.
+  if (!navigator.onLine) return toast('Para salir necesitas internet.');
   try {
+    if (!await sent()) return toast('Todavía hay cambios sin enviar. Espera un momento y vuelve a intentarlo.');
     await fb.A.signOut(fb.auth);
     if (dlg.open && ['verify','wait'].includes(dlg.dataset.mode)) dlg.close();
     toast('Has salido');
@@ -2028,6 +2170,7 @@ function openLogin(create = false) {
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
     if (submit.disabled) return;
+    if (!navigator.onLine) return say(error, 'Sin conexión. Para entrar o crear la cuenta necesitas internet.');
     const to = email.value.trim();
     if (!to || !pass.value) return say(error, 'Escribe tu correo y tu clave.');
     if (create && pass.value.length < 8) return say(error, 'La clave debe tener al menos 8 letras o números.');
@@ -2190,10 +2333,14 @@ function openPeople() {
   const list = el('div', {class:'people'}, el('p', {class:'note'}, 'Cargando…'));
   const write = async (change, done) => {
     error.textContent = '';
+    if (!navigator.onLine) {
+      error.textContent = 'Sin conexión. Para cambiar las personas necesitas internet.'; toast(error.textContent);
+      return false;
+    }
     try {
       const batch = F.writeBatch(db);
       change(batch);
-      await commit(batch);
+      await confirmed(batch);
       toast(done);
       return true;
     } catch (err) {
@@ -2256,7 +2403,10 @@ function openPeople() {
     el('h3', {}, 'Pueden hacer cambios'), list);
   unsubPeople?.();
   unsubPeople = F.onSnapshot(F.collection(db, 'editors'), {includeMetadataChanges:true}, snap => {
-    if (snap.metadata.fromCache) return;
+    if (snap.metadata.fromCache) {
+      if (!navigator.onLine) list.replaceChildren(el('p', {class:'note'}, 'Sin conexión. Para ver y cambiar las personas necesitas internet.'));
+      return;
+    }
     people.clear();
     mine = null;
     snap.docs.forEach(d => {

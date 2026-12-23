@@ -9,6 +9,10 @@
 <meta name="description" content="Fechas con actividades en la Iglesia MMM Ginebra">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="fechas.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Fechas MMM">
+<meta name="mobile-web-app-capable" content="yes">
+<script type="module" src="avisos.js"></script>
 <style>
 /* Página sencilla: solo las fechas con actividades. Letra grande. */
 @font-face{font-family:'Urbanist';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/urbanist-500.woff2) format('woff2')}
@@ -70,6 +74,7 @@ section:first-child .month{margin-top:22px}
 <main>
   <ol class="week" id="week" aria-label="Esta semana"></ol>
   <section class="card verse" id="verse" hidden></section>
+  <div data-avisos="fechas" hidden></div>
   <div class="card state" id="state" role="status"><p>Cargando…</p></div>
   <div id="list"></div>
 </main>
@@ -238,21 +243,33 @@ function render() {
 }
 
 const OFFLINE = 'Sin conexión. Revisa tu internet.';
+const STALE = 'Sin conexión. Se muestra lo último que se leyó.';
 async function connect() {
   let config;
   try { ({firebaseConfig:config} = await import('./firebase-config.js')); } catch (_) {}
   if (!config?.apiKey || !config?.projectId) { problem = 'El calendario todavía no está disponible.'; return render(); }
-  const slow = setTimeout(() => { if (!loaded && !problem) { problem = OFFLINE; render(); } }, 12000);
+  let fresh = false;
+  const slow = setTimeout(() => {
+    if (problem || fresh) return;
+    problem = loaded ? STALE : OFFLINE; render();
+  }, navigator.onLine ? 12000 : 1500);
   try {
     const [App, F] = await Promise.all(['app', 'firestore'].map(n => import(`${SDK}firebase-${n}.js`)));
-    const db = F.getFirestore(App.initializeApp(config));
+    // Con copia en el teléfono, las fechas se ven también sin internet.
+    const app = App.initializeApp(config, 'fechas');
+    let db;
+    try { db = F.initializeFirestore(app, {localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})}); }
+    catch (_) { db = F.getFirestore(app); }
     F.onSnapshot(F.query(F.collection(db, 'events'), F.where('endDate', '>=', today)), {includeMetadataChanges:true}, snap => {
       const cached = snap.metadata.fromCache;
       // Antes de la primera respuesta del servidor no se puede decir que no haya nada.
-      if (cached && !loaded) return;
-      clearTimeout(slow);
+      fresh ||= !cached;
+      if (cached && !loaded && snap.empty) return;
+      // La copia del teléfono se enseña enseguida; el aviso solo si de verdad no hay conexión.
+      const offline = cached && (loaded || !navigator.onLine);
+      if (!cached) clearTimeout(slow);
       loaded = true;
-      problem = cached ? 'Sin conexión. Se muestra lo último que se leyó.' : '';
+      problem = offline ? STALE : '';
       events = snap.docs.map(d => toEvent(d.data())).filter(Boolean);
       render();
     }, () => {

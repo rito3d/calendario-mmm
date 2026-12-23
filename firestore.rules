@@ -146,6 +146,26 @@ service cloud.firestore {
         && validNames(request.resource.data.get('grupos', []));
     }
 
+    // Avisos: cada teléfono se apunta solo, sin cuenta. Nadie puede leer la lista.
+    // El nombre del documento es la huella (sha256) de la inscripción: hay que conocerla para tocarla.
+    function validSub(id) {
+      return request.resource.data.keys().hasOnly(['fid', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['fid', 'updatedAt'])
+        && request.resource.data.fid is string
+        && request.resource.data.fid.matches('[A-Za-z0-9_-]{20,200}')
+        && id == hashing.sha256(request.resource.data.fid).toHexString().lower()
+        && request.resource.data.updatedAt == request.time;
+    }
+    match /push_subs/{id} {
+      allow get, list: if false;
+      allow create, update: if validSub(id);
+      allow delete: if true;
+    }
+    // Lo que ya se envió: solo lo usa el envío automático (no pasa por estas reglas).
+    match /avisos_state/{doc} {
+      allow read, write: if false;
+    }
+
     // Encargados: solo se crean a mano en la consola de Firebase.
     match /admins/{email} {
       allow get: if isMine(email);

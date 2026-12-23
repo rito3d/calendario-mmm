@@ -20,3 +20,9 @@ export const firebaseConfig = {
   messagingSenderId: "227542548960",
   appId: "1:227542548960:web:a04d9826f8523f4d1deb85"
 };
+
+// ---------------------------------------------------------------------
+//  AVISOS: clave PÚBLICA «Web Push» (ver AVISOS-CONFIGURAR.md, paso 1).
+//  Mientras esté vacía, el botón «Activar avisos» no aparece.
+// ---------------------------------------------------------------------
+export const vapidKey = "";
