@@ -48,10 +48,18 @@ i{font-style:normal}
 /* Saludo */
 .hello{display:flex;align-items:center;gap:8px;padding:6px 6px 0}
 .htitle{flex:1;min-width:0}
-.g{margin:0;font-size:15px;color:#424665}
-.hello h1{font-size:30px;letter-spacing:-.8px;margin-top:2px}
-.s{margin:6px 0 0;font-size:14px;color:var(--muted);line-height:1.5;max-width:210px}
-.avatar{width:114px;height:114px;filter:drop-shadow(0 10px 18px rgba(110,110,230,.3))}
+.now{margin:6px 0 0;font-size:14px;font-weight:600;color:var(--muted);line-height:1.5}
+.now span{display:inline-block}
+.word{border-radius:24px;padding:14px 18px 15px;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.64));border:1px solid #fff;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.word .vh{display:flex;align-items:center;gap:10px}
+.word i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#8079f7,#6258e8)}
+.word .vh>div{min-width:0}
+.word h2{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.3px;line-height:1.35;color:#4a43d6}
+.word .vh p{margin:2px 0 0;font-size:12.5px;color:#585c80}
+.word .vtext{margin:9px 0 0;font-size:15.5px;font-weight:600;line-height:1.5}
+.word .vref{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.hello h1{font-size:clamp(22px,7vw,27px);letter-spacing:-.8px;white-space:nowrap}
+.avatar{width:92px;height:92px;filter:drop-shadow(0 10px 18px rgba(110,110,230,.3))}
 
 /* Cabecera de las demás vistas */
 .topbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
@@ -394,8 +402,7 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
   .hstats{gap:6px}
   .hstat{padding:11px 9px;border-radius:20px}
   .hstat b{font-size:20px}
-  .avatar{width:88px;height:88px}
-  .hello h1{font-size:27px}
+  .avatar{width:80px;height:80px}
   .hero{padding-left:16px;padding-right:16px}
   .hero strong{font-size:20px}
   .bnav{width:calc(100% - 12px);padding:0 2px}
@@ -415,7 +422,12 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
 <div class="app" id="app">
   <main class="main" id="main" data-view="home">
     <header class="top">
-      <div class="hello" id="hello"><div class="htitle"><p class="g">Paz de Dios</p><h1>Iglesia MMM</h1><p class="s" id="blessing">Que tengas un día lleno de bendición.</p></div><svg class="avatar" aria-hidden="true" viewBox="0 0 120 120"><defs><linearGradient id="chbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c9d4ff"/><stop offset=".55" stop-color="#8f9bf7"/><stop offset="1" stop-color="#b58cf6"/></linearGradient><clipPath id="chclip"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#chclip)"><rect width="120" height="120" fill="url(#chbg)"/><circle cx="92" cy="30" r="9" fill="#fff" opacity=".55"/><path d="M14 38q4-8 12-4 6-5 11 4z" fill="#fff" opacity=".55"/><path d="M-5 104q35-18 70-6t60-4v30H-5z" fill="#6f74e6" opacity=".55"/><path d="M22 76l20-11v37H22zM98 76 78 65v37h20z" fill="#e4e7ff"/><path d="M19 77l23-14v7L22 82zM101 77 78 63v7l20 12z" fill="#6357d8"/><path d="M40 102V58l20-17 20 17v44z" fill="#fff"/><path d="M36 60 60 39l24 21-3 4-21-18-21 18z" fill="#5446cc"/><path d="M53 42V30l7-9 7 9v12l-7-5z" fill="#fff"/><path d="M51 31 60 19l9 12-2.500 2-6.500-9-6.500 9z" fill="#5446cc"/><path d="M60 8v12M55.500 12h9" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><circle cx="60" cy="62" r="6" fill="#8f9bf7"/><path d="M60 56v12M54 62h12" stroke="#fff" stroke-width="1.600"/><path d="M51 102V85a9 9 0 0 1 18 0v17z" fill="#5446cc"/><path d="M27 86a3.500 3.500 0 0 1 7 0v9h-7zM86 86a3.500 3.500 0 0 1 7 0v9h-7z" fill="#8f9bf7"/><path d="M-5 108q40-12 70-6t60-2v25H-5z" fill="#eef0ff"/><path d="M54 102h12l9 20H45z" fill="#cfd4fb"/></g></svg></div>
+      <div class="hello" id="hello"><div class="htitle"><h1>MMM GINEBRA</h1><p class="now" id="now"></p></div><svg class="avatar" aria-hidden="true" viewBox="0 0 120 120"><defs><linearGradient id="chbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c9d4ff"/><stop offset=".55" stop-color="#8f9bf7"/><stop offset="1" stop-color="#b58cf6"/></linearGradient><clipPath id="chclip"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#chclip)"><rect width="120" height="120" fill="url(#chbg)"/><circle cx="92" cy="30" r="9" fill="#fff" opacity=".55"/><path d="M14 38q4-8 12-4 6-5 11 4z" fill="#fff" opacity=".55"/><path d="M-5 104q35-18 70-6t60-4v30H-5z" fill="#6f74e6" opacity=".55"/><path d="M22 76l20-11v37H22zM98 76 78 65v37h20z" fill="#e4e7ff"/><path d="M19 77l23-14v7L22 82zM101 77 78 63v7l20 12z" fill="#6357d8"/><path d="M40 102V58l20-17 20 17v44z" fill="#fff"/><path d="M36 60 60 39l24 21-3 4-21-18-21 18z" fill="#5446cc"/><path d="M53 42V30l7-9 7 9v12l-7-5z" fill="#fff"/><path d="M51 31 60 19l9 12-2.500 2-6.500-9-6.500 9z" fill="#5446cc"/><path d="M60 8v12M55.500 12h9" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><circle cx="60" cy="62" r="6" fill="#8f9bf7"/><path d="M60 56v12M54 62h12" stroke="#fff" stroke-width="1.600"/><path d="M51 102V85a9 9 0 0 1 18 0v17z" fill="#5446cc"/><path d="M27 86a3.500 3.500 0 0 1 7 0v9h-7zM86 86a3.500 3.500 0 0 1 7 0v9h-7z" fill="#8f9bf7"/><path d="M-5 108q40-12 70-6t60-2v25H-5z" fill="#eef0ff"/><path d="M54 102h12l9 20H45z" fill="#cfd4fb"/></g></svg></div>
+      <section class="word" id="word" aria-label="Versículo de hoy">
+        <div class="vh"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.5-.2 8.5 1.5 2-1.7 5-2 8.5-1.5V5C17 4.5 14 4.8 12 6.5zM12 6.5V20"/></svg></i>
+          <div><h2 id="greet">Buen día</h2><p>Este texto bíblico es para ti.</p></div></div>
+        <p class="vtext" id="vtext" hidden></p><p class="vref" id="vref" hidden></p>
+      </section>
       <div class="topbar" id="bar" hidden><button type="button" class="round" id="back" aria-label="Volver a Inicio"></button><h1 id="month">Calendario</h1></div>
       <nav class="seg" id="seg" aria-label="Vistas" hidden>
         <button type="button" class="tab" data-view="month" aria-pressed="false">Mes</button>
@@ -580,6 +592,8 @@ let unsubEvents = null, unsubRoles = [], unsubPriv = null, slowTimer = null;
 let cats = {tipos:[], grupos:[]};      // categorías y grupos propios (config/categorias)
 let altar = [];                        // limpieza del altar: solo responsables, solo en memoria
 let altarDocs = [], unsubAltar = null, unsubCats = null;
+let me = {name:'', trato:''};          // nombre y título de quien ha entrado, para el saludo
+let adminName = '';                    // nombre en admins/{correo}, si lo tiene
 let userRun = 0, announce = false;   // announce: acaba de entrar y hay que avisarle si no está en la lista
 
 const todayKey = zoned(new Date()).date;
@@ -635,6 +649,7 @@ function build() {
     $('sheet').replaceChildren();
   }
   canEdit = isEditor; canReadProg = read; canWriteProg = write;
+  renderGreeting();
   events = publicDocs.map(toEvent).filter(Boolean);
   altar = isEditor ? altarDocs.map(toAltar).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date) || a.who.localeCompare(b.who)) : [];
   refresh();
@@ -726,6 +741,7 @@ async function onUser(u) {
   unsubRoles.forEach(f => f()); unsubRoles = [];
   stopPrivate(); stopAltar();
   user = u; isEditor = false; isAdmin = false; notEditor = false; progLevel = 'no';
+  me = {name:'', trato:''}; adminName = '';
   build();
   if (!u || !u.emailVerified) return;
   // Recién confirmado el correo, el permiso guardado puede ser antiguo: se pide uno nuevo.
@@ -738,6 +754,10 @@ async function onUser(u) {
     isAdmin = found.admins === true;
     isEditor = isAdmin || found.editors === true;
     notEditor = found.admins === false && found.editors === false;
+    // «Encargado» es el nombre de relleno de «Tu permiso», no el de la persona.
+    const own = found.editorName === 'Encargado' ? '' : found.editorName;
+    me = isEditor ? {name:own || found.adminName || '', trato:found.trato || ''} : {name:'', trato:''};
+    adminName = found.adminName || '';
     if (!isAdmin && dlg.open && dlg.dataset.mode === 'people') dlg.close();
     // El encargado no ve el programa por serlo: cuenta solo lo que diga su ficha en editors.
     progLevel = found.editors === true && ['ver','escribir'].includes(found.programa) ? found.programa : 'no';
@@ -753,9 +773,16 @@ async function onUser(u) {
   unsubRoles = ['admins','editors'].map(c => F.onSnapshot(F.doc(db, c, u.email.toLowerCase()), {includeMetadataChanges:true}, snap => {
     if (snap.metadata.fromCache) return;
     found[c] = snap.exists();
-    if (c === 'editors') found.programa = found[c] ? snap.data().programa : undefined;
+    const d = found[c] ? snap.data() : {};
+    if (c === 'editors') { found.programa = d.programa; found.editorName = str(d.name).trim(); found.trato = str(d.trato); }
+    else found.adminName = str(d.name || d.nombre).trim();   // el README pide «nombre»
     apply();
-  }, () => { found[c] = false; if (c === 'editors') found.programa = undefined; apply(); }));
+  }, () => {
+    found[c] = false;
+    if (c === 'editors') found.programa = found.editorName = found.trato = undefined;
+    else found.adminName = undefined;
+    apply();
+  }));
 }
 
 async function connect() {
@@ -1539,8 +1566,49 @@ const liteAltar = a => el('button', {type:'button', class:'hrow k-altar', 'data-
 const section = (title, more) => el('div', {class:'sec'}, el('h2', {}, title),
   more ? el('button', {type:'button', class:'more-link', 'data-f':'all', onclick:() => setView('list')}, 'Ver todo', icon('right', 14)) : null);
 
+// Título de cada responsable: [cómo se le llama, texto en «Personas»].
+const TRATOS = {hermano:['hermano','Hermano'], hermana:['hermana','Hermana'],
+  pastor:['Pastor','Pastor'], pastora:['Pastora','Pastora']};
+// Separa el título escrito delante del nombre («Hna. Rosy») para no repetirlo.
+function splitName(full) {
+  const prefix = /^(?:(hno\.|hna\.|(?:pastora|pastor|hermana|hermano|hno|hna)(?=\s|$))\s*)+/i;
+  const m = prefix.exec(full), word = m ? m[1].toLowerCase().replace('.', '') : '';
+  return {name:full.replace(prefix, '').trim(), trato:{hno:'hermano', hna:'hermana'}[word] || word};
+}
+function renderGreeting() {
+  const {name, trato} = splitName(me.name);
+  const t = TRATOS[me.trato] || TRATOS[trato];
+  const day = `Buen ${new Intl.DateTimeFormat('es', {weekday:'long'}).format(new Date())}`;
+  $('greet').textContent = !name ? day : t ? `${day}, ${t[0]} ${name}` : `${day}, ${name}`;
+}
+
+// El mismo versículo que en «Fechas».
+let verseOf = null;
+function renderVerse() {
+  if (!verseOf) return;
+  const {ref, text} = verseOf(zoned(new Date()).date);
+  $('vtext').textContent = `«${text}»`;
+  $('vref').textContent = `${ref} (Reina-Valera 1909)`;
+  $('vtext').hidden = $('vref').hidden = false;
+}
+import('./versiculos.js').then(m => { verseOf = m.versiculoDelDia; renderVerse(); }).catch(() => {});
+
+// Fecha y hora del teléfono. Un solo temporizador, al empezar cada minuto.
+let clock = null;
+function tick() {
+  clearTimeout(clock);
+  const d = new Date(), say = options => new Intl.DateTimeFormat('es', options).format(d);
+  $('now').replaceChildren(el('span', {}, `${cap(say({weekday:'long'}))} ${say({day:'numeric', month:'long'})}`), ' ',
+    el('span', {}, '· ' + say({hour:'2-digit', minute:'2-digit', hourCycle:'h23'})));
+  renderGreeting(); renderVerse();
+  // Si ha cambiado el día, se vuelve a cargar para rehacer las cuentas (sin cortar lo que se esté escribiendo).
+  if (zoned(d).date !== todayKey && !$('dlg').open && navigator.onLine) return location.reload();
+  clock = setTimeout(tick, 60000 - Date.now() % 60000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+tick();
+
 function renderHome() {
-  $('blessing').textContent = `Que tengas un ${DAYS[dow(parse(todayKey))]} lleno de bendición.`;
   const list = upcoming(), services = list.filter(isService), next = services[0];
   const stat = (cls, ic, e, value, unit, label) => {
     const inside = [el('i', {class:cls}, icon(ic, 18)), el('b', {}, value, unit ? el('small', {}, ' ' + unit) : null), el('span', {}, label)];
@@ -1590,6 +1658,7 @@ function renderChrome() {
   if (inCal) calView = view;
   $('main').dataset.view = view;
   $('hello').hidden = !home;
+  $('word').hidden = !home;
   $('bar').hidden = home;
   $('seg').hidden = !inCal;
   $('periodrow').hidden = !inCal;
@@ -2084,16 +2153,39 @@ function openPeople() {
     return s;
   };
   const newLevel = level('f-programa', 'no');
+  // Selector del título con el que se saluda a la persona.
+  const title = (id, value) => {
+    const s = el('select', {id}, el('option', {value:''}, 'Sin título'), ...Object.entries(TRATOS).map(([v, t]) => el('option', {value:v}, t[1])));
+    s.value = value;
+    return s;
+  };
+  const tratoOf = d => TRATOS[d?.trato] ? d.trato : splitName(str(d?.name).trim()).trato;
+  const newTitle = title('f-trato', '');
+  // Sin título elegido se quita el campo.
+  const setTitle = (b, ref, v) => b.update(ref, {trato:v || F.deleteField()});
   let mine = null;            // mi propia ficha en editors, si existe
+  // Para crear mi ficha: mi nombre de admins/{correo} si lo tiene.
+  const myName = () => adminName.slice(0,60) || 'Encargado';
   const mineLevel = level('f-mine', 'no');
   mineLevel.disabled = true;
   mineLevel.addEventListener('change', async () => {
     const value = mineLevel.value;
     mineLevel.disabled = true;
     const ref = F.doc(db, 'editors', me);
-    const ok = await write(b => mine ? b.update(ref, {programa:value}) : b.set(ref, {name:'Encargado', addedAt:F.serverTimestamp(), programa:value}), 'Permiso guardado');
+    const ok = await write(b => mine ? b.update(ref, {programa:value}) : b.set(ref, {name:myName(), addedAt:F.serverTimestamp(), programa:value}), 'Permiso guardado');
     if (!ok) mineLevel.value = levelOf(mine);
     mineLevel.disabled = false;
+  });
+  const mineTitle = title('f-mine-trato', '');
+  mineTitle.disabled = true;
+  mineTitle.addEventListener('change', async () => {
+    const value = mineTitle.value;
+    if (!mine && !value) return;
+    mineTitle.disabled = true;
+    const ref = F.doc(db, 'editors', me);
+    const ok = await write(b => mine ? setTitle(b, ref, value) : b.set(ref, {name:myName(), addedAt:F.serverTimestamp(), programa:'no', trato:value}), 'Título guardado');
+    if (!ok) mineTitle.value = tratoOf(mine);
+    mineTitle.disabled = false;
   });
   const list = el('div', {class:'people'}, el('p', {class:'note'}, 'Cargando…'));
   const write = async (change, done) => {
@@ -2110,7 +2202,7 @@ function openPeople() {
       return false;
     }
   };
-  const row = ([id, {name:who, programa}]) => {
+  const row = ([id, {name:who, programa, trato}]) => {
     const box = el('div', {class:'person'});
     const pick = level('p-' + id, programa);
     pick.setAttribute('aria-label', `Programa del culto: permiso de ${who}`);
@@ -2119,10 +2211,17 @@ function openPeople() {
       if (!await write(b => b.update(F.doc(db, 'editors', id), {programa:pick.value}), 'Permiso guardado')) pick.value = programa;
       pick.disabled = false;
     });
+    const call = title('t-' + id, trato);
+    call.setAttribute('aria-label', `Título de ${who}`);
+    call.addEventListener('change', async () => {
+      call.disabled = true;
+      if (!await write(b => setTitle(b, F.doc(db, 'editors', id), call.value), 'Título guardado')) call.value = trato;
+      call.disabled = false;
+    });
     const normal = () => box.replaceChildren(
       el('div', {}, el('strong', {}, who), el('small', {}, id)),
       el('button', {type:'button', class:'danger', onclick:ask}, 'Quitar'),
-      pick);
+      call, pick);
     const ask = () => box.replaceChildren(
       el('p', {class:'error'}, `¿Quitar a ${who}? Ya no podrá hacer cambios.`),
       el('button', {type:'button', class:'danger solid', onclick:() => write(b => b.delete(F.doc(db, 'editors', id)), 'Persona quitada')}, 'Sí, quitar'),
@@ -2133,6 +2232,7 @@ function openPeople() {
   const form = el('form', {novalidate:''},
     el('div', {class:'field'}, el('label', {for:'f-name'}, 'Nombre'), name),
     el('div', {class:'field'}, el('label', {for:'f-person'}, 'Correo'), email),
+    el('div', {class:'field'}, el('label', {for:'f-trato'}, 'Título'), newTitle),
     el('div', {class:'field'}, el('label', {for:'f-programa'}, 'Programa del culto'), newLevel),
     error, add);
   form.addEventListener('submit', async ev => {
@@ -2145,12 +2245,13 @@ function openPeople() {
       : people.has(id) ? 'Ese correo ya está en la lista.' : '';
     if (bad) return error.textContent = bad;
     add.disabled = true;
-    if (await write(b => b.set(F.doc(db, 'editors', id), {name:who, addedAt:F.serverTimestamp(), programa:newLevel.value}), 'Persona añadida')) { name.value = email.value = ''; newLevel.value = 'no'; }
+    if (await write(b => b.set(F.doc(db, 'editors', id), {name:who, addedAt:F.serverTimestamp(), programa:newLevel.value, ...(newTitle.value ? {trato:newTitle.value} : {})}), 'Persona añadida')) { name.value = email.value = newTitle.value = ''; newLevel.value = 'no'; }
     add.disabled = false;
   });
   dlg.dataset.mode = 'people';
   openSheet('Personas', form,
     el('h3', {}, 'Tu permiso'),
+    el('div', {class:'field'}, el('label', {for:'f-mine-trato'}, 'Tu título'), mineTitle),
     el('div', {class:'field'}, el('label', {for:'f-mine'}, 'Programa del culto, para tu cuenta'), mineLevel),
     el('h3', {}, 'Pueden hacer cambios'), list);
   unsubPeople?.();
@@ -2160,10 +2261,12 @@ function openPeople() {
     mine = null;
     snap.docs.forEach(d => {
       if (d.id === me) mine = d.data();
-      else people.set(d.id, {name:str(d.data().name) || d.id, programa:levelOf(d.data())});
+      else people.set(d.id, {name:str(d.data().name) || d.id, programa:levelOf(d.data()), trato:tratoOf(d.data())});
     });
     mineLevel.value = levelOf(mine);
     mineLevel.disabled = false;
+    mineTitle.value = tratoOf(mine || {name:adminName});
+    mineTitle.disabled = false;
     list.replaceChildren(...(people.size ? [...people].sort((a, b) => a[1].name.localeCompare(b[1].name, 'es')).map(row)
       : [el('p', {class:'note'}, 'Todavía no has añadido a nadie.')]));
   }, () => list.replaceChildren(el('p', {class:'error'}, 'No se pudo leer la lista.')));

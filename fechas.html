@@ -4,72 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#EEEEFB">
+<meta name="theme-color" content="#EAEAF2">
 <title>Fechas · Iglesia MMM Ginebra</title>
 <meta name="description" content="Fechas con actividades en la Iglesia MMM Ginebra">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
-/* Página sencilla: solo las fechas con actividades. Letra nunca menor de 18px. */
-@font-face{font-family:'Jakarta';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/jakarta-500.woff2) format('woff2')}
-@font-face{font-family:'Jakarta';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/jakarta-600.woff2) format('woff2')}
-@font-face{font-family:'Jakarta';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/jakarta-700.woff2) format('woff2')}
-@font-face{font-family:'Jakarta';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/jakarta-800.woff2) format('woff2')}
-:root{color-scheme:light;--ink:#0B0F2E;--muted:#4C5074;--bg:#EEEEFB;--violet:#5B52E0;--grad:linear-gradient(150deg,#6E69F4,#544AE0);
---glass:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.62));--shadow:0 10px 26px rgba(91,96,180,.13),inset 0 1px 0 #fff;--sans:'Jakarta',system-ui,-apple-system,'Segoe UI',sans-serif}
+/* Página sencilla: solo las fechas con actividades. Letra grande. */
+@font-face{font-family:'Urbanist';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/urbanist-500.woff2) format('woff2')}
+@font-face{font-family:'Urbanist';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/urbanist-600.woff2) format('woff2')}
+@font-face{font-family:'Urbanist';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/urbanist-700.woff2) format('woff2')}
+@font-face{font-family:'Urbanist';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/urbanist-800.woff2) format('woff2')}
+:root{color-scheme:light;--ink:#2E2E31;--muted:#55555F;--bg:#EAEAF2;--violet:#5E4A9C;--card:0 8px 24px rgba(60,60,110,.06);
+--sans:'Urbanist',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:var(--bg)}
-body{margin:0;min-height:100vh;color:var(--ink);font:500 20px/1.45 var(--sans);overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-background:radial-gradient(260px 300px at -8% 47%,rgba(128,158,255,.40),transparent 72%),radial-gradient(280px 320px at 108% 40%,rgba(184,140,255,.36),transparent 72%),radial-gradient(330px 240px at 90% 96%,rgba(150,150,255,.30),transparent 70%),radial-gradient(300px 220px at 5% 0,rgba(190,200,255,.40),transparent 70%),var(--bg)}
-header,main{max-width:640px;margin:0 auto;padding-left:16px;padding-right:16px}
-header{display:flex;align-items:center;gap:12px;padding-top:calc(24px + env(safe-area-inset-top));padding-left:20px}
-header div{flex:1;min-width:0}
-h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.2}
-header p{margin:6px 0 0;font-size:18px;color:var(--muted)}
-.avatar{flex:none;width:104px;height:104px;filter:drop-shadow(0 10px 18px rgba(110,110,230,.3))}
-main{padding-top:16px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
-.state{background:#fff;border-radius:28px;padding:20px 18px;margin:0 0 16px;text-align:center;font-size:21px;box-shadow:var(--shadow)}
-.state p{margin:0}
-.state button{margin-top:12px;min-height:56px;padding:0 28px;border:0;border-radius:28px;background:var(--grad);color:#fff;font:700 20px var(--sans);cursor:pointer;box-shadow:0 10px 18px rgba(96,86,232,.35)}
-:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
-h2{margin:28px 6px 4px;font-size:26px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
-h2:first-child{margin-top:4px}
+body{margin:0;color:var(--ink);font:500 20px/1.3 var(--sans);overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+.page{max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
+.church{margin:0 0 2px;font-size:18px;font-weight:600;color:#6F6F7C}
+h1{margin:0;font-size:44px;font-weight:800;line-height:48px;letter-spacing:-.3px}
 ol,ul{list-style:none;margin:0;padding:0}
-.date{margin-top:16px}
-h3{display:flex;align-items:baseline;gap:8px;margin:0 6px 8px;font-weight:700;line-height:1.2}
-h3 span{font-size:20px}
-h3 b{font-size:28px;font-weight:800}
-.today h3{display:inline-flex;margin-left:0;background:var(--grad);color:#fff;border-radius:24px;padding:7px 20px;box-shadow:0 10px 18px rgba(96,86,232,.35)}
-.date li{--card:#9094B4;background:var(--glass);border:1px solid #fff;border-left:9px solid var(--card);box-shadow:var(--shadow);border-radius:26px;padding:16px 18px;min-width:0}
-.date li+li{margin-top:10px}
-.date li.cena{--card:#8062EE;background:#EDE7FD}
-.date li.vig{--card:#4F86F7;background:#E2ECFE}
-.date li.no{--card:#FB8078;background:#FEE7E4}
-.date li.dom{--card:#C45FD0}
-.date li.culto{--card:#2FA0D8}
-.date li.mis{--card:#35B27C}
-.date li.cus{--card:#EC9A3C}
-.date li p{margin:4px 0 0}
-li p.title{margin:0;font-size:23px;font-weight:800;letter-spacing:-.3px;line-height:1.3}
-.range{font-weight:700}
-.soc+.soc{margin-left:6px}
-.soc{display:inline-block;padding:4px 14px;border-radius:16px;background:#fff;font-size:18px;font-weight:600;box-shadow:0 2px 8px rgba(91,96,180,.14)}
-@media (max-width:359px){.avatar{width:76px;height:76px}h1{font-size:27px}}
+.week{display:flex;margin-top:10px;background:#fff;border-radius:30px;padding:7px 8px;box-shadow:-13px 13px 0 rgba(46,46,80,.07)}
+.week li{flex:1;min-width:0;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:18px;color:#111729;overflow-wrap:normal}
+.week span{font-size:12px;font-weight:700;line-height:14px}
+.week b{font-size:18px;font-weight:700;line-height:22px}
+.week i{width:6px;height:6px;border-radius:3px;margin-top:2px}
+.week .we span{color:#E5484D}
+.week .faded,.week .faded span{color:#C3CBDD}
+.week .sel,.week .sel span{background-color:var(--violet);color:#fff}
+.week .sel span{background:none}
+.card{background:#fff;border-radius:34px;box-shadow:var(--card)}
+.circ{flex:none;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c,var(--violet));color:#fff}
+.verse{margin-top:22px;padding:16px 20px;border-radius:28px}
+.vh{display:flex;align-items:center;gap:12px}
+.vh .circ{width:48px;height:48px}
+.vh h2{margin:0;font-size:20px;font-weight:800;line-height:24px}
+.verse p{margin:10px 0 0;font-size:20px;font-weight:600;line-height:25px}
+.verse small{display:block;margin-top:6px;font-size:18px;color:var(--violet);font-weight:700}
+.verse small span{color:#77778A;font-weight:500}
+.state{margin-top:16px;padding:20px 18px;text-align:center;font-size:21px}
+.state p{margin:0}
+.state button{margin-top:12px;min-height:56px;padding:0 28px;border:0;border-radius:28px;background:var(--violet);color:#fff;font:700 20px var(--sans);cursor:pointer}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.month{margin:24px 6px 0;font-size:24px;font-weight:800;line-height:28px}
+section:first-child .month{margin-top:22px}
+.ev{display:flex;align-items:center;gap:15px;min-height:112px;margin-top:12px;padding:16px 18px}
+.tx{flex:1;min-width:0}
+.ev h3{margin:0;font-size:24px;font-weight:800;line-height:27px;text-wrap:balance}
+.ev p{margin:3px 0 0}
+.day,.range{font-size:20px;font-weight:600;color:var(--muted)}
+.more{font-size:18px;color:var(--muted)}
+.time,.soc{display:inline-block;margin:4px 6px 0 0;padding:0 13px;border-radius:20px;background:var(--bg);line-height:28px}
+.time{font-size:19px;font-weight:800}
+.soc{font-size:18px;font-weight:600}
+@media (max-width:359px){.page{padding-left:16px;padding-right:16px}.week{padding:7px 4px}.ev{gap:12px;padding:14px}.circ{width:48px;height:48px}.ev h3{font-size:22px;line-height:25px}}
 </style>
 </head>
 <body>
+<div class="page">
 <header>
-  <div>
-    <h1>Iglesia MMM Ginebra</h1>
-    <p>Fechas con actividades</p>
-  </div>
-  <svg class="avatar" aria-hidden="true" viewBox="0 0 120 120"><defs><linearGradient id="chbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c9d4ff"/><stop offset=".55" stop-color="#8f9bf7"/><stop offset="1" stop-color="#b58cf6"/></linearGradient><clipPath id="chclip"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#chclip)"><rect width="120" height="120" fill="url(#chbg)"/><circle cx="92" cy="30" r="9" fill="#fff" opacity=".55"/><path d="M14 38q4-8 12-4 6-5 11 4z" fill="#fff" opacity=".55"/><path d="M-5 104q35-18 70-6t60-4v30H-5z" fill="#6f74e6" opacity=".55"/><path d="M22 76l20-11v37H22zM98 76 78 65v37h20z" fill="#e4e7ff"/><path d="M19 77l23-14v7L22 82zM101 77 78 63v7l20 12z" fill="#6357d8"/><path d="M40 102V58l20-17 20 17v44z" fill="#fff"/><path d="M36 60 60 39l24 21-3 4-21-18-21 18z" fill="#5446cc"/><path d="M53 42V30l7-9 7 9v12l-7-5z" fill="#fff"/><path d="M51 31 60 19l9 12-2.500 2-6.500-9-6.500 9z" fill="#5446cc"/><path d="M60 8v12M55.500 12h9" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><circle cx="60" cy="62" r="6" fill="#8f9bf7"/><path d="M60 56v12M54 62h12" stroke="#fff" stroke-width="1.600"/><path d="M51 102V85a9 9 0 0 1 18 0v17z" fill="#5446cc"/><path d="M27 86a3.500 3.500 0 0 1 7 0v9h-7zM86 86a3.500 3.500 0 0 1 7 0v9h-7z" fill="#8f9bf7"/><path d="M-5 108q40-12 70-6t60-2v25H-5z" fill="#eef0ff"/><path d="M54 102h12l9 20H45z" fill="#cfd4fb"/></g></svg>
+  <p class="church">MMM GINEBRA</p>
+  <h1>Fechas</h1>
 </header>
 <main>
-  <div class="state" id="state" role="status"><p>Cargando…</p></div>
+  <ol class="week" id="week" aria-label="Esta semana"></ol>
+  <section class="card verse" id="verse" hidden></section>
+  <div class="card state" id="state" role="status"><p>Cargando…</p></div>
   <div id="list"></div>
 </main>
+</div>
 <noscript><p style="padding:20px">Para ver las fechas hay que activar JavaScript.</p></noscript>
 <script type="module">
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
@@ -81,6 +85,24 @@ function el(tag, attrs, ...kids) {
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
   node.append(...kids.filter(x => x != null));
   return node;
+}
+
+// Dibujos fijos de la propia página (no llevan texto de fuera).
+const PATHS = {
+  no:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  cena:'<path d="M6 4h12c0 5-2.5 8-6 8s-6-3-6-8zM12 12v8M8 20.5h8"/>',
+  vig:'<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/><path d="M17 4v4M15 6h4"/>',
+  mis:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17-5-5-5-12 0-17z"/>',
+  culto:'<path d="M12 2.5v5M9.8 4.3h4.4M5 20.5v-7l7-6 7 6v7zM10 20.5v-4a2 2 0 0 1 4 0v4"/>',
+  otro:'<rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  book:'<path d="M12 6.5C9.5 4.5 6 4.5 3.5 5.5v13c2.5-1 6-1 8.5 1 2.5-2 6-2 8.5-1v-13c-2.5-1-6-1-8.5 1zv13"/>'
+};
+const COLORS = {no:'#2E2E31', cena:'#35CB97', vig:'#567BFA', mis:'#E2628B', dom:'#8B5CD6', culto:'#2FA0D8', cus:'#EC9A3C', '':'#8E8EA6'};
+function circle(kind, name) {
+  const box = el('span', {class:'circ', 'aria-hidden':'true'});
+  if (kind != null) box.style.setProperty('--c', COLORS[kind]);
+  box.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
+  return box;
 }
 
 /* ---------- Fechas (hora de Ginebra) ---------- */
@@ -119,6 +141,35 @@ function toEvent(d) {
 /* ---------- Pantalla ---------- */
 let events = [], loaded = false, problem = '';
 const today = zurich().date;
+const addDays = (key, n) => { const d = parse(key); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); };
+const sorted = list => [...list].sort((a, b) => (a.allDay ? '' : a.start).localeCompare(b.allDay ? '' : b.start) || a.title.localeCompare(b.title, 'es'));
+
+// La semana de hoy, de lunes a domingo, con un punto en los días que tienen algo.
+function renderWeek() {
+  const monday = addDays(today, -((parse(today).getUTCDay() + 6) % 7));
+  $('week').replaceChildren(...['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'].map((name, i) => {
+    const key = addDays(monday, i);
+    const on = key < today ? [] : sorted(events.filter(e => e.date <= key && e.lastDay >= key));
+    const dot = el('i', {});
+    if (on.length) dot.style.background = key === today ? '#fff' : COLORS[color(on[0])];
+    const li = el('li', {class:[key === today ? 'sel' : key < today ? 'faded' : '', i > 4 ? 'we' : ''].join(' ').trim(),
+      'data-date':key, 'aria-label':`${cap(fmt(key, {weekday:'long'}))} ${dayMonth(key)}${key === today ? ', hoy' : ''}${on.length ? ', con actividad' : ''}`},
+      el('span', {'aria-hidden':'true'}, name), el('b', {'aria-hidden':'true'}, String(+key.slice(8))), dot);
+    if (on.length) li.dataset.on = '1';
+    return li;
+  }));
+}
+
+// Un versículo distinto cada día, el mismo para todos según la fecha.
+async function showVerse() {
+  try {
+    const {versiculoDelDia} = await import('./versiculos.js');
+    const {ref, text} = versiculoDelDia(today);
+    $('verse').replaceChildren(el('div', {class:'vh'}, circle(null, 'book'), el('h2', {}, 'Versículo de hoy')),
+      el('p', {}, `«${text}»`), el('small', {}, ref + ' ', el('span', {}, '(Reina-Valera 1909)')));
+    $('verse').hidden = false;
+  } catch (_) {}   // sin el archivo, la página sigue mostrando las fechas
+}
 
 function state(text, retry) {
   const box = $('state');
@@ -148,15 +199,21 @@ function color(e) {
   return '';
 }
 
-function card(e) {
-  const multi = e.lastDay > e.date;
-  return el('li', {class:color(e)},
-    el('p', {class:'title'}, e.title),
-    multi ? el('p', {class:'range'}, range(e.date, e.lastDay)) : null,
-    el('p', {}, e.allDay ? 'Todo el día' : multi ? `Empieza a las ${e.start} y termina a las ${e.end}` : `De ${e.start} a ${e.end}`),
-    e.place ? el('p', {class:'where'}, 'Lugar: ' + e.place) : null,
-    e.society || color(e) === 'cus' ? el('p', {}, color(e) === 'cus' ? el('span', {class:'soc'}, e.type) : null,
-      e.society ? el('span', {class:'soc'}, e.society) : null) : null);
+function card(e, key) {
+  const multi = e.lastDay > e.date, kind = color(e), off = kind === 'no';
+  const day = `${cap(fmt(key, {weekday:'long'}))} ${+key.slice(8)}`;
+  const time = multi ? (e.allDay ? 'Todo el día' : `Empieza a las ${e.start} y termina a las ${e.end}`)
+    : off ? '' : e.allDay ? 'Todo el día' : `${e.start}–${e.end}`;
+  const icon = kind === 'dom' ? 'culto' : PATHS[kind] ? kind : 'otro';
+  return el('li', {class:`card ev ${kind}${key === today ? ' today' : ''}`, 'data-date':key}, circle(kind, icon),
+    el('div', {class:'tx'},
+      el('h3', {}, e.title),
+      el('p', {class:'day'}, key === today ? 'Hoy, ' + day.toLowerCase() : day),
+      multi ? el('p', {class:'range'}, range(e.date, e.lastDay)) : null,
+      time ? el('p', {}, el('span', {class:multi && !e.allDay ? 'more' : 'time'}, time)) : null,
+      e.place && !off ? el('p', {class:'more where'}, 'Lugar: ' + e.place) : null,
+      e.society || kind === 'cus' ? el('p', {}, kind === 'cus' ? el('span', {class:'soc'}, e.type) : null,
+        e.society ? el('span', {class:'soc'}, e.society) : null) : null));
 }
 
 function render() {
@@ -169,17 +226,14 @@ function render() {
   open.sort((a, b) => day(a).localeCompare(day(b)) || (a.allDay ? '' : a.start).localeCompare(b.allDay ? '' : b.start) || a.title.localeCompare(b.title, 'es'));
   const months = new Map();
   for (const e of open) {
-    const key = day(e), month = key.slice(0,7);
-    if (!months.has(month)) months.set(month, new Map());
-    const days = months.get(month);
-    if (!days.has(key)) days.set(key, []);
-    days.get(key).push(e);
+    const month = day(e).slice(0,7);
+    if (!months.has(month)) months.set(month, []);
+    months.get(month).push(e);
   }
-  $('list').replaceChildren(...[...months].map(([month, days]) => el('section', {},
-    el('h2', {}, cap(fmt(month + '-01', {month:'long'})) + ' ' + month.slice(0,4)),
-    el('ol', {}, ...[...days].map(([key, list]) => el('li', {class:key === now.date ? 'date today' : 'date', 'data-date':key},
-      el('h3', {}, el('span', {}, key === now.date ? 'Hoy' : cap(fmt(key, {weekday:'long'}))), el('b', {}, String(+key.slice(8)))),
-      el('ul', {}, ...list.map(card))))))));
+  $('list').replaceChildren(...[...months].map(([month, list]) => el('section', {},
+    el('h2', {class:'month'}, cap(fmt(month + '-01', {month:'long'})) + ' ' + month.slice(0,4)),
+    el('ol', {}, ...list.map(e => card(e, day(e)))))));
+  renderWeek();
   state(problem || (open.length ? '' : 'Por ahora no hay actividades anotadas.'), !!problem && !open.length);
 }
 
@@ -205,6 +259,8 @@ async function connect() {
       clearTimeout(slow);
       loaded = false; problem = 'No se pudieron leer las fechas. Inténtalo en unos minutos.';
       $('list').replaceChildren();
+      events = [];
+      renderWeek();
       render();
     });
   } catch (_) { clearTimeout(slow); problem = OFFLINE; render(); }
@@ -217,6 +273,8 @@ function tick() {
 }
 setInterval(tick, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+renderWeek();
+showVerse();
 connect();
 </script>
 </body>

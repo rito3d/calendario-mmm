@@ -36,9 +36,14 @@ service cloud.firestore {
     function isMine(email) {
       return request.auth != null && request.auth.token.email.lower() == email;
     }
+    // Título para el saludo (opcional).
+    function validTitle(p) {
+      return p.get('trato', 'hermano') in ['hermano', 'hermana', 'pastor', 'pastora'];
+    }
     function validPerson(p) {
-      return p.keys().hasOnly(['name', 'addedAt', 'programa']) && p.keys().hasAll(['name', 'addedAt'])
+      return p.keys().hasOnly(['name', 'addedAt', 'programa', 'trato']) && p.keys().hasAll(['name', 'addedAt'])
         && p.get('programa', 'no') in ['no', 'ver', 'escribir']
+        && validTitle(p)
         && p.name is string && p.name.size() > 0 && p.name.size() <= 60
         && p.addedAt == request.time;
     }
@@ -152,10 +157,11 @@ service cloud.firestore {
       allow get: if isMine(email) || isAdmin();
       allow list, delete: if isAdmin();
       allow create: if isAdmin() && email == email.lower() && validPerson(request.resource.data);
-      // Después solo se puede cambiar el permiso del programa.
+      // Después solo se puede cambiar el permiso del programa y el título.
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['programa'])
-        && request.resource.data.programa in ['no', 'ver', 'escribir'];
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['programa', 'trato'])
+        && request.resource.data.get('programa', 'no') in ['no', 'ver', 'escribir']
+        && validTitle(request.resource.data);
     }
   }
 }

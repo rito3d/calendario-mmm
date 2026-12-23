@@ -92,6 +92,10 @@ En **Personas**, cada persona tiene una de estas opciones:
 
 El encargado **tampoco lo ve** hasta que lo elija en **Personas → Tu permiso**.
 
+### El saludo de Inicio
+Quien entra ve su nombre sobre el versículo del día: «Buen miércoles, hermana Rosy». El encargado elige en **Personas** el título
+de cada uno (Hermano, Hermana, Pastor o Pastora). Para esto hay que publicar las reglas nuevas.
+
 ### Compartir (cualquier responsable)
 En **Perfil → Compartir** hay tres cosas:
 1. **Invitar a un responsable** (antes, el encargado añade su correo en **Personas**).
