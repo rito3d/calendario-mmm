@@ -63,6 +63,15 @@ section:first-child .month{margin-top:22px}
 .time{font-size:19px;font-weight:800}
 .soc{font-size:18px;font-weight:600}
 @media (max-width:359px){.page{padding-left:16px;padding-right:16px}.week{padding:7px 4px}.ev{gap:12px;padding:14px}.circ{width:48px;height:48px}.ev h3{font-size:22px;line-height:25px}}
+/* Tablet (iPad) */
+@media (min-width:768px) and (min-height:600px){.page{max-width:700px}}
+@media (min-width:1000px) and (min-height:600px){
+  .page{max-width:1080px;padding-left:32px;padding-right:32px}
+  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:repeat(4,auto) 1fr;column-gap:28px;align-items:start}
+  main>*{grid-column:1}
+  #list{grid-column:2;grid-row:1/-1}
+  section:first-child .month{margin-top:10px}
+}
 </style>
 </head>
 <body>

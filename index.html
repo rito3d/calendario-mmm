@@ -418,6 +418,55 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .netnote{position:fixed;z-index:40;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:92%;padding:4px 14px;border-radius:20px;background:#2E2E31;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}
+/* Tablet (iPad). La altura mínima deja fuera al móvil tumbado. */
+@media (min-width:768px) and (min-height:600px){
+  .app{zoom:1.12;max-width:672px;padding-left:20px;padding-right:20px}
+  dialog{width:min(520px,calc(100vw - 32px))}
+  .sheet{zoom:1.08}
+}
+/* iPad en vertical: barra más baja y un degradado para que no se mezcle con el contenido. */
+@media (min-width:768px) and (max-width:999px) and (min-height:600px){
+  body::after{content:"";position:fixed;z-index:9;left:0;right:0;bottom:0;height:calc(112px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 80%);pointer-events:none}
+  .bnav{max-width:440px;height:66px}
+  .fabw{height:66px}
+  .ni{height:54px}
+}
+/* iPad apaisado: barra a la izquierda y dos columnas. */
+@media (min-width:1000px) and (min-height:600px){
+  .app{max-width:1060px;padding-left:112px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+  .bnav{left:calc(14px + env(safe-area-inset-left));right:auto;top:50%;bottom:auto;transform:translateY(-50%);margin:0;width:96px;height:auto;padding:10px 8px;grid-auto-flow:row;grid-auto-columns:auto;gap:6px}
+  .ni{height:72px;font-size:12px}
+  .fab{top:5px}
+  .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
+
+  /* Inicio: saludo, contadores y próximo culto | Próximas fechas */
+  .main[data-view=home]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,auto) 1fr;column-gap:24px;row-gap:0;align-items:start}
+  .main[data-view=home] #home{display:contents}
+  .main[data-view=home] .conn{grid-row:1;grid-column:1/-1;margin-bottom:14px}
+  .main[data-view=home] .top{grid-row:2;grid-column:1;margin-bottom:14px}
+  .main[data-view=home] .hstats{grid-row:3;grid-column:1;margin-bottom:14px}
+  .main[data-view=home] .hero{grid-row:4;grid-column:1}
+  .main[data-view=home] .sec{grid-row:2;grid-column:2;margin:0}
+  .main[data-view=home] .hlist,.main[data-view=home] .empty{grid-row:2/-1;grid-column:2;margin-top:52px}
+  .main[data-view=home] .hlist{gap:10px}
+  .main[data-view=home] .hrow{min-height:76px;padding:12px 18px}
+  .main[data-view=home] .txt strong{font-size:16px}
+  .main[data-view=home] .txt small{font-size:13.5px}
+
+  /* Semana, Día, Lista y Turnos: tarjetas en dos columnas */
+  .rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .seg,.stats{align-self:center;width:100%;max-width:640px}
+
+  /* Mes: calendario a la izquierda, el día elegido a la derecha */
+  .main[data-view=month] .periodrow{align-self:flex-start;width:calc((100% - 20px) * 1.15 / 2.15)}
+  #monthview{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:repeat(9,auto) 1fr;column-gap:20px;align-content:start}
+  #monthview>*{grid-column:2;min-width:0}
+  #monthview>.panel{grid-column:1;grid-row:1/-1;align-self:start}
+  #monthview .rows{grid-template-columns:minmax(0,1fr)}
+  .mc{min-height:60px}
+
+  #profileview{align-self:center;width:100%;max-width:640px}
+}
 </style>
 </head>
 <body>
