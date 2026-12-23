@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#F3F4EE">
+<meta name="theme-color" content="#F3F1FB">
 <title>Fechas · Iglesia MMM Ginebra</title>
 <meta name="description" content="Fechas con actividades en la Iglesia MMM Ginebra">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
 /* Página sencilla: solo las fechas con actividades. Letra nunca menor de 18px. */
-:root{color-scheme:light;--ink:#111111;--muted:#54564F;--bg:#F3F4EE;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root{color-scheme:light;--ink:#161326;--muted:#55506B;--bg:#F3F1FB;--violet:#5B3FD6;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:400 20px/1.4 var(--sans);overflow-wrap:anywhere}
@@ -25,7 +25,7 @@ header p{margin:4px 0 0;font-size:18px;color:var(--muted)}
 main{padding-top:16px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 .state{background:#fff;border-radius:22px;padding:18px 16px;margin:0 0 16px;text-align:center;font-size:21px}
 .state p{margin:0}
-.state button{margin-top:12px;min-height:56px;padding:0 28px;border:0;border-radius:28px;background:var(--ink);color:#fff;font:500 20px var(--sans);cursor:pointer}
+.state button{margin-top:12px;min-height:56px;padding:0 28px;border:0;border-radius:28px;background:var(--violet);color:#fff;font:500 20px var(--sans);cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 h2{margin:24px 4px 4px;font-size:26px;font-weight:500;line-height:1.2}
 h2:first-child{margin-top:4px}
@@ -35,15 +35,18 @@ h3{display:flex;align-items:baseline;gap:8px;margin:0 4px 8px;font-weight:500;li
 h3 span{font-size:20px}
 h3 b{font-size:28px;font-weight:600}
 .today h3{display:inline-flex;margin-left:0;background:var(--ink);color:#fff;border-radius:22px;padding:6px 18px}
-.date li{background:#fff;border-radius:22px;padding:16px;min-width:0;--tag:#D9E4F1}
+.date li{background:#FFCEC2;border-radius:22px;padding:16px;min-width:0}
 .date li+li{margin-top:10px}
-.date li.cena{background:#EDC6F0;--tag:#fff}
-.date li.vig{background:#EBD600;--tag:#fff}
-.date li.dom{background:#D8CFF0;--tag:#fff}
+.date li.cena{background:#F6B8EA}
+.date li.vig{background:#FFD43B}
+.date li.no{background:#D5D5CC}
+.date li.dom{background:#CDBBFF}
+.date li.culto{background:#9CCBFF}
+.date li.mis{background:#A6E8B8}
 .date li p{margin:4px 0 0}
 li p.title{margin:0;font-size:23px;font-weight:600;line-height:1.25}
 .range{font-weight:600}
-.soc{display:inline-block;padding:4px 14px;border-radius:16px;background:var(--tag);font-size:18px}
+.soc{display:inline-block;padding:4px 14px;border-radius:16px;background:#fff;font-size:18px}
 </style>
 </head>
 <body>
@@ -119,9 +122,12 @@ function state(text, retry) {
 // Color de la tarjeta según la actividad (igual que en el calendario).
 function color(e) {
   const t = e.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/no\s+hay\s+culto/.test(t)) return 'no';
   if (/santa cena|cena del senor/.test(t)) return 'cena';
   if (/\bvigilia/.test(t)) return 'vig';
-  return /\bculto/.test(t) && !/\bmisioner/.test(t) && parse(e.date).getUTCDay() === 0 ? 'dom' : '';
+  if (/\bmisioner/.test(t)) return 'mis';
+  if (/\bculto/.test(t)) return parse(e.date).getUTCDay() === 0 ? 'dom' : 'culto';
+  return '';
 }
 
 function card(e) {
