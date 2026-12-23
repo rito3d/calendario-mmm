@@ -115,6 +115,19 @@ Nadie debe confirmar un correo de cuenta que no haya creado.
   Si el teléfono no deja pegar solo, aparece un cuadro para pegar a mano y tocar **Aplicar**.
   El título, la fecha, la hora, el lugar y la sociedad **los ve todo el mundo**.
 
+## Novedades: limpieza, tipos propios y casillas
+
+**Importante:** para que funcionen, hay que volver a **copiar y publicar las reglas** (parte 2, C).
+
+- **Limpieza del altar:** toca **+** y elige **Limpieza del altar**. Se anota la fecha, a quién le toca
+  y una nota. **Solo la ven los responsables**; no sale en el calendario de los hermanos, ni en `fechas.html`.
+  La lista está en **Turnos → Limpieza**.
+- **Tipo** y **A cargo:** en **Añadir otra…** se escribe un nombre nuevo (ej.: *Culto especial*, *Coro*)
+  y se toca **Guardar nombre**. Hasta 12 de cada uno. Se quitan en **Quitar tipos o grupos propios**;
+  las actividades que ya los usan conservan el nombre.
+- **Añadir casilla** (quien escribe el programa): hasta 8 casillas más, con nombre y a quién le toca.
+  Al **Pegar**, las líneas `Nombre: persona` que no sean de las de siempre crean casillas.
+
 ## Pestaña «Turnos»
 
 La ve todo el mundo. Muestra por **Martes, Jueves, Viernes, Domingo, Santa Cena, Vigilia y Misionero**

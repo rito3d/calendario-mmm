@@ -43,9 +43,11 @@ h3 b{font-size:28px;font-weight:600}
 .date li.dom{background:#CDBBFF}
 .date li.culto{background:#9CCBFF}
 .date li.mis{background:#A6E8B8}
+.date li.cus{background:#FFC98A}
 .date li p{margin:4px 0 0}
 li p.title{margin:0;font-size:23px;font-weight:600;line-height:1.25}
 .range{font-weight:600}
+.soc+.soc{margin-left:6px}
 .soc{display:inline-block;padding:4px 14px;border-radius:16px;background:#fff;font-size:18px}
 </style>
 </head>
@@ -61,7 +63,7 @@ li p.title{margin:0;font-size:23px;font-weight:600;line-height:1.25}
 <noscript><p style="padding:20px">Para ver las fechas hay que activar JavaScript.</p></noscript>
 <script type="module">
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
-const SOC = ['Damas', 'Caballeros', 'Jóvenes'];
+const TYPES = ['Culto', 'Culto misionero', 'Santa Cena', 'Vigilia', 'Oración', 'Otros'];
 const $ = id => document.getElementById(id);
 // El texto entra siempre como texto (nunca como HTML).
 function el(tag, attrs, ...kids) {
@@ -100,7 +102,7 @@ function toEvent(d) {
   if (!allDay && end === '00:00' && endDate > date) {
     const x = parse(endDate); x.setUTCDate(x.getUTCDate() - 1); lastDay = x.toISOString().slice(0,10);
   }
-  return {title:str(d.title).trim() || '(Sin título)', place:str(d.place).trim(), society:SOC.includes(d.society) ? d.society : '',
+  return {title:str(d.title).trim() || '(Sin título)', place:str(d.place).trim(), society:str(d.society).slice(0,40), type:str(d.type).slice(0,40),
     allDay, date, endDate, lastDay, start, end};
 }
 
@@ -123,6 +125,12 @@ function state(text, retry) {
 function color(e) {
   const t = e.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (/no\s+hay\s+culto/.test(t)) return 'no';
+  // Un tipo elegido a mano manda sobre el título.
+  if (e.type) {
+    if (!TYPES.includes(e.type)) return 'cus';
+    if (e.type === 'Culto') return parse(e.date).getUTCDay() === 0 ? 'dom' : 'culto';
+    return {'Santa Cena':'cena', 'Vigilia':'vig', 'Culto misionero':'mis'}[e.type] || '';
+  }
   if (/santa cena|cena del senor/.test(t)) return 'cena';
   if (/\bvigilia/.test(t)) return 'vig';
   if (/\bmisioner/.test(t)) return 'mis';
@@ -137,7 +145,8 @@ function card(e) {
     multi ? el('p', {class:'range'}, range(e.date, e.lastDay)) : null,
     el('p', {}, e.allDay ? 'Todo el día' : multi ? `Empieza a las ${e.start} y termina a las ${e.end}` : `De ${e.start} a ${e.end}`),
     e.place ? el('p', {class:'where'}, 'Lugar: ' + e.place) : null,
-    e.society ? el('p', {}, el('span', {class:'soc'}, e.society)) : null);
+    e.society || color(e) === 'cus' ? el('p', {}, color(e) === 'cus' ? el('span', {class:'soc'}, e.type) : null,
+      e.society ? el('span', {class:'soc'}, e.society) : null) : null);
 }
 
 function render() {

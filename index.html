@@ -68,6 +68,8 @@ svg{display:block;flex:none}
 .k-culto{--card:var(--blue)}
 .k-mis{--card:var(--green)}
 .k-otro{--card:var(--coral-light)}
+.k-cus{--card:#FFC98A}
+.k-altar{--card:#9FE3DD}
 
 /* Tarjetas */
 .rows{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -147,6 +149,9 @@ svg{display:block;flex:none}
 .t-vigilia{--fill:var(--yellow)}
 .t-oracion{--fill:var(--coral-light)}
 .t-otros{--fill:var(--coral-light)}
+.t-propio{--fill:#FFC98A}
+.turnrow.k-altar{--fill:#9FE3DD}
+.s-grupo{--fill:#EBD3B0}
 .turnrow.k-no{--fill:var(--grey)}
 .chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 12px;border-radius:14px;background:var(--fill);font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -284,6 +289,25 @@ a.secondary{display:grid;place-items:center;text-decoration:none;color:var(--ink
 .toast:empty{display:none}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;width:60px;height:60px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(22,19,38,.3)}
 
+/* Limpieza del altar, categorías propias y casillas del programa */
+.mc,.day{position:relative}
+.clean{position:absolute;left:25%;right:25%;bottom:2px;height:4px;border-radius:3px;background:#9FE3DD;box-shadow:0 0 0 1px var(--ink)}
+.lockchip{display:inline-flex;align-items:center;gap:5px;font-size:13px;background:#fff;border-radius:14px;padding:5px 10px}
+.facts .lockchip{background:#9FE3DD;justify-self:start}
+.kindpick{justify-content:center;margin-bottom:14px}
+.kindpick label{flex:1 1 130px}
+.kindpick span{justify-content:center;text-align:center;height:100%}
+.adder{margin:-4px 0 12px;padding:12px;border-radius:18px;background:var(--bg)}
+.adder input{background:#fff;margin-bottom:8px}
+.adder .secondary{background:#fff}
+.own ul{list-style:none;margin:0;padding:0 0 8px}
+.own li{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.own li span{min-width:0}
+.box{display:grid;gap:8px;padding:10px;margin-bottom:10px;border-radius:18px;background:var(--bg)}
+.box input{background:#fff}
+.box .link{justify-self:end}
+.addbox{margin-bottom:12px}
+
 @keyframes pop{from{transform:scale(.96)}}
 @keyframes sheet{from{transform:translateY(100%)}}
 @media (min-width:760px){
@@ -365,10 +389,10 @@ a.secondary{display:grid;place-items:center;text-decoration:none;color:var(--ink
 <script type="module">
 
 const TYPES = ['Culto','Culto misionero','Santa Cena','Vigilia','Oración','Otros'];
-const TKEY = {'Culto':'culto','Culto misionero':'misionero','Santa Cena':'cena','Vigilia':'vigilia','Oración':'oracion','Otros':'otros'};
-const TICON = {'Culto misionero':'globe','Santa Cena':'cup','Vigilia':'moon'};
+const TKEY = {__proto__:null, 'Culto':'culto','Culto misionero':'misionero','Santa Cena':'cena','Vigilia':'vigilia','Oración':'oracion','Otros':'otros'};
+const TICON = {__proto__:null, 'Culto misionero':'globe','Santa Cena':'cup','Vigilia':'moon'};
 const SOCS = ['Damas','Caballeros','Jóvenes'];
-const SKEY = {'Damas':'damas','Caballeros':'caballeros','Jóvenes':'jovenes'};
+const SKEY = {__proto__:null, 'Damas':'damas','Caballeros':'caballeros','Jóvenes':'jovenes'};
 const FIELDS = [['dirige','Dirige'],['lectura','Lectura'],['himno','Himno'],['especial','Especial'],['predica','Prédica'],['ofrenda','Ofrenda']];
 // Horarios habituales: solo rellenan título y hora.
 const QUICK = [['Entre semana 19:30','mar, jue o vie','19:30','21:30'],['Domingo 11:00','hasta las 13:00','11:00','13:00'],['Domingo 14:00','hasta las 16:00','14:00','16:00']];
@@ -415,7 +439,7 @@ const monday = d => addDays(d, -dow(d));
 const mins = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const longDate = d => `${cap(DAYS[dow(d)])} ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
-const tone = e => e.society ? 's-' + SKEY[e.society] : 't-' + TKEY[e.type];
+const tone = e => e.society ? 's-' + skey(e.society) : 't-' + tkey(e.type);
 const byTime = (a, b) => (a.date + (a.allDay ? '' : a.start)).localeCompare(b.date + (b.allDay ? '' : b.start)) || a.title.localeCompare(b.title);
 
 /* ---------- Hora de Ginebra ---------- */
@@ -470,6 +494,9 @@ let lastError = null;
 let user = null, isEditor = false, isAdmin = false, notEditor = false, privReady = false;
 let publicDocs = [], privates = new Map();
 let unsubEvents = null, unsubRoles = [], unsubPriv = null, slowTimer = null;
+let cats = {tipos:[], grupos:[]};      // categorías y grupos propios (config/categorias)
+let altar = [];                        // limpieza del altar: solo responsables, solo en memoria
+let altarDocs = [], unsubAltar = null, unsubCats = null;
 let userRun = 0, announce = false;   // announce: acaba de entrar y hay que avisarle si no está en la lista
 
 const todayKey = zoned(new Date()).date;
@@ -483,7 +510,19 @@ document.addEventListener('visibilitychange', () => {
 const str = v => typeof v === 'string' ? v : '';
 const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isTime = v => /^\d{2}:\d{2}$/.test(v);
-const cleanProgram = p => Object.fromEntries(FIELDS.map(([k]) => [k, str(p?.[k])]).filter(x => x[1]));
+// Casillas añadidas al programa: nombre + a quién le toca.
+const cleanExtra = x => (Array.isArray(x) ? x : []).slice(0,8).map(b => ({n:str(b?.n).slice(0,40), v:str(b?.v).slice(0,200)})).filter(b => b.n);
+function cleanProgram(p) {
+  const out = Object.fromEntries(FIELDS.map(([k]) => [k, str(p?.[k])]).filter(x => x[1]));
+  const extra = cleanExtra(p?.extra);
+  if (extra.length) out.extra = extra;
+  return out;
+}
+const cleanNames = x => (Array.isArray(x) ? x : []).filter(n => typeof n === 'string' && n.length > 0 && n.length <= 40).slice(0,12);
+function toAltar([id, d]) {
+  const date = str(d.date), who = str(d.who).slice(0,120);
+  return isDate(date) && who ? {id, date, lastDay:date, who, note:str(d.note).slice(0,200), altar:true} : null;
+}
 const sameTime = (a, b) => ['allDay','date','endDate', ...(a.allDay ? [] : ['start','end'])].every(k => a[k] === b[k]);
 const progSig = e => JSON.stringify([e.program, e.programPrivate]);
 
@@ -493,8 +532,9 @@ function toEvent([id, d]) {
   if (!isDate(date) || !isDate(endDate) || (!allDay && (!isTime(start) || !isTime(end)))) return null;
   const title = str(d.title).trim() || '(Sin título)';
   const lastDay = !allDay && end === '00:00' && endDate > date ? iso(addDays(parse(endDate), -1)) : endDate;
+  const fixedType = str(d.type).slice(0,40);
   return {
-    id, title, type:typeOf(title), place:str(d.place), society:SOCS.includes(d.society) ? d.society : '',
+    id, title, fixedType, type:fixedType || typeOf(title), place:str(d.place), society:str(d.society).slice(0,40),
     allDay, date, endDate, lastDay, start:allDay ? '' : start, end:allDay ? '' : end,
     long:!allDay && stamp(endDate, end) - stamp(date, start) >= 864e5,
     program:cleanProgram(d.program), programPrivate:canReadProg ? privates.get(id) || null : null
@@ -513,6 +553,7 @@ function build() {
   }
   canEdit = isEditor; canReadProg = read; canWriteProg = write;
   events = publicDocs.map(toEvent).filter(Boolean);
+  altar = isEditor ? altarDocs.map(toAltar).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date) || a.who.localeCompare(b.who)) : [];
   refresh();
 }
 
@@ -529,8 +570,37 @@ function writeError(err) {
   }
 }
 
+function stopAltar() {
+  unsubAltar?.(); unsubAltar = null;
+  altarDocs = []; altar = [];
+}
+function listenAltar() {
+  if (unsubAltar) return;
+  const {F, db} = fb;
+  let ready = false;
+  unsubAltar = F.onSnapshot(F.query(F.collection(db, 'altar'), F.where('date', '>=', SINCE)), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache && !ready) return;
+    ready = true;
+    altarDocs = snap.docs.map(d => [d.id, d.data()]);
+    build();
+  }, () => {
+    stopAltar(); build();
+    setTimeout(() => { if (isEditor && !unsubAltar) toast('No se pudo leer «Limpieza del altar». ¿Están publicadas las reglas nuevas?'); }, 2000);
+  });
+}
+function listenCats() {
+  const {F, db} = fb;
+  unsubCats?.();
+  unsubCats = F.onSnapshot(F.doc(db, 'config', 'categorias'), {includeMetadataChanges:true}, snap => {
+    const d = snap.exists() ? snap.data() : {};
+    cats = {tipos:cleanNames(d.tipos), grupos:cleanNames(d.grupos)};
+    build();
+  }, () => {});   // sin reglas nuevas: solo quedan las categorías de siempre
+}
+
 function listenEvents() {
   const {F, db} = fb;
+  listenCats();
   unsubEvents?.();
   clearTimeout(slowTimer);
   if (!loaded) { phase = 'loading'; refresh(); }
@@ -571,7 +641,7 @@ function listenPrivate() {
 async function onUser(u) {
   const run = ++userRun;
   unsubRoles.forEach(f => f()); unsubRoles = [];
-  stopPrivate();
+  stopPrivate(); stopAltar();
   user = u; isEditor = false; isAdmin = false; notEditor = false; progLevel = 'no';
   build();
   if (!u || !u.emailVerified) return;
@@ -593,6 +663,7 @@ async function onUser(u) {
       if (dlg.open && ['verify','wait'].includes(dlg.dataset.mode)) { dlg.close(); toast('Ya puedes hacer cambios'); }
     }
     if (isEditor && progLevel !== 'no') listenPrivate(); else stopPrivate();
+    if (isEditor) listenAltar(); else stopAltar();
     build();
     if (notEditor && (announce || (dlg.open && dlg.dataset.mode === 'verify'))) { announce = false; openAccount(); }
   };
@@ -644,11 +715,14 @@ async function saveEvent(prev, rec) {
   const {F, db} = fb;
   const data = {title:rec.title, allDay:rec.allDay, date:rec.date, endDate:rec.endDate,
     start:rec.allDay ? '' : rec.start, end:rec.allDay ? '' : rec.end, place:rec.place, society:rec.society};
+  // El tipo solo se guarda cuando se elige a mano; «Automático» lo quita.
+  if (rec.type) data.type = rec.type;
   if (prev) {
     const current = events.find(x => x.id === prev.id);
     if (!current) throw {userMessage:'Este evento ya no existe en el calendario. Cierra y revisa la agenda.'};
     if (rec.program && progSig(current) !== progSig(prev)) throw {userMessage:'El programa cambió mientras lo editabas. Cierra, vuelve a abrir el evento y revisa.'};
-    if (!rec.program && Object.keys(data).every(k => data[k] === prev[k])) return false;
+    if (!rec.program && rec.type === prev.fixedType && Object.keys(data).every(k => k === 'type' || data[k] === prev[k])) return false;
+    if (!rec.type && prev.fixedType) data.type = F.deleteField();
   }
   const ref = prev ? F.doc(db, 'events', prev.id) : F.doc(F.collection(db, 'events'));
   const privateRef = F.doc(db, 'private_programs', ref.id);
@@ -669,6 +743,26 @@ async function removeEvent(e) {
   const batch = F.writeBatch(db);
   batch.delete(F.doc(db, 'events', e.id));
   batch.delete(F.doc(db, 'private_programs', e.id));
+  await commit(batch);
+}
+// Añadir o quitar un nombre propio sin pisar los que añada otra persona.
+async function saveCategory(key, name, remove) {
+  const {F, db} = fb;
+  const batch = F.writeBatch(db);
+  batch.set(F.doc(db, 'config', 'categorias'), {[key]:remove ? F.arrayRemove(name) : F.arrayUnion(name)}, {merge:true});
+  await commit(batch);
+}
+async function saveAltar(prev, data) {
+  const {F, db} = fb;
+  const batch = F.writeBatch(db);
+  if (prev) batch.update(F.doc(db, 'altar', prev.id), data);
+  else batch.set(F.doc(F.collection(db, 'altar')), data);
+  await commit(batch);
+}
+async function removeAltar(a) {
+  const {F, db} = fb;
+  const batch = F.writeBatch(db);
+  batch.delete(F.doc(db, 'altar', a.id));
   await commit(batch);
 }
 /* ================= fin de la capa de datos ================= */
@@ -743,7 +837,7 @@ function render() {
   $('turnsview').hidden = view !== 'turns';
   const a = document.activeElement, key = a?.closest?.('main, aside') ? a.getAttribute('data-f') : null;
   // Las vistas ocultas se vacían: al salir no queda en la página nada calculado de un programa privado.
-  ['weekcards','dayevents','monthview','listview'].forEach(i => $(i).replaceChildren());
+  ['weekcards','strip','dayevents','monthview','listview','turnsview'].forEach(i => $(i).replaceChildren());
   if (view === 'cal') renderWeek(mon);
   else if (view === 'day') renderStrip(mon);
   else if (view === 'month') renderMonth();
@@ -801,19 +895,19 @@ function renderSide(ref) {
   $('leadtitle').textContent = `Este mes dirige · ${MONTHS[ref.getMonth()]}`;
   $('lead').replaceChildren(
     led.length ? el('div', {class:'leadlist'}, ...led.map(e => el('button', {type:'button', class:'lead', 'data-f':'lead-' + e.id, 'aria-label':spoken(e), onclick:() => openDetail(e.id)},
-      el('b', {}, cap(when(e))), el('span', {}, el('i', {class:`dot s-${SKEY[e.society]}`}), e.society, el('small', {}, e.title)))))
+      el('b', {}, cap(when(e))), el('span', {}, el('i', {class:`dot s-${skey(e.society)}`}), e.society, el('small', {}, e.title)))))
       : el('p', {class:'empty-d'}, !loaded ? noData() : 'Nadie asignado este mes.'),
     el('div', {class:'special'}, special('Vigilia'), special('Santa Cena'), special('Culto misionero')));
 
   const tally = (kind, v) => month.filter(e => e[kind] === v).length;
-  const max = Math.max(1, ...SOCS.map(s => tally('society', s)), ...TYPES.map(t => tally('type', t)));
+  const max = Math.max(1, ...groups().map(s => tally('society', s)), ...types().map(t => tally('type', t)));
   const leg = (kind, v, cls) => {
     const n = tally(kind, v);
     return el('button', {type:'button', class:`leg ${cls}`, 'data-f':'leg-' + v, 'aria-pressed':String(filter?.v === v), 'aria-label':`${v}: ${n} este mes. Tocar para filtrar`,
       onclick:() => { filter = filter?.v === v ? null : {kind, v}; if (view === 'turns') setView('cal'); else render(); }},
       el('i', {class:'dot'}), el('span', {}, v), el('span', {class:'bar'}, el('i', {style:`transform:scaleX(${n / max})`})), el('small', {}, String(n)));
   };
-  $('legend').replaceChildren(...SOCS.map(s => leg('society', s, 's-' + SKEY[s])), ...TYPES.map(t => leg('type', t, 't-' + TKEY[t])));
+  $('legend').replaceChildren(...groups().map(s => leg('society', s, 's-' + skey(s))), ...types().map(t => leg('type', t, 't-' + tkey(t))));
 }
 
 // Reparte en carriles los eventos que se solapan.
@@ -842,26 +936,29 @@ function avatars(e) {
 }
 /* ---------- Tarjetas ---------- */
 // El avance solo usa lo que quien mira puede leer: programPrivate solo existe para responsables.
-const filled = e => { const p = e.programPrivate || e.program; return FIELDS.filter(([k]) => p[k]).length; };
+const shownProgram = e => e.programPrivate || e.program;
+const filled = e => { const p = shownProgram(e); return FIELDS.filter(([k]) => p[k]).length + (p.extra || []).filter(b => b.v).length; };
+const total = e => FIELDS.length + (shownProgram(e).extra || []).length;
 function progress(e) {
   const n = filled(e);
   return n ? el('span', {class:'prgbox'},
-    el('span', {class:'prg', 'aria-hidden':'true'}, ...FIELDS.map((_, i) => el('i', i < n ? {class:'on'} : {}))),
-    el('span', {}, `Programa: ${n} de ${FIELDS.length} anotados`)) : null;
+    el('span', {class:'prg', 'aria-hidden':'true'}, ...Array.from({length:total(e)}, (_, i) => el('i', i < n ? {class:'on'} : {}))),
+    el('span', {}, `Programa: ${n} de ${total(e)} anotados`)) : null;
 }
 // Color de cada actividad. «No hay culto» manda sobre lo demás (el título también dice «culto»).
 const kind = e => /no\s+hay\s+culto/.test(norm(e.title)) ? 'k-no'
   : e.type === 'Santa Cena' ? 'k-cena' : e.type === 'Vigilia' ? 'k-vig' : e.type === 'Culto misionero' ? 'k-mis'
+  : !TYPES.includes(e.type) ? 'k-cus'
   : e.type === 'Culto' ? (dow(parse(e.date)) === 6 ? 'k-dom' : 'k-culto') : 'k-otro';
-const KINDS = [['k-cena','Santa Cena'],['k-vig','Vigilia'],['k-no','No hay culto'],['k-dom','Culto domingo'],['k-culto','Culto'],['k-mis','Misionero'],['k-otro','Oración y otros']];
+const KINDS = [['k-cena','Santa Cena'],['k-vig','Vigilia'],['k-no','No hay culto'],['k-dom','Culto domingo'],['k-culto','Culto'],['k-mis','Misionero'],['k-cus','Propias'],['k-otro','Oración y otros']];
 // Con varias actividades en un día gana la primera especial; después, un culto.
-const RANK = k => ['k-cena','k-vig','k-no','k-mis'].includes(k) ? 0 : k === 'k-otro' ? 2 : 1;
+const RANK = k => ['k-cena','k-vig','k-no','k-mis','k-cus'].includes(k) ? 0 : k === 'k-otro' ? 2 : 1;
 const dayKind = list => list.map(kind).sort((a, b) => RANK(a) - RANK(b))[0] || '';
 const fill = list => list.length ? ` has ${dayKind(list)}` : '';
 const extra = list => list.length > 1 ? el('em', {class:'extra', 'aria-hidden':'true'}, `+${list.length - 1}`) : null;
 const when = e => e.lastDay > e.date ? span(e) : e.allDay ? 'Todo el día' : `${e.start} a ${e.end}`;
 const dateTile = k => el('span', {class:'dtile', 'aria-hidden':'true'}, el('span', {}, cap(DAYS[dow(parse(k))].slice(0,3))), el('b', {}, String(parse(k).getDate())));
-const row = e => el('button', {type:'button', class:`row ${kind(e)}`, 'aria-label':spoken(e) + (filled(e) ? `, programa: ${filled(e)} de ${FIELDS.length} anotados` : ''), 'data-f':e.id, onclick:() => openDetail(e.id)},
+const row = e => el('button', {type:'button', class:`row ${kind(e)}`, 'aria-label':spoken(e) + (filled(e) ? `, programa: ${filled(e)} de ${total(e)} anotados` : ''), 'data-f':e.id, onclick:() => openDetail(e.id)},
   dateTile(e.date),
   el('span', {class:'body'},
     el('span', {class:'line'},
@@ -871,17 +968,25 @@ const row = e => el('button', {type:'button', class:`row ${kind(e)}`, 'aria-labe
 
 const freeCard = (title, text) => el('div', {class:'free'}, el('h3', {}, title), el('p', {}, text));
 const addButton = k => el('button', {type:'button', class:'add', 'data-f':'add', onclick:() => openForm(null, k)}, icon('plus', 18), 'Añadir en este día');
-const cards = list => el('div', {class:'rows'}, ...list.map(row));
+const cards = list => el('div', {class:'rows'}, ...list.map(x => x.altar ? altarRow(x) : row(x)));
+// La limpieza del altar solo existe para responsables y no entra en contadores ni filtros.
+const altarIn = (from, to) => filter ? [] : altar.filter(a => a.date >= from && a.date <= to);
+const altarOn = k => altarIn(k, k);
+const mixed = (list, clean) => [...list, ...clean].sort((a, b) => a.date.localeCompare(b.date) || (b.altar ? 0 : 1) - (a.altar ? 0 : 1));
+const cellClass = (list, clean) => list.length ? fill(list) : clean.length ? ' has k-altar' : '';
+const cleanMark = (list, clean) => list.length && clean.length ? el('i', {class:'clean', 'aria-hidden':'true'}) : null;
+const cleanSpoken = clean => clean.length ? ', limpieza del altar' : '';
 
 // Un evento de varios días aparece una sola vez.
 function renderWeek(mon) {
-  const list = visible().filter(e => overlaps(e, iso(mon), iso(addDays(mon, 6))));
+  const from = iso(mon), to = iso(addDays(mon, 6));
+  const list = mixed(visible().filter(e => overlaps(e, from, to)), altarIn(from, to));
   $('weekcards').replaceChildren(list.length ? cards(list)
     : freeCard('Semana libre', !loaded ? noData() : filter ? `No hay actividades de ${filter.v}.` : 'Aún no hay actividades anotadas.'));
 }
 
 function dayBlock(k) {
-  const list = onDay(k);
+  const list = mixed(onDay(k), altarOn(k));
   return [
     list.length ? cards(list) : freeCard('Día libre', !loaded ? noData() : filter ? `No hay eventos de ${filter.v} este día.` : 'No hay eventos este día.'),
     ...(canEdit ? [addButton(k)] : [])];
@@ -889,12 +994,12 @@ function dayBlock(k) {
 
 function renderStrip(mon) {
   $('strip').replaceChildren(...DAYS.map((name, i) => {
-    const d = addDays(mon, i), k = iso(d), list = onDay(k);
-    return el('button', {type:'button', class:'day' + fill(list) + (k === todayKey ? ' today' : ''), 'aria-pressed':String(k === iso(selected)),
-      'aria-label':`${longDate(d)}, ${list.length} eventos`, 'data-k':k, 'data-f':'day-' + k,
+    const d = addDays(mon, i), k = iso(d), list = onDay(k), clean = altarOn(k);
+    return el('button', {type:'button', class:'day' + cellClass(list, clean) + (k === todayKey ? ' today' : ''), 'aria-pressed':String(k === iso(selected)),
+      'aria-label':`${longDate(d)}, ${list.length} eventos${cleanSpoken(clean)}`, 'data-k':k, 'data-f':'day-' + k,
       onclick:() => { selected = d; render(); $('strip').querySelector(`[data-k="${k}"]`).focus({preventScroll:true}); }},
       el('span', {class:'name'}, cap(name.slice(0,3))), el('span', {class:'num'}, String(d.getDate())),
-      extra(list));
+      extra(list), cleanMark(list, clean));
   }));
   $('dayevents').replaceChildren(...dayBlock(iso(selected)));
 }
@@ -904,21 +1009,26 @@ function renderMonth() {
   const y = selected.getFullYear(), m = selected.getMonth(), one = new Date(y, m, 1, 12);
   const start = monday(one), weeks = Math.ceil((dow(one) + new Date(y, m+1, 0).getDate()) / 7);
   const cells = Array.from({length:weeks*7}, (_, i) => {
-    const d = addDays(start, i), k = iso(d), list = onDay(k);
-    const cls = ['mc', d.getMonth() !== m ? 'out' : '', k === todayKey ? 'today' : '', k === iso(selected) ? 'sel' : ''].filter(Boolean).join(' ') + fill(list);
+    const d = addDays(start, i), k = iso(d), list = onDay(k), clean = altarOn(k);
+    const cls = ['mc', d.getMonth() !== m ? 'out' : '', k === todayKey ? 'today' : '', k === iso(selected) ? 'sel' : ''].filter(Boolean).join(' ') + cellClass(list, clean);
     return el('button', {type:'button', class:cls, 'data-f':'mc-' + k, 'aria-pressed':String(k === iso(selected)),
-      'aria-label':`${longDate(d)}, ${list.length} ${list.length === 1 ? 'evento' : 'eventos'}`, onclick:() => { selected = d; render(); }},
+      'aria-label':`${longDate(d)}, ${list.length} ${list.length === 1 ? 'evento' : 'eventos'}${cleanSpoken(clean)}`, onclick:() => { selected = d; render(); }},
       el('span', {}, String(d.getDate())),
-      extra(list));
+      extra(list), cleanMark(list, clean));
   });
   const prefix = iso(one).slice(0,7), day = iso(selected);
   const month = visible().filter(e => overlaps(e, prefix + '-01', prefix + '-31'));
   // La leyenda solo nombra los colores que se ven en la cuadrícula.
-  const shown = new Set(visible().filter(e => overlaps(e, iso(start), iso(addDays(start, weeks*7 - 1)))).map(kind));
-  const legend = shown.size ? el('ul', {class:'key', 'aria-label':'Colores'}, ...KINDS.filter(([k]) => shown.has(k)).map(([k, name]) => el('li', {class:k}, el('i'), name))) : null;
+  const end = iso(addDays(start, weeks*7 - 1));
+  const inGrid = visible().filter(e => overlaps(e, iso(start), end));
+  const shown = new Set(inGrid.map(kind));
+  // Las categorías propias se nombran una a una.
+  const names = KINDS.filter(([k]) => shown.has(k)).flatMap(([k, name]) => k === 'k-cus' ? [...new Set(inGrid.filter(e => kind(e) === k).map(e => e.type))].map(t => [k, t]) : [[k, name]]);
+  if (altarIn(iso(start), end).length) names.push(['k-altar', 'Limpieza del altar (solo responsables)']);
+  const legend = names.length ? el('ul', {class:'key', 'aria-label':'Colores'}, ...names.map(([k, name]) => el('li', {class:k}, el('i'), name))) : null;
   // El día elegido se detalla si tiene algo, si se puede añadir o si no es hoy.
   const showDay = onDay(day).length || canEdit || day !== todayKey;
-  const special = month.filter(e => TICON[e.type] && !covers(e, day));
+  const special = month.filter(e => isSpecial(e) && !covers(e, day));
   $('monthview').replaceChildren(...[
     el('div', {class:'panel'}, el('div', {class:'month'}, ...['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x => el('div', {class:'wd', 'aria-hidden':'true'}, x)), ...cells)),
     legend,
@@ -929,7 +1039,7 @@ function renderMonth() {
 
 function renderList(ref) {
   const prefix = iso(ref).slice(0,7);
-  const list = visible().filter(e => overlaps(e, prefix + '-01', prefix + '-31'));
+  const list = mixed(visible().filter(e => overlaps(e, prefix + '-01', prefix + '-31')), altarIn(prefix + '-01', prefix + '-31'));
   $('listview').replaceChildren(list.length ? cards(list) : freeCard('Mes libre', !loaded ? noData() : `No hay eventos en ${MONTHS[ref.getMonth()]}.`));
 }
 
@@ -945,7 +1055,7 @@ function renderStats(ref) {
   const label = monthly ? (prefix === todayKey.slice(0,7) ? 'Este mes' : cap(MONTHS[ref.getMonth()]))
     : iso(mon) === iso(monday(parse(todayKey))) ? 'Esta semana' : 'Esa semana';
   const stat = (n, text) => el('div', {class:'stat'}, el('span', {}, text), el('b', {}, String(n)));
-  box.replaceChildren(stat(list.length, label), stat(list.filter(e => TICON[e.type]).length, 'Especiales'));
+  box.replaceChildren(stat(list.length, label), stat(list.filter(isSpecial).length, 'Especiales'));
 }
 
 /* ---------- Movimiento (solo transform: nada queda invisible) ---------- */
@@ -968,28 +1078,38 @@ const TURNS = [
   ['Martes', byDay(1)], ['Jueves', byDay(3)], ['Viernes', byDay(4)], ['Domingo', byDay(6)],
   ['Santa Cena', byType('Santa Cena')], ['Vigilia', byType('Vigilia')], ['Misionero', byType('Culto misionero')]
 ];
+// Se suman las categorías propias y, para responsables, la limpieza del altar.
+const turnList = () => [...TURNS.map(([name, f]) => [name, name, f]),
+  ...cats.tipos.map(t => ['c:' + t, t, byType(t)]),
+  ...(canEdit ? [['altar', 'Limpieza', null]] : [])];
 let turn = 'Martes';
 const turnDate = k => `${cap(DAYS[dow(parse(k))])} ${parse(k).getDate()} de ${MONTHS[parse(k).getMonth()]}`;
 const listNames = a => a.length > 1 ? `${a.slice(0,-1).join(', ')} y ${a[a.length-1]}` : a[0];
 
 function renderTurns() {
-  const tabs = el('div', {class:'subtabs', role:'group', 'aria-label':'Elegir culto'}, ...TURNS.map(([name]) =>
-    el('button', {type:'button', class:'subtab', 'aria-pressed':String(name === turn), 'data-f':'turn-' + name,
-      onclick:() => { turn = name; render(); }}, name)));
+  const list = turnList();
+  if (!list.some(t => t[0] === turn)) turn = 'Martes';
+  const tabs = el('div', {class:'subtabs', role:'group', 'aria-label':'Elegir culto'}, ...list.map(([id, name]) =>
+    el('button', {type:'button', class:'subtab', 'aria-pressed':String(id === turn), 'data-f':'turn-' + id,
+      onclick:() => { turn = id; render(); }}, name)));
   if (!loaded) return $('turnsview').replaceChildren(tabs, el('p', {class:'empty'}, noData()));
+
+  if (turn === 'altar') return $('turnsview').replaceChildren(tabs, ...altarTurns());
 
   const z = zoned(new Date()), now = `${z.date}T${z.time}`;
   const done = e => e.allDay ? e.lastDay < todayKey : `${e.endDate}T${e.end}` <= now;
-  const all = events.filter(TURNS.find(t => t[0] === turn)[1]).sort(byTime);
+  const all = events.filter(list.find(t => t[0] === turn)[2]).sort(byTime);
   const past = all.filter(done).reverse(), coming = all.filter(e => !done(e));
 
-  const info = SOCS.map(s => ({s, last:past.find(e => e.society === s), next:coming.find(e => e.society === s)}));
+  const info = groups().map(s => ({s, last:past.find(e => e.society === s), next:coming.find(e => e.society === s)}));
   const line = (label, e) => el('span', {class:'turnline'}, el('span', {}, label), el('b', {}, e ? turnDate(e.date) : '—'));
   const summary = el('div', {class:'summary'}, ...info.map(({s, last, next}) =>
-    el('section', {class:`socbox s-${SKEY[s]}`, 'data-soc':s}, el('h3', {}, s), line('Última vez', last), line('Próxima vez', next))));
+    el('section', {class:`socbox s-${skey(s)}`, 'data-soc':s}, el('h3', {}, s), line('Última vez', last), line('Próxima vez', next))));
 
   // Solo cuenta lo anotado en el calendario: no se supone ningún orden de turnos.
-  const never = info.filter(x => !x.last), had = info.filter(x => x.last);
+  // Los grupos propios solo cuentan si tienen algo anotado en esta pestaña.
+  const rota = info.filter(x => SOCS.includes(x.s) || x.last || x.next);
+  const never = rota.filter(x => !x.last), had = rota.filter(x => x.last);
   let hint = '';
   if (had.length && never.length) hint = `Sin turnos anotados en los últimos 12 meses: ${listNames(never.map(x => x.s))}.`;
   else if (had.length) {
@@ -998,7 +1118,7 @@ function renderTurns() {
     if (who.length < had.length) hint = `Hace más tiempo que no le toca: ${listNames(who.map(x => x.s))}.`;
   }
 
-  const item = e => el('button', {type:'button', class:`turnrow ${kind(e) === 'k-no' ? 'k-no' : e.society ? 's-' + SKEY[e.society] : 't-otros'}`, 'data-f':'turnrow-' + e.id,
+  const item = e => el('button', {type:'button', class:`turnrow ${kind(e) === 'k-no' ? 'k-no' : e.society ? 's-' + skey(e.society) : 't-otros'}`, 'data-f':'turnrow-' + e.id,
     'aria-label':`${turnDate(e.date)}${e.allDay ? '' : ' a las ' + e.start}: ${e.society || 'sin asignar'}. ${e.title}`, onclick:() => openDetail(e.id)},
     el('span', {class:'when'}, turnDate(e.date), el('small', {}, [e.allDay ? 'Todo el día' : e.start, e.title].join(' · '))),
     el('strong', {}, e.society || 'Sin asignar'));
@@ -1017,21 +1137,66 @@ function renderTurns() {
 // Texto sencillo, para enviarlo por mensaje y volver a pegarlo.
 function programText(title, date, values) {
   const head = [title, date ? `${longDate(parse(date))} de ${date.slice(0,4)}` : ''].filter(Boolean).join(' — ');
-  return [head, ...FIELDS.map(([k, label]) => `${label}: ${values[k] || ''}`.trim())].filter(Boolean).join('\n');
+  return [head, ...FIELDS.map(([k, label]) => `${label}: ${values[k] || ''}`.trim()),
+    ...(values.extra || []).map(b => `${b.n}: ${b.v}`.trim())].filter(Boolean).join('\n');
 }
-// Lee «Etiqueta: valor». Sin importar acentos ni mayúsculas; lo demás se ignora.
+// Lee «Etiqueta: valor». Sin importar acentos ni mayúsculas. Una etiqueta que no
+// sea de las de siempre se convierte en casilla nueva; la línea del título se ignora.
 const PROG_ALIAS = {predicador:'predica', ofrendas:'ofrenda'};
+const TITLE_LINE = /—\s*(lunes|martes|miércoles|jueves|viernes|sábado|domingo)\s+\d{1,2}\s+de\s/i;
+const fieldKey = label => {
+  const name = norm(label.trim());
+  return FIELDS.find(([, l]) => norm(l) === name)?.[0] || (Object.hasOwn(PROG_ALIAS, name) ? PROG_ALIAS[name] : null);
+};
+const clip = (s, n) => s.slice(0, n).replace(/[\uD800-\uDBFF]$/, '');
 function parseProgram(text) {
-  const out = {};
-  for (const line of String(text).split(/\r\n|\r|\n/)) {
-    const m = line.match(/^[\s*_•·>\-–]*([^:：*_]{3,20}?)[\s*_]*[:：](.*)$/);
-    if (!m) continue;
-    const name = norm(m[1].trim());
-    const key = FIELDS.find(([, label]) => norm(label) === name)?.[0] || (Object.hasOwn(PROG_ALIAS, name) ? PROG_ALIAS[name] : null);
-    const value = m[2].replace(/^[\s*_]+|[\s*_]+$/g, '').slice(0, 200).replace(/[\uD800-\uDBFF]$/, '');
-    if (key && value) out[key] = value;
+  const out = {}, extra = new Map();
+  const lines = String(text).split(/\r\n|\r|\n/).filter(l => l.trim());
+  if (lines.length && TITLE_LINE.test(lines[0])) lines.shift();
+  const found = lines.map(line => line.match(/^[\s*_•·>\-–]*([^:：*_]{1,40}?)[\s*_]*[:：](.*)$/)).filter(m => m && /\p{L}/u.test(m[1]));
+  // Si es un texto copiado aquí (trae las seis etiquetas), también vuelven las casillas sin nombre anotado.
+  const own = new Set(found.map(m => fieldKey(m[1])).filter(Boolean)).size === FIELDS.length;
+  let known = false;
+  for (const m of found) {
+    const label = m[1].trim(), key = fieldKey(label);
+    const value = m[2].replace(/^[\s*_]+|[\s*_]+$/g, '');
+    if (key) { known = true; if (value) out[key] = clip(value, 200); }
+    else if ((value || (own && known)) && !value.startsWith('//')) extra.set(norm(label), {n:label, v:clip(value, 200)});
   }
+  if (extra.size) out.extra = [...extra.values()].slice(0,8);
   return out;
+}
+
+// Casillas añadidas por quien escribe el programa (hasta 8).
+function extraBoxes(initial) {
+  const list = el('div', {class:'boxes'});
+  const items = [];
+  const add = el('button', {type:'button', class:'secondary addbox', onclick:() => { push('', '')?.name.focus(); }}, 'Añadir casilla');
+  const sync = () => { add.hidden = items.length >= 8; };
+  function push(n, v) {
+    if (items.length >= 8) return null;
+    const name = el('input', {type:'text', class:'boxname', maxlength:'40', autocomplete:'off', placeholder:'Nombre de la casilla', 'aria-label':'Nombre de la casilla'});
+    const who = el('input', {type:'text', class:'boxwho', maxlength:'200', autocomplete:'off', placeholder:'A quién le toca', 'aria-label':'A quién le toca'});
+    name.value = n; who.value = v;
+    const item = {name, who};
+    const node = el('div', {class:'box'}, name, who, el('button', {type:'button', class:'link', onclick:() => {
+      items.splice(items.indexOf(item), 1); node.remove(); sync(); add.focus();
+    }}, 'Quitar casilla'));
+    items.push(item); list.append(node); sync();
+    return item;
+  }
+  initial.forEach(b => push(b.n, b.v));
+  return {
+    node:el('div', {}, list, add),
+    values:() => items.map(i => ({n:i.name.value.trim(), v:i.who.value.trim()})).filter(b => b.n),
+    nameless:() => items.find(i => !i.name.value.trim() && i.who.value.trim())?.name,
+    // Devuelve false si ya no caben más.
+    put(n, v) {
+      const same = items.find(i => norm(i.name.value.trim()) === norm(n));
+      if (same) { same.who.value = v; return true; }
+      return !!push(n, v);
+    }
+  };
 }
 const pasteArea = (label, extra = {}) => el('textarea', {rows:'7', 'aria-label':label, ...extra});
 
@@ -1052,13 +1217,15 @@ function copyButton(getText, status) {
 }
 
 // «Pegar» y «Copiar programa» del formulario.
-function programTools(inputs, getText) {
+function programTools(inputs, boxes, getText) {
   const status = el('div', {class:'copybox', role:'status'});
   const say = text => status.replaceChildren(el('p', {class:'note'}, text));
   const apply = found => {
-    const keys = Object.keys(found);
+    const keys = Object.keys(found).filter(k => k !== 'extra');
     keys.forEach(k => { inputs[k].value = found[k]; });
-    say(`Se ${keys.length === 1 ? 'rellenó 1 campo' : `rellenaron ${keys.length} campos`}. Revisa y guarda.`);
+    let n = keys.length, out = 0;
+    (found.extra || []).forEach(b => { if (boxes.put(b.n, b.v)) n++; else out++; });
+    say(`Se ${n === 1 ? 'rellenó 1 campo' : `rellenaron ${n} campos`}. Revisa y guarda.${out ? ` No cupieron ${out}: el máximo son 8 casillas.` : ''}`);
   };
   const manual = message => {
     const area = pasteArea('Pega aquí el programa');
@@ -1081,6 +1248,183 @@ function programTools(inputs, getText) {
   }}, 'Pegar');
   return el('div', {class:'copyprog'}, el('div', {class:'two'}, copyButton(getText, status), paste), status);
 }
+/* ---------- Categorías y grupos propios ---------- */
+const skey = s => SKEY[s] || 'grupo';
+const tkey = t => TKEY[t] || 'propio';
+const groups = () => [...SOCS, ...cats.grupos];
+const types = () => [...TYPES, ...cats.tipos];
+const isSpecial = e => !!TICON[e.type] || !TYPES.includes(e.type);
+const RESERVED = () => [...TYPES, ...SOCS, ...TURNS.map(t => t[0]), 'Ninguna', 'Automático', 'Limpieza', 'Limpieza del altar', 'Propias', 'No hay culto'];
+const ADD = '__add';
+
+// Lista desplegable con «Añadir otra…», que guarda el nombre para todos.
+function chooser(key, {id, first, builtins, value, addLabel, onChange}) {
+  const select = el('select', {id});
+  const options = current => {
+    const names = [...builtins, ...cats[key]];
+    if (current && current !== ADD && !names.includes(current)) names.push(current);
+    select.replaceChildren(el('option', {value:''}, first), ...names.map(n => el('option', {value:n}, n)), el('option', {value:ADD}, 'Añadir otra…'));
+    select.value = current;
+  };
+  options(value);
+  const input = el('input', {id:id + '-new', type:'text', maxlength:'40', autocomplete:'off', 'aria-label':addLabel, placeholder:addLabel});
+  const error = el('p', {class:'error', role:'alert', hidden:''});
+  const save = el('button', {type:'button', class:'secondary', onclick:async () => {
+    const name = input.value.trim().replace(/\s+/g, ' ');
+    const same = [...builtins, ...cats[key]].find(n => norm(n) === norm(name));
+    const bad = !name ? 'Escribe el nombre.'
+      : same ? ''
+      : RESERVED().some(n => norm(n) === norm(name)) || name === ADD ? 'Ese nombre ya se usa. Elige otro.'
+      : cats[key].length >= 12 ? 'Ya hay 12, que es el máximo. Quita una primero.' : '';
+    error.hidden = !bad; error.textContent = bad;
+    if (bad) return input.focus();
+    if (!same) {
+      save.disabled = true;
+      try {
+        await saveCategory(key, name);
+        if (!cats[key].includes(name)) cats[key] = [...cats[key], name];
+      } catch (err) {
+        error.hidden = false; error.textContent = err?.userMessage || writeError(err);
+        return;
+      } finally { save.disabled = false; }
+    }
+    options(same || name);
+    box.hidden = true; input.value = '';
+    onChange();
+    select.focus();
+  }}, 'Guardar nombre');
+  const box = el('div', {class:'adder', hidden:''}, input, error, save);
+  input.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); save.click(); } });
+  select.addEventListener('change', () => {
+    box.hidden = select.value !== ADD;
+    if (!box.hidden) input.focus();
+  });
+  return {select, box, refresh:() => options(select.value)};
+}
+
+// Lista para quitar las propias. Las actividades que ya las usan conservan el texto.
+function ownList(onRemove) {
+  const box = el('details', {class:'prog own'});
+  const draw = () => {
+    const items = [...cats.tipos.map(n => ['tipos', 'Tipo', n]), ...cats.grupos.map(n => ['grupos', 'Grupo', n])];
+    box.hidden = !items.length;
+    const error = el('p', {class:'error', role:'alert', hidden:''});
+    box.replaceChildren(el('summary', {}, 'Quitar tipos o grupos propios'),
+      el('p', {class:'note'}, 'Las actividades que ya los usan conservan el nombre.'),
+      el('ul', {}, ...items.map(([key, kindName, name]) => el('li', {},
+        el('span', {}, `${kindName}: ${name}`),
+        el('button', {type:'button', class:'link', 'aria-label':`Quitar ${name}`, onclick:async ev => {
+          const button = ev.currentTarget;
+          button.disabled = true;
+          try {
+            await saveCategory(key, name, true);
+            cats[key] = cats[key].filter(n => n !== name);
+            draw(); onRemove();
+          } catch (err) {
+            button.disabled = false; error.hidden = false; error.textContent = err?.userMessage || writeError(err);
+          }
+        }}, 'Quitar')))), error);
+  };
+  draw();
+  return {node:box, draw};
+}
+
+/* ---------- Limpieza del altar (solo responsables) ---------- */
+const lockChip = () => el('span', {class:'lockchip'}, icon('lock', 13), 'Solo responsables');
+const altarRow = a => el('button', {type:'button', class:'row k-altar', 'data-f':a.id,
+  'aria-label':`Limpieza del altar, ${longDate(parse(a.date))}, le toca a ${a.who}. Solo responsables`, onclick:() => openAltar(a.id)},
+  dateTile(a.date),
+  el('span', {class:'body'},
+    el('span', {class:'info'}, el('strong', {}, 'Limpieza del altar'), el('small', {}, `A quién le toca: ${a.who}`)),
+    el('span', {}, lockChip())));
+
+function altarTurns() {
+  const coming = altar.filter(a => a.date >= todayKey), past = altar.filter(a => a.date < todayKey).reverse();
+  const item = a => el('button', {type:'button', class:'turnrow k-altar', 'data-f':'turnrow-' + a.id,
+    'aria-label':`${turnDate(a.date)}: ${a.who}. Limpieza del altar`, onclick:() => openAltar(a.id)},
+    el('span', {class:'when'}, turnDate(a.date), el('small', {}, a.note || 'Limpieza del altar')),
+    el('strong', {}, a.who));
+  const block = (title, list, empty) => [el('h2', {class:'turnhead'}, title),
+    list.length ? el('div', {class:'rows'}, ...list.map(item)) : el('p', {class:'empty'}, empty)];
+  return [el('p', {class:'hint'}, lockChip(), ' Los hermanos no ven esta lista.'),
+    ...block('Próximos', coming, 'No hay fechas anotadas.'), ...block('Ya pasaron', past, 'Todavía no hay fechas pasadas.')];
+}
+
+function altarForm(a, date) {
+  const input = (id, type, value, extra = {}) => { const i = el('input', {id, type, ...extra}); i.value = value; return i; };
+  const fDate = input('f-a-date', 'date', a ? a.date : date);
+  const fWho = input('f-a-who', 'text', a ? a.who : '', {maxlength:'120', autocomplete:'off', placeholder:'Ej.: Hno. Pedro'});
+  const fNote = input('f-a-note', 'text', a ? a.note : '', {maxlength:'200', autocomplete:'off'});
+  const field = (text, node) => el('div', {class:'field'}, el('label', {for:node.id}, text), node);
+  const error = el('p', {class:'error', role:'alert', hidden:''});
+  const label = a ? 'Guardar cambios' : 'Añadir';
+  const submit = el('button', {type:'submit', class:'primary'}, label);
+  const form = el('form', {novalidate:''},
+    el('p', {class:'note'}, 'Solo lo ven los responsables. No sale en el calendario de los hermanos.'),
+    field('Fecha', fDate), field('A quién le toca', fWho), field('Nota (opcional)', fNote), error, submit);
+  const fail = (msg, node) => { error.textContent = msg; error.hidden = false; node?.focus(); };
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (submit.disabled || !canWrite()) return;
+    const data = {date:fDate.value, who:fWho.value.trim(), note:fNote.value.trim()};
+    if (!data.date) return fail('Elige la fecha.', fDate);
+    if (!data.who) return fail('Escribe a quién le toca.', fWho);
+    submit.disabled = true; error.hidden = true; submit.textContent = 'Guardando…';
+    try {
+      await saveAltar(a, data);
+      if (form.isConnected) dlg.close();
+      selected = parse(data.date); filter = null; render();
+      toast(a ? 'Cambios guardados' : 'Limpieza añadida');
+    } catch (err) {
+      const message = err?.userMessage || (err?.code === 'not-found' ? 'Ya no existe. Cierra y revisa.' : writeError(err));
+      if (form.isConnected && dlg.open) fail(message); else toast(message);
+    } finally { submit.disabled = false; submit.textContent = label; }
+  });
+  return form;
+}
+function openAltarEdit(id) {
+  if (!canWrite()) return;
+  const a = altar.find(x => x.id === id);
+  if (!a) return;
+  dlg.dataset.mode = 'form';
+  openSheet('Editar limpieza', altarForm(a));
+}
+function openAltar(id) {
+  const a = canEdit && altar.find(x => x.id === id);
+  if (!a) return;
+  const actions = el('div', {class:'stack'});
+  const normal = () => actions.replaceChildren(el('div', {class:'two'},
+    el('button', {type:'button', class:'secondary', onclick:() => openAltarEdit(a.id)}, 'Editar'),
+    el('button', {type:'button', class:'danger', onclick:ask}, 'Eliminar')));
+  const ask = () => {
+    const keep = el('button', {type:'button', class:'secondary', onclick:normal}, 'No, conservar');
+    const error = el('p', {class:'error', role:'alert', hidden:''});
+    const yes = el('button', {type:'button', class:'danger solid', onclick:async () => {
+      if (yes.disabled || !canWrite()) return;
+      yes.disabled = keep.disabled = true;
+      try {
+        await removeAltar(a);
+        if (yes.isConnected) dlg.close();
+        toast('Limpieza eliminada');
+      } catch (err) {
+        error.textContent = err?.userMessage || writeError(err); error.hidden = false;
+        yes.disabled = keep.disabled = false;
+      }
+    }}, 'Sí, eliminar');
+    actions.replaceChildren(el('p', {class:'error'}, '¿Eliminar esta limpieza? No se puede deshacer.'), error, yes, keep);
+    keep.focus();
+  };
+  normal();
+  dlg.dataset.mode = 'detail';
+  const fact = (name, text) => el('p', {class:'fact'}, icon(name, 20), el('span', {}, text));
+  openSheet('Limpieza del altar',
+    el('div', {class:'facts'}, lockChip(),
+      fact('cal', longDate(parse(a.date)) + ' de ' + a.date.slice(0,4)),
+      fact('people', `A quién le toca: ${a.who}`),
+      a.note ? el('p', {class:'note'}, a.note) : null),
+    actions);
+}
+
 /* ---------- Ventana ---------- */
 const dlg = $('dlg');
 function openSheet(title, ...content) {
@@ -1120,8 +1464,12 @@ function openForm(id, date, start) {
   const fDate = input('date', 'date'), fEndDate = input('endDate', 'date');
   const fStart = input('start', 'time'), fEnd = input('end', 'time');
   const fPlace = input('place', 'text', {maxlength:'200', placeholder:'Ej.: Templo'});
-  const fSoc = el('select', {id:'f-society', name:'society'}, el('option', {value:''}, 'Ninguna'), ...SOCS.map(x => el('option', {value:x}, x)));
-  fSoc.value = init.society;
+  let own;
+  const changed = () => { own.draw(); typePick.refresh(); socPick.refresh(); render(); };
+  const typePick = chooser('tipos', {id:'f-type', first:'Automático (según el título)', builtins:TYPES, value:e ? e.fixedType : '', addLabel:'Nombre del tipo, ej.: Culto especial', onChange:changed});
+  const socPick = chooser('grupos', {id:'f-society', first:'Ninguna', builtins:SOCS, value:init.society, addLabel:'Nombre del grupo, ej.: Coro', onChange:changed});
+  own = ownList(changed);
+  const fType = typePick.select, fSoc = socPick.select;
   const times = el('div', {class:'two'}, field('start', 'Hora de inicio', fStart), field('end', 'Hora de fin', fEnd));
   const submit = el('button', {type:'submit', class:'primary'}, e ? 'Guardar cambios' : 'Añadir');
 
@@ -1134,14 +1482,16 @@ function openForm(id, date, start) {
   (initVis === 'priv' ? rPriv : rPub).i.checked = true;
   const initValues = e?.programPrivate || e?.program || {};
   FIELDS.forEach(([k]) => { inputs[k].value = initValues[k] || ''; });
+  const boxes = extraBoxes(initValues.extra || []);
   const prog = el('details', {class:'prog'}, el('summary', {}, 'Programa del culto (opcional)'),
-    programTools(inputs, () => programText(fTitle.value.trim(), fDate.value, values())),
+    programTools(inputs, boxes, () => programText(fTitle.value.trim(), fDate.value, values())),
     ...FIELDS.map(([k, label]) => field('p-'+k, label, inputs[k])),
+    boxes.node,
     el('fieldset', {}, el('legend', {}, 'Visible para'), el('div', {class:'types'}, rPub.node, rPriv.node)));
   if (Object.keys(initValues).length) prog.open = true;
   const vis = () => rPriv.i.checked ? 'priv' : 'pub';
-  const values = () => Object.fromEntries(FIELDS.map(([k]) => [k, inputs[k].value.trim()]).filter(x => x[1]));
-  const sigValues = v => JSON.stringify(FIELDS.map(([k]) => v[k] || ''));
+  const values = () => cleanProgram({...Object.fromEntries(FIELDS.map(([k]) => [k, inputs[k].value.trim()])), extra:boxes.values()});
+  const sigValues = v => JSON.stringify([...FIELDS.map(([k]) => v[k] || ''), (v.extra || []).map(b => [b.n, b.v])]);
 
   const quick = e ? null : el('fieldset', {}, el('legend', {}, 'Horarios de culto habituales'), el('div', {class:'quick'},
     ...QUICK.map(([name, sub, a, b]) => el('button', {type:'button', onclick:() => {
@@ -1151,12 +1501,14 @@ function openForm(id, date, start) {
   const form = el('form', {novalidate:''},
     quick,
     field('title', 'Título', fTitle),
-    field('society', 'A cargo', fSoc),
+    field('type', 'Tipo', fType), typePick.box,
+    field('society', 'A cargo', fSoc), socPick.box,
     el('label', {class:'check', for:'f-allDay'}, allDay, 'Todo el día'),
     el('div', {class:'two'}, field('date', 'Empieza', fDate), field('endDate', 'Termina', fEndDate)),
     times,
     field('place', 'Lugar', fPlace),
     writer ? prog : null,
+    own.node,
     error, submit);
 
   // La sociedad sigue al título mientras no se elija a mano ni esté escrita en el evento.
@@ -1203,6 +1555,9 @@ function openForm(id, date, start) {
         if (!v.end || stamp(v.endDate, v.end) <= stamp(v.date, v.start)) return fail('El fin debe ser posterior al inicio.', fEnd);
       }
     }
+    if (fType.value === ADD || fSoc.value === ADD) return fail('Escribe el nombre nuevo y toca «Guardar nombre», o elige otra opción.', fType.value === ADD ? fType : fSoc);
+    v.type = fType.value;
+    if (writer && boxes.nameless()) { prog.open = true; return fail('Ponle un nombre a la casilla.', boxes.nameless()); }
     const program = values();
     if (writer && (sigValues(program) !== sigValues(initValues) || (Object.keys(program).length && vis() !== initVis))) { v.program = program; v.visibility = vis(); }
     saving = true; submit.disabled = true; error.hidden = true; submit.textContent = 'Guardando…';
@@ -1221,8 +1576,24 @@ function openForm(id, date, start) {
       saving = false; submit.disabled = false; submit.textContent = e ? 'Guardar cambios' : 'Añadir';
     }
   });
+  let pick = null, clean = null;
+  if (!e) {
+    clean = altarForm(null, d0);
+    clean.hidden = true;
+    const option = (value, text) => {
+      const i = el('input', {type:'radio', name:'kindpick', value});
+      i.checked = value === 'ev';
+      i.addEventListener('change', () => {
+        const altarOnly = value === 'altar';
+        if (altarOnly && fDate.value) clean.querySelector('#f-a-date').value = fDate.value;
+        form.hidden = altarOnly; clean.hidden = !altarOnly;
+      });
+      return el('label', {}, i, el('span', {}, text));
+    };
+    pick = el('div', {class:'types kindpick', role:'radiogroup', 'aria-label':'Qué vas a añadir'}, option('ev', 'Culto o actividad'), option('altar', 'Limpieza del altar'));
+  }
   dlg.dataset.mode = 'form';
-  openSheet(e ? 'Editar evento' : 'Nuevo evento', form);
+  openSheet(e ? 'Editar evento' : 'Nuevo evento', ...[pick, form, clean].filter(Boolean));
   if (!e && matchMedia('(min-width:1000px)').matches) fTitle.focus();
 }
 
@@ -1230,7 +1601,7 @@ function programCard(values, isPrivate, e) {
   const status = el('div', {class:'copybox', role:'status'});
   return el('section', {class:'program'},
     el('h3', {}, 'Programa del culto', el('span', {class:'chip'}, icon(isPrivate ? 'lock' : 'people', 13), isPrivate ? 'Solo con permiso' : 'Visible para todos')),
-    el('dl', {}, ...FIELDS.filter(([k]) => values[k]).flatMap(([k, label]) => [el('dt', {}, label), el('dd', {}, values[k])])),
+    el('dl', {}, ...FIELDS.filter(([k]) => values[k]).flatMap(([k, label]) => [el('dt', {}, label), el('dd', {}, values[k])]), ...(values.extra || []).flatMap(b => [el('dt', {}, b.n), el('dd', {}, b.v || '—')])),
     copyButton(() => programText(e.title, e.date, values), status), status);
 }
 
@@ -1275,7 +1646,7 @@ function openDetail(id) {
   openSheet(e.title,
     el('div', {class:'facts'},
       el('div', {class:'chips'}, el('span', {class:`chip kchip ${kind(e)}`}, TICON[e.type] ? icon(TICON[e.type], 13) : null, kind(e) === 'k-no' ? 'No hay culto' : e.type),
-        e.society ? el('span', {class:`chip s-${SKEY[e.society]}`}, `A cargo: ${e.society}`) : null),
+        e.society ? el('span', {class:`chip s-${skey(e.society)}`}, `A cargo: ${e.society}`) : null),
       fact('cal', longDate(parse(e.date)) + ' de ' + e.date.slice(0,4)),
       fact('clock', span(e)), e.place ? fact('pin', e.place) : null,
       avatars(e) ? el('div', {class:'who'}, avatars(e)) : null),
@@ -1307,7 +1678,7 @@ function ics(e) {
       : [`DTSTART;TZID=Europe/Zurich:${dt(e.date, e.start)}`, `DTEND;TZID=Europe/Zurich:${dt(e.endDate, e.end)}`]),
     `SUMMARY:${esc(e.title)}`, `LOCATION:${esc(e.place)}`,
     // Solo lo que ya es público: el programa privado nunca sale en el archivo.
-    `DESCRIPTION:${esc(['MMM Ginebra · ' + e.type, e.society ? 'A cargo: ' + e.society : '', ...FIELDS.filter(([k]) => e.program[k]).map(([k, l]) => `${l}: ${e.program[k]}`)].filter(Boolean).join('\n'))}`,
+    `DESCRIPTION:${esc(['MMM Ginebra · ' + e.type, e.society ? 'A cargo: ' + e.society : '', ...FIELDS.filter(([k]) => e.program[k]).map(([k, l]) => `${l}: ${e.program[k]}`), ...(e.program.extra || []).map(b => `${b.n}: ${b.v}`)].filter(Boolean).join('\n'))}`,
     'END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
 }
 let blobUrl = null;

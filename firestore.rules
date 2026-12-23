@@ -46,9 +46,22 @@ service cloud.firestore {
     function shortText(m, key) {
       return !(key in m) || (m[key] is string && m[key].size() <= 200);
     }
+    // Casillas añadidas al programa: hasta 8, cada una {n: nombre, v: a quién le toca}.
+    // Las reglas no tienen bucles: se revisa cada posición.
+    function validBox(l, i) {
+      return l.size() <= i || (l[i] is map && l[i].keys().hasOnly(['n', 'v']) && l[i].keys().hasAll(['n', 'v'])
+        && l[i].n is string && l[i].n.size() > 0 && l[i].n.size() <= 40
+        && l[i].v is string && l[i].v.size() <= 200);
+    }
+    function validBoxes(l) {
+      return l is list && l.size() <= 8
+        && validBox(l, 0) && validBox(l, 1) && validBox(l, 2) && validBox(l, 3)
+        && validBox(l, 4) && validBox(l, 5) && validBox(l, 6) && validBox(l, 7);
+    }
     function validProgram(p) {
       return p is map
-        && p.keys().hasOnly(['dirige', 'lectura', 'himno', 'especial', 'predica', 'ofrenda'])
+        && p.keys().hasOnly(['dirige', 'lectura', 'himno', 'especial', 'predica', 'ofrenda', 'extra'])
+        && (!('extra' in p) || validBoxes(p.extra))
         && shortText(p, 'dirige') && shortText(p, 'lectura') && shortText(p, 'himno')
         && shortText(p, 'especial') && shortText(p, 'predica') && shortText(p, 'ofrenda');
     }
@@ -59,11 +72,12 @@ service cloud.firestore {
       return v is string && v.matches('([01][0-9]|2[0-3]):[0-5][0-9]');
     }
     function validEvent(e) {
-      return e.keys().hasOnly(['title', 'allDay', 'date', 'endDate', 'start', 'end', 'place', 'society', 'program'])
+      return e.keys().hasOnly(['title', 'allDay', 'date', 'endDate', 'start', 'end', 'place', 'society', 'program', 'type'])
         && e.keys().hasAll(['title', 'allDay', 'date', 'endDate', 'start', 'end', 'place', 'society'])
         && e.title is string && e.title.size() > 0 && e.title.size() <= 200
         && e.place is string && e.place.size() <= 200
-        && e.society in ['', 'Damas', 'Caballeros', 'Jóvenes']
+        && e.society is string && e.society.size() <= 40
+        && (!('type' in e) || (e.type is string && e.type.size() > 0 && e.type.size() <= 40))
         && e.allDay is bool
         && isDate(e.date) && isDate(e.endDate) && e.endDate >= e.date
         && (e.allDay
@@ -95,6 +109,36 @@ service cloud.firestore {
         && validProgram(request.resource.data.program)
         && existsAfter(/databases/$(database)/documents/events/$(eventId))
         && !('program' in getAfter(/databases/$(database)/documents/events/$(eventId)).data);
+    }
+
+    // Limpieza del altar: solo responsables, ni siquiera se puede leer sin permiso.
+    match /altar/{id} {
+      allow read, delete: if isEditor();
+      allow create, update: if isEditor()
+        && request.resource.data.keys().hasOnly(['date', 'who', 'note'])
+        && request.resource.data.keys().hasAll(['date', 'who', 'note'])
+        && isDate(request.resource.data.date)
+        && request.resource.data.who is string
+        && request.resource.data.who.size() > 0 && request.resource.data.who.size() <= 120
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200;
+    }
+
+    // Tipos y grupos propios: los lee cualquiera, los cambian los responsables.
+    function validName(l, i) {
+      return l.size() <= i || (l[i] is string && l[i].size() > 0 && l[i].size() <= 40);
+    }
+    function validNames(l) {
+      return l is list && l.size() <= 12
+        && validName(l, 0) && validName(l, 1) && validName(l, 2) && validName(l, 3)
+        && validName(l, 4) && validName(l, 5) && validName(l, 6) && validName(l, 7)
+        && validName(l, 8) && validName(l, 9) && validName(l, 10) && validName(l, 11);
+    }
+    match /config/categorias {
+      allow read: if true;
+      allow create, update: if isEditor()
+        && request.resource.data.keys().hasOnly(['tipos', 'grupos'])
+        && validNames(request.resource.data.get('tipos', []))
+        && validNames(request.resource.data.get('grupos', []));
     }
 
     // Encargados: solo se crean a mano en la consola de Firebase.
