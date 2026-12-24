@@ -394,6 +394,28 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
 .box .link{justify-self:end}
 .addbox{margin-bottom:12px}
 
+/* Mis cosas (privado) */
+#mineview{display:flex;flex-direction:column;gap:10px}
+#mineview .lockchip{align-self:center}
+#mineview .daytitle{margin:8px 6px 0}
+#mineview .add{margin:0}
+.row.k-mio{--card:#F26D5B;--tint:#FFE5E0}
+.row.k-igl{--card:#5B52E0;--tint:#EAE8FD}
+.hrow.k-mio{--card:#F26D5B}
+.row.k-mio .dtile,.row.k-igl .dtile{color:var(--card)}
+.hrow.k-mio .ind{border:0;background:#FFE5E0;color:#C9432F}
+.warn{display:block;font-size:13px;font-weight:700;color:#6B4400;background:#FFE7AE;border-radius:14px;padding:6px 11px}
+.mio{display:flex;flex-direction:column;gap:6px}
+.miohead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 6px;margin-bottom:-6px}
+.miohead h2{display:flex;align-items:center;gap:8px;font-size:18px}
+.mio p{margin:0;padding:0 6px;color:var(--muted)}
+/* Con sesión hay un botón más en la barra: en móviles estrechos se aprieta un poco. */
+@media (max-width:419px){
+  .bnav.six{width:calc(100% - 16px);padding:0 3px}
+  .bnav.six .ni{font-size:10px;white-space:nowrap}
+  .bnav.six .fab{width:54px;height:54px;margin-left:-27px}
+}
+
 @keyframes pop{from{transform:scale(.96)}}
 @keyframes sheet{from{transform:translateY(100%)}}
 @media (max-width:359px){
@@ -449,6 +471,8 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
   .main[data-view=home] .sec{grid-row:2;grid-column:2;margin:0}
   .main[data-view=home] .hlist,.main[data-view=home] .empty{grid-row:2/-1;grid-column:2;margin-top:52px}
   .main[data-view=home] .hlist{gap:10px}
+  .main[data-view=home] .mio{grid-row:5;grid-column:1;margin-top:14px}
+  #mineview{align-self:center;width:100%;max-width:640px}
   .main[data-view=home] .hrow{min-height:76px;padding:12px 18px}
   .main[data-view=home] .txt strong{font-size:16px}
   .main[data-view=home] .txt small{font-size:13.5px}
@@ -506,6 +530,7 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
     <section id="monthview" aria-label="Calendario del mes" hidden></section>
     <section id="listview" aria-label="Lista de eventos" hidden></section>
     <section id="turnsview" aria-label="Turnos por sociedad" hidden></section>
+    <section id="mineview" aria-label="Mis cosas" hidden></section>
     <section id="profileview" aria-label="Perfil" hidden>
 <div data-avisos="app" hidden></div>
     <footer class="auth" id="auth" hidden></footer>
@@ -522,6 +547,7 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
   <button type="button" class="ni" data-go="home" data-icon="home" aria-current="page"><span>Inicio</span></button>
   <button type="button" class="ni" data-go="cal" data-icon="cal"><span>Calendario</span></button>
   <div class="fabw" id="fabw" hidden><button type="button" class="fab" id="fab" aria-label="Añadir evento" hidden></button></div>
+  <button type="button" class="ni" data-go="mine" data-icon="lock" hidden><span>Mis cosas</span></button>
   <button type="button" class="ni" data-go="turns" data-icon="people"><span>Turnos</span></button>
   <button type="button" class="ni" data-go="profile" data-icon="user"><span>Perfil</span></button>
 </nav>
@@ -648,6 +674,9 @@ let altarDocs = [], unsubAltar = null, unsubCats = null;
 let me = {name:'', trato:''};          // nombre y título de quien ha entrado, para el saludo
 let adminName = '';                    // nombre en admins/{correo}, si lo tiene
 let userRun = 0, announce = false;   // announce: acaba de entrar y hay que avisarle si no está en la lista
+// «Mis cosas»: users/{uid}/mine. Solo lo ve su dueño; nunca se mezcla con «events».
+let mine = [], mineState = 'loading', unsubMine = null;   // loading | ok | denied | error
+let purgeFailed = false;
 
 const todayKey = zoned(new Date()).date;
 // Se lee desde hace un año en adelante.
@@ -725,6 +754,40 @@ function stopAltar() {
   unsubAltar?.(); unsubAltar = null;
   altarDocs = []; altar = [];
 }
+function stopMine() {
+  unsubMine?.(); unsubMine = null;
+  mine = []; mineState = 'loading';
+}
+function toMine([id, d]) {
+  const allDay = d.allDay === true, date = str(d.date), title = str(d.title).trim().slice(0,80);
+  const start = allDay ? '' : str(d.start), end = allDay ? '' : str(d.end);
+  if (!isDate(date) || !title || (!allDay && !isTime(start))) return null;
+  return {id, title, date, allDay, start, end:isTime(end) ? end : '', note:str(d.note).slice(0,200)};
+}
+function listenMine() {
+  if (unsubMine || !user?.emailVerified) return;
+  const {F, db} = fb;
+  // Se anota de quién es la copia del teléfono, para borrarla al salir o cambiar de cuenta.
+  writeJson('agenda-privado', {...readJson('agenda-privado'), mio:user.uid});
+  mineState = 'loading';
+  unsubMine = F.onSnapshot(F.query(F.collection(db, 'users', user.uid, 'mine'), F.where('date', '>=', todayKey)), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache && mineState === 'loading' && navigator.onLine && snap.empty) return;
+    mineState = 'ok';
+    mine = snap.docs.map(d => toMine([d.id, d.data()])).filter(Boolean).sort(byTime);
+    refresh();
+  }, err => {
+    stopMine();
+    mineState = err?.code === 'permission-denied' ? 'denied' : 'error';
+    closeMine();
+    refresh();
+  });
+}
+// Cierra la ventana de «Mis cosas» sin dejar nada escrito en la página.
+function closeMine() {
+  if ($('dlg').dataset.mode !== 'mine') return;
+  if ($('dlg').open) $('dlg').close();
+  $('sheet').replaceChildren();
+}
 function listenAltar() {
   if (unsubAltar) return;
   const {F, db} = fb;
@@ -798,17 +861,24 @@ function listenPrivate() {
 async function onUser(u) {
   const run = ++userRun;
   unsubRoles.forEach(f => f()); unsubRoles = [];
-  stopPrivate(); stopAltar();
+  stopPrivate(); stopAltar(); stopMine();
+  if (user?.uid !== u?.uid || !u?.emailVerified) closeMine();
   user = u; isEditor = false; isAdmin = false; notEditor = false; progLevel = 'no';
   me = {name:'', trato:''}; adminName = '';
   build();
-  if (!u && (flag('equipo') || flag('prog'))) return purge(null);
+  if (!u && (flag('equipo') || flag('prog') || flag('mio'))) return purge(null);
+  // Entra otra cuenta (o quedó pendiente de borrar): fuera lo personal de la anterior.
+  const kept = readJson('agenda-privado');
+  if (u && !purgeFailed && (kept.sucio || (kept.mio && kept.mio !== u.uid))) return purge(u);
   if (!u || !u.emailVerified) return;
   // Recién confirmado el correo, el permiso guardado puede ser antiguo: se pide uno nuevo.
   try { if (!(await u.getIdTokenResult()).claims.email_verified) await u.getIdToken(true); }
   catch (_) {}
   if (run !== userRun) return;
   const {F, db} = fb;
+  listenMine();
+  flush();
+  refresh();
   const found = {};   // sin respuesta todavía: undefined
   const apply = () => {
     isAdmin = found.admins === true;
@@ -891,7 +961,7 @@ const keepFlag = name => writeJson('agenda-privado', {...readJson('agenda-privad
 async function purge(next) {
   const {F, app} = fb;
   unsubRoles.forEach(f => f()); unsubRoles = [];
-  stopPrivate(); stopAltar();
+  stopPrivate(); stopAltar(); stopMine();
   unsubEvents?.(); unsubEvents = null; unsubCats?.(); unsubCats = null;
   if (Object.keys(outbox()).length) toast('Había cambios sin enviar y no se han podido guardar.');
   writeJson('agenda-cola', {});
@@ -901,7 +971,9 @@ async function purge(next) {
     writeJson('agenda-privado', {});
   } catch (_) {
     // Otra pestaña la está usando: se vuelve a intentar la próxima vez.
-    writeJson('agenda-privado', next ? {} : readJson('agenda-privado'));
+    const left = readJson('agenda-privado');
+    purgeFailed = true;
+    writeJson('agenda-privado', left.mio && left.mio !== next?.uid ? {...(next ? {} : left), mio:left.mio, sucio:true} : next ? {} : left);
   }
   fb.db = openDb(F, app);
   netNote();
@@ -972,13 +1044,15 @@ const sent = async () => {
 const live = new Set();   // en esta sesión la respuesta llega sola
 let flushing = null;
 function flush() {
-  if (!fb || !navigator.onLine || !isEditor || !Object.keys(outbox()).length) return Promise.resolve();
+  if (!fb || !navigator.onLine || !(isEditor || user?.emailVerified) || !Object.keys(outbox()).length) return Promise.resolve();
   return flushing ||= (async () => {
     const {F, db} = fb;
     const seen = outbox();
     await F.waitForPendingWrites(db);
     const lost = new Set();
     for (const [path, x] of Object.entries(seen)) {
+      // Lo personal de otra cuenta ni se consulta.
+      if (path.startsWith('users/') && !path.startsWith(`users/${user?.uid}/`)) { const q = outbox(); delete q[path]; writeJson('agenda-cola', q); continue; }
       if (live.has(x.id) || outbox()[path]?.id !== x.id) continue;
       try {
         const snap = await F.getDocFromServer(F.doc(db, ...path.split('/')));
@@ -1063,6 +1137,20 @@ async function removeAltar(a) {
   batch.delete(F.doc(db, 'altar', a.id));
   await commit(batch, 'Limpieza del altar');
 }
+// En la cola sin conexión nunca queda el título de algo personal.
+async function saveMine(prev, data) {
+  const {F, db} = fb;
+  const batch = newBatch();
+  if (prev) batch.update(F.doc(db, 'users', user.uid, 'mine', prev.id), data);
+  else batch.set(F.doc(F.collection(db, 'users', user.uid, 'mine')), data);
+  await commit(batch, 'Mis cosas');
+}
+async function removeMine(m) {
+  const {F, db} = fb;
+  const batch = newBatch();
+  batch.delete(F.doc(db, 'users', user.uid, 'mine', m.id));
+  await commit(batch, 'Mis cosas');
+}
 /* ================= fin de la capa de datos ================= */
 
 function renderStatus() {
@@ -1097,7 +1185,8 @@ const visible = () => events.filter(matches).sort(byTime);
 const covers = (e, k) => e.date <= k && e.lastDay >= k;
 const overlaps = (e, from, to) => e.date <= to && e.lastDay >= from;
 const onDay = k => visible().filter(e => covers(e, k));
-const refMonth = () => view === 'turns' || view === 'home' ? parse(todayKey) : view === 'profile' ? selected : view === 'list' || view === 'month' || view === 'day' ? selected : addDays(monday(selected), 3);
+const signedIn = () => !!user?.emailVerified;
+const refMonth = () => view === 'turns' || view === 'home' || view === 'mine' ? parse(todayKey) : view === 'profile' ? selected : view === 'list' || view === 'month' || view === 'day' ? selected : addDays(monday(selected), 3);
 const chip = (e, withIcon = true) => el('span', {class:`chip ${tone(e)}`}, withIcon && TICON[e.type] ? icon(TICON[e.type], 13) : null, e.society || e.type);
 const mark = e => TICON[e.type] ? ' mark' : '';
 const shortDate = k => `${parse(k).getDate()} ${MONTHS[parse(k).getMonth()].slice(0,3)}`;
@@ -1108,9 +1197,10 @@ const spoken = e => `${e.title}, ${longDate(parse(e.date))}, ${e.allDay ? span(e
 const noData = () => phase === 'loading' ? 'Cargando…' : 'Sin datos del calendario.';
 
 function render() {
+  if (view === 'mine' && !signedIn()) view = 'home';
   const mon = monday(selected), sun = addDays(mon, 6), ref = refMonth();
   if (miniFor !== iso(selected)) { miniFor = iso(selected); miniMonth = new Date(selected.getFullYear(), selected.getMonth(), 1, 12); }
-  $('month').textContent = view === 'turns' ? 'Turnos' : view === 'profile' ? 'Perfil' : 'Calendario';
+  $('month').textContent = view === 'turns' ? 'Turnos' : view === 'mine' ? 'Mis cosas' : view === 'profile' ? 'Perfil' : 'Calendario';
   $('range').textContent = view === 'list' || view === 'month' ? `${cap(MONTHS[ref.getMonth()])} ${ref.getFullYear()}`
     : view === 'day' ? `${longDate(selected)} de ${selected.getFullYear()}`
     : mon.getMonth() === sun.getMonth() ? `${mon.getDate()} al ${sun.getDate()} de ${MONTHS[mon.getMonth()]} ${sun.getFullYear()}`
@@ -1121,6 +1211,10 @@ function render() {
   renderSide(ref);
   renderAuth();
   $('fab').hidden = $('fabw').hidden = !canEdit;
+  // En «Mis cosas», el + añade algo personal: así nada privado acaba en el calendario de todos.
+  $('fab').setAttribute('aria-label', view === 'mine' ? 'Añadir algo mío' : 'Añadir evento');
+  document.querySelector('.ni[data-go=mine]').hidden = !signedIn();
+  document.querySelector('.bnav').classList.toggle('six', signedIn() && canEdit);
   $('filterbar').hidden = !filter || !CALVIEWS.includes(view);
   renderChrome();
   $('filterbar').replaceChildren(...(filter ? [el('span', {}, `Mostrando: ${filter.v}`), el('button', {type:'button', class:'ghost', onclick:() => { filter = null; render(); }}, 'Ver todo')] : []));
@@ -1135,13 +1229,14 @@ function render() {
   $('turnsview').hidden = view !== 'turns';
   const a = document.activeElement, key = a?.closest?.('main, aside') ? a.getAttribute('data-f') : null;
   // Las vistas ocultas se vacían: al salir no queda en la página nada calculado de un programa privado.
-  ['home','weekcards','strip','dayevents','monthview','listview','turnsview'].forEach(i => $(i).replaceChildren());
+  ['home','weekcards','strip','dayevents','monthview','listview','turnsview','mineview'].forEach(i => $(i).replaceChildren());
   if (view === 'home') renderHome();
   else if (view === 'cal') renderWeek(mon);
   else if (view === 'day') renderStrip(mon);
   else if (view === 'month') renderMonth();
   else if (view === 'list') renderList(ref);
   else if (view === 'turns') renderTurns();
+  else if (view === 'mine') renderMine();
   if (key && !dlg.open) [...document.querySelectorAll(`[data-f="${CSS.escape(key)}"]`)].find(n => n.offsetParent)?.focus({preventScroll:true});
   animateIn();
   const to = iso(view === 'list' || view === 'month' ? new Date(ref.getFullYear(), ref.getMonth()+1, 0, 12) : sun);
@@ -1711,6 +1806,138 @@ function openAltar(id) {
     actions);
 }
 
+/* ---------- Mis cosas (solo su dueño) ---------- */
+const mineHours = m => m.allDay ? 'Todo el día' : m.end ? `${m.start} a ${m.end}` : m.start;
+// Inicio y fin como números. Sin hora de fin se cuenta una hora.
+const interval = x => x.allDay ? [stamp(x.date, '00:00'), stamp(x.lastDay || x.date, '00:00') + 864e5]
+  : [stamp(x.date, x.start), x.end ? stamp(x.endDate || x.date, x.end) : stamp(x.date, x.start) + 36e5];
+const clashes = (m, list) => { const [a, b] = interval(m); return list.filter(e => { const [c, d] = interval(e); return a < d && c < b; }); };
+const minePending = () => { const now = nowKey(); return mine.filter(m => m.allDay ? m.date >= todayKey : new Date(interval(m)[1]).toISOString().slice(0,16) > now); };
+
+function mineRow(m, services) {
+  const hit = clashes(m, services);
+  const warning = hit.length ? `Coincide con ${listNames(hit.map(e => `«${e.title}» (${e.allDay ? 'todo el día' : e.start})`))}` : '';
+  return el('button', {type:'button', class:'row k-mio', 'data-f':'mine-' + m.id,
+    'aria-label':`Mío: ${m.title}, ${longDate(parse(m.date))}, ${mineHours(m)}. ${warning ? warning + '. ' : ''}Editar`, onclick:() => openMine(m.id)},
+    el('span', {class:'dtile', 'aria-hidden':'true'}, icon('user', 24)),
+    el('span', {class:'body'},
+      el('span', {class:'info'}, el('strong', {}, m.title), el('small', {}, mineHours(m)), m.note ? el('small', {}, m.note) : null),
+      warning ? el('span', {class:'warn'}, warning) : null));
+}
+const churchRow = e => el('button', {type:'button', class:'row k-igl', 'data-f':'igl-' + e.id, 'aria-label':`Iglesia: ${spoken(e)}`, onclick:() => openDetail(e.id)},
+  el('span', {class:'dtile', 'aria-hidden':'true'}, icon('church', 24)),
+  el('span', {class:'body'}, el('span', {class:'info'}, el('strong', {}, e.title), el('small', {}, when(e)))));
+
+function renderMine() {
+  const out = [el('span', {class:'lockchip'}, icon('lock', 13), 'Solo tú')];
+  if (mineState === 'denied' || mineState === 'error') {
+    out.push(freeCard(mineState === 'denied' ? 'Todavía no está activado' : 'No se pudo leer',
+      mineState === 'denied' ? 'Esta parte aún no está disponible. Avisa al encargado.' : 'Revisa tu internet e inténtalo otra vez.'),
+      el('button', {type:'button', class:'ghost', 'data-f':'mine-retry', onclick:() => { listenMine(); render(); }}, 'Reintentar'));
+  } else if (mineState === 'loading') out.push(el('p', {class:'empty'}, 'Cargando…'));
+  else {
+    const list = minePending(), services = events.filter(isService);
+    if (!list.length) out.push(freeCard('Nada anotado', 'Apunta aquí tus citas. Solo las ves tú.'));
+    for (const day of [...new Set(list.map(m => m.date))]) {
+      const church = services.filter(e => covers(e, day));
+      const rows = [...list.filter(m => m.date === day).map(m => ({x:m, node:mineRow(m, church)})), ...church.map(e => ({x:e, node:churchRow(e)}))]
+        .sort((a, b) => (a.x.allDay ? '' : a.x.start).localeCompare(b.x.allDay ? '' : b.x.start));
+      out.push(el('h2', {class:'daytitle'}, longDate(parse(day))), el('div', {class:'rows'}, ...rows.map(r => r.node)));
+    }
+    out.push(el('button', {type:'button', class:'add', 'data-f':'mine-add', onclick:() => openMine()}, icon('plus', 18), 'Añadir algo mío'));
+  }
+  $('mineview').replaceChildren(...out);
+}
+
+// Sección «Lo mío» de Inicio: las tres próximas cosas personales.
+function homeMine() {
+  if (!signedIn() || mineState !== 'ok') return null;
+  const list = minePending().slice(0,3);
+  return el('div', {class:'mio'},
+    el('div', {class:'miohead'}, el('h2', {}, icon('lock', 15), 'Lo mío'),
+      el('button', {type:'button', class:'more-link', 'data-f':'mine-all', onclick:() => go('mine')}, 'Ver todo', icon('right', 14))),
+    ...(list.length ? list.map(m => el('button', {type:'button', class:'hrow k-mio', 'data-f':'home-mine-' + m.id, onclick:() => openMine(m.id)},
+      el('span', {class:'ind', 'aria-hidden':'true'}, icon('user', 18)),
+      el('span', {class:'txt'}, el('strong', {}, m.title), el('small', {}, `${dayShort(m.date)} · ${mineHours(m)}`)), chevron()))
+      : [el('p', {}, 'Nada anotado todavía.')]));
+}
+
+function openMine(id) {
+  if (!signedIn() || mineState !== 'ok') {
+    if (signedIn()) toast(mineState === 'denied' ? 'Todavía no está activado.' : 'Espera un momento.');
+    return;
+  }
+  const m = id ? mine.find(x => x.id === id) : null;
+  if (id && !m) return;
+  const uid = user.uid;
+  const input = (key, type, value, extra = {}) => { const i = el('input', {id:'f-m-'+key, type, ...extra}); i.value = value; return i; };
+  const fTitle = input('title', 'text', m ? m.title : '', {maxlength:'80', autocomplete:'off', placeholder:'Ej.: Cita con el médico'});
+  const fDate = input('date', 'date', m ? m.date : todayKey);
+  const fStart = input('start', 'time', m ? m.start : '18:00'), fEnd = input('end', 'time', m ? m.end : '19:00');
+  const fNote = input('note', 'text', m ? m.note : '', {maxlength:'200', autocomplete:'off'});
+  const allDay = el('input', {id:'f-m-allDay', type:'checkbox'});
+  allDay.checked = !!m?.allDay;
+  const field = (text, node) => el('div', {class:'field'}, el('label', {for:node.id}, text), node);
+  const times = el('div', {class:'two'}, field('Hora de inicio', fStart), field('Hora de fin (opcional)', fEnd));
+  const sync = () => { times.hidden = allDay.checked; if (!allDay.checked && !fStart.value) fStart.value = '18:00'; };
+  allDay.addEventListener('change', sync);
+  sync();
+  const error = el('p', {class:'error', role:'alert', hidden:''});
+  const label = m ? 'Guardar cambios' : 'Añadir';
+  const submit = el('button', {type:'submit', class:'primary'}, label);
+  const actions = el('div', {class:'stack'});
+  const form = el('form', {novalidate:''},
+    el('p', {class:'note'}, 'Solo lo ves tú.'),
+    field('Título', fTitle), field('Fecha', fDate),
+    el('label', {class:'check', for:'f-m-allDay'}, allDay, 'Todo el día'),
+    times, field('Nota (opcional)', fNote), error, actions);
+  const fail = (msg, node) => { error.textContent = msg; error.hidden = false; node?.focus(); };
+  const mineStill = () => user?.uid === uid;
+  const normal = () => actions.replaceChildren(submit,
+    ...(m ? [el('button', {type:'button', class:'danger', onclick:ask}, 'Eliminar')] : []));
+  const ask = () => {
+    const keep = el('button', {type:'button', class:'secondary', onclick:normal}, 'No, conservar');
+    const yes = el('button', {type:'button', class:'danger solid', onclick:async () => {
+      if (yes.disabled || !mineStill()) return;
+      yes.disabled = keep.disabled = true; error.hidden = true;
+      try {
+        await removeMine(m);
+        if (yes.isConnected) dlg.close();
+        toast('Eliminado');
+      } catch (err) {
+        fail(writeError(err));
+        yes.disabled = keep.disabled = false;
+      }
+    }}, 'Sí, eliminar');
+    actions.replaceChildren(el('p', {class:'error'}, '¿Eliminar? No se puede deshacer.'), yes, keep);
+    keep.focus();
+  };
+  normal();
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    // Enter no guarda mientras se está preguntando si eliminar.
+    if (!submit.isConnected || submit.disabled || !mineStill()) return;
+    const off = allDay.checked;
+    const data = {title:fTitle.value.trim(), date:fDate.value, allDay:off,
+      start:off ? '' : fStart.value.slice(0,5), end:off ? '' : fEnd.value.slice(0,5), note:fNote.value.trim()};
+    if (!data.title) return fail('Escribe un título.', fTitle);
+    if (!data.date) return fail('Elige la fecha.', fDate);
+    if (!off && !data.start) return fail('Indica la hora de inicio.', fStart);
+    if (data.end && data.end <= data.start) return fail('El fin debe ser posterior al inicio (el mismo día).', fEnd);
+    submit.disabled = true; error.hidden = true; submit.textContent = 'Guardando…';
+    try {
+      await saveMine(m, data);
+      if (form.isConnected) dlg.close();
+      toast(data.date < todayKey ? 'Guardado. Las fechas pasadas no se muestran.' : m ? 'Cambios guardados' : 'Añadido');
+    } catch (err) {
+      const message = err?.userMessage || writeError(err);
+      if (form.isConnected && dlg.open) fail(message); else toast(message);
+    } finally { submit.disabled = false; submit.textContent = label; }
+  });
+  dlg.dataset.mode = 'mine';
+  openSheet(m ? 'Editar lo mío' : 'Añadir algo mío', form);
+}
+
 /* ---------- Inicio ---------- */
 const CALVIEWS = ['month','cal','day','list'];
 let calView = 'month';   // la última vista usada dentro de «Calendario»
@@ -1825,7 +2052,8 @@ function renderHome() {
 
   const clean = canEdit ? altar.filter(a => a.date >= todayKey).slice(0,1) : [];
   const rows = [...list.slice(0,4), ...clean].sort((a, b) => a.date.localeCompare(b.date) || (b.altar ? 0 : 1) - (a.altar ? 0 : 1));
-  $('home').replaceChildren(cards, big, section('Próximas fechas', loaded),
+  const own = homeMine();
+  $('home').replaceChildren(cards, big, ...(own ? [own] : []), section('Próximas fechas', loaded),
     rows.length ? el('div', {class:'hlist'}, ...rows.map(x => x.altar ? liteAltar(x) : liteRow(x)))
       : el('p', {class:'empty'}, !loaded ? noData() : 'No hay fechas anotadas.'));
 }
@@ -1852,6 +2080,7 @@ function renderChrome() {
   $('periodrow').hidden = !inCal;
   $('home').hidden = !home;
   $('profileview').hidden = view !== 'profile';
+  $('mineview').hidden = view !== 'mine';
   const here = inCal ? 'cal' : view;
   document.querySelectorAll('.ni').forEach(b => b.dataset.go === here ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }
@@ -2276,6 +2505,7 @@ function openWait() {
   openSheet('Falta el permiso',
     el('p', {}, 'Tu correo es ', el('strong', {class:'code'}, user.email), '.'),
     el('p', {}, 'Pide al encargado que lo añada a la lista. Cuando lo haga, podrás hacer cambios.'),
+    el('p', {}, 'Mientras tanto ya puedes usar «Mis cosas».'),
     el('button', {type:'button', class:'secondary', onclick:logout}, 'Salir'));
 }
 
@@ -2495,7 +2725,7 @@ $('fab').append(icon('plus', 28));
 $('prev').addEventListener('click', () => move(-1));
 $('next').addEventListener('click', () => move(1));
 $('today').addEventListener('click', () => { selected = parse(todayKey); render(); });
-$('fab').addEventListener('click', () => openForm(null, CALVIEWS.includes(view) ? iso(selected) : todayKey));
+$('fab').addEventListener('click', () => view === 'mine' ? openMine() : openForm(null, CALVIEWS.includes(view) ? iso(selected) : todayKey));
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   // Al pasar a Lista se conserva el mes que mostraba la semana.
   if (view === 'cal' && (b.dataset.view === 'list' || b.dataset.view === 'month') && refMonth().getMonth() !== selected.getMonth()) selected = refMonth();

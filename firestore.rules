@@ -146,6 +146,25 @@ service cloud.firestore {
         && validNames(request.resource.data.get('grupos', []));
     }
 
+    // «Mis cosas»: lo personal de cada cuenta. Solo lo lee y cambia su dueño.
+    function isOwner(uid) {
+      return verified() && request.auth.uid == uid;
+    }
+    function validMine(m) {
+      return m.keys().hasOnly(['title', 'date', 'allDay', 'start', 'end', 'note'])
+        && m.keys().hasAll(['title', 'date', 'allDay', 'start', 'end', 'note'])
+        && m.title is string && m.title.size() > 0 && m.title.size() <= 80
+        && m.note is string && m.note.size() <= 200
+        && isDate(m.date) && m.allDay is bool
+        && (m.allDay
+              ? (m.start == '' && m.end == '')
+              : (isTime(m.start) && (m.end == '' || (isTime(m.end) && m.end > m.start))));
+    }
+    match /users/{uid}/mine/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validMine(request.resource.data);
+    }
+
     // Avisos: cada teléfono se apunta solo, sin cuenta. Nadie puede leer la lista.
     // El nombre del documento es la huella (sha256) de la inscripción: hay que conocerla para tocarla.
     function validSub(id) {
