@@ -394,21 +394,52 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
 .box .link{justify-self:end}
 .addbox{margin-bottom:12px}
 
-/* Mis cosas (privado) */
-#mineview{display:flex;flex-direction:column;gap:10px}
-#mineview .lockchip{align-self:center}
-#mineview .daytitle{margin:8px 6px 0}
-#mineview .add{margin:0}
-.row.k-mio{--card:#F26D5B;--tint:#FFE5E0}
-.row.k-igl{--card:#5B52E0;--tint:#EAE8FD}
-.hrow.k-mio{--card:#F26D5B}
-.row.k-mio .dtile,.row.k-igl .dtile{color:var(--card)}
-.hrow.k-mio .ind{border:0;background:#FFE5E0;color:#C9432F}
-/* Fila con «A Recordatorios»: la tarjeta es el contenedor, así no hay un botón dentro de otro. */
-.mcard{display:flex;flex-direction:column;min-width:0;border-radius:24px;background:var(--glass);border:1px solid #fff;box-shadow:var(--shadow)}
-.mcard>.row{flex:1;background:none;border:0;box-shadow:none}
-.mcard>.ghost{align-self:flex-end;min-height:36px;margin:-4px 12px 10px}
+/* Mis cosas (privado): fondo azul noche solo mientras se ve esta pestaña */
+html.noche,html.noche body::before{background:#1B2440}
+html.noche body::after{background:linear-gradient(transparent,#1B2440 80%)}
+html.noche .topbar{color:#fff}
+html.noche #back{background:#2A3658;border-color:#3A476C}
+html.noche .main :focus-visible{outline-color:#CBE9A8}
+#mineview{display:flex;flex-direction:column;gap:14px;color:#fff}
+#mineview .lockchip{align-self:center;background:#2A3658}
+#mineview .empty,#mineview .free p{color:#B4BCD6}
+#mineview .free{background:#232E4E;border-color:#34416A;box-shadow:none}
+#mineview .add{margin:0;color:#CBE9A8;border-color:#7F9A6B}
+#mineview h2{text-align:center;font-size:24px}
+#mineview h3{font-size:18px}
+/* Tira de días: el elegido sube y se pone verde. */
+.dias{position:relative;display:flex;gap:10px;overflow-x:auto;margin:-6px -16px 0;padding:14px 16px 4px;scrollbar-width:none}
+.dias::-webkit-scrollbar{display:none}
+.dia{flex:none;width:58px;height:92px;border-radius:29px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#27325A;color:#B4BCD6;font-size:13px;transition:transform .18s var(--ease-out)}
+.dia b{font-size:22px;font-weight:800;color:#fff;line-height:1.2}
+.dia i{width:6px;height:6px;border-radius:50%;margin-top:4px}
+.dia.con i{background:#CBE9A8}
+.dia[aria-pressed=true]{background:#CBE9A8;color:#2E4420;transform:translateY(-10px)}
+.dia[aria-pressed=true] b{color:#16203A}
+.dia[aria-pressed=true].con i{background:#2E4420}
+/* Horario: horas a la izquierda, tarjeta en forma de carpeta a la derecha. */
+.slot{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding-bottom:16px;border-bottom:1.5px dashed #46527A}
+.hrs{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;font-size:14px;font-weight:700;text-align:center;color:#B4BCD6}
+.hrs i{flex:1;min-height:20px;border-left:1.5px dashed #6B769C}
+#mineview .row{--card:#CBE9A8;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:0;border:0;border-radius:24px;background:none;box-shadow:none;color:#16203A}
+#mineview .row.k-igl{--card:#35C6E8}
+.ftab{position:relative;align-self:flex-start;padding:7px 24px 3px;border-radius:13px 13px 0 0;background:var(--card);font-size:12.5px;font-weight:800}
+.ftab::after{content:"";position:absolute;left:100%;bottom:0;width:13px;height:13px;background:radial-gradient(circle at 100% 0,transparent 12.5px,var(--card) 13px)}
+.fbody{flex:1;display:flex;align-items:center;gap:16px;padding:16px 14px;border-radius:0 24px 24px 24px;background:var(--card);overflow-wrap:anywhere}
+.fico{flex:none;width:44px;height:44px;margin:4px 5px;border-radius:13px;transform:rotate(45deg);display:grid;place-items:center;background:#1B2440;color:var(--card)}
+.fico svg{transform:rotate(-45deg)}
+#mineview .row small{color:#2F3B57}
+.row .body>.warn{align-self:flex-start;background:#FFE7AE}
+/* Fila con «A Recordatorios»: el botón va encima de la tarjeta, no dentro, para no anidar botones. */
+.mcard{display:flex;flex-direction:column;min-width:0}
+.mcard .fbody{padding-bottom:60px}
+.mcard>.ghost{position:relative;align-self:flex-end;min-height:38px;margin:-50px 12px 12px}
+/* «Próximos»: las mismas tarjetas, sin pestaña. */
+.prox{display:flex;flex-direction:column;gap:10px}
+.prox .fbody{border-radius:24px}
 .warn{display:block;font-size:13px;font-weight:700;color:#6B4400;background:#FFE7AE;border-radius:14px;padding:6px 11px}
+.hrow.k-mio{--card:#F26D5B}
+.hrow.k-mio .ind{border:0;background:#FFE5E0;color:#C9432F}
 .mio{display:flex;flex-direction:column;gap:6px}
 .miohead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 6px;margin-bottom:-6px}
 .miohead h2{display:flex;align-items:center;gap:8px;font-size:18px}
@@ -1829,39 +1860,68 @@ function toReminders(m) {
 const withReminder = (m, row) => !isIOS ? row : el('div', {class:'mcard'}, row,
   el('button', {type:'button', class:'ghost', 'data-f':'remind-' + m.id, 'aria-label':`A Recordatorios: ${m.title}`, onclick:() => toReminders(m)}, 'A Recordatorios'));
 
-function mineRow(m, services) {
+// Tarjeta de «Mis cosas». Sin pestaña (tab) es la versión corta de «Próximos».
+const folder = (kindClass, props, iconName, tab, title, sub, warning) => el('button', {type:'button', class:`row ${kindClass}`, ...props},
+  tab ? el('span', {class:'ftab'}, tab) : null,
+  el('span', {class:'fbody'}, el('span', {class:'fico', 'aria-hidden':'true'}, icon(iconName, 22)),
+    el('span', {class:'body'}, el('span', {class:'info'}, el('strong', {}, title), el('small', {}, sub)),
+      warning ? el('span', {class:'warn'}, warning) : null)));
+function mineRow(m, services, tab, sub) {
   const hit = clashes(m, services);
   const warning = hit.length ? `Coincide con ${listNames(hit.map(e => `«${e.title}» (${e.allDay ? 'todo el día' : e.start})`))}` : '';
-  return el('button', {type:'button', class:'row k-mio', 'data-f':'mine-' + m.id,
+  return withReminder(m, folder('k-mio', {'data-f':'mine-' + m.id,
     'aria-label':`Mío: ${m.title}, ${longDate(parse(m.date))}, ${mineHours(m)}. ${warning ? warning + '. ' : ''}Editar`, onclick:() => openMine(m.id)},
-    el('span', {class:'dtile', 'aria-hidden':'true'}, icon('user', 24)),
-    el('span', {class:'body'},
-      el('span', {class:'info'}, el('strong', {}, m.title), el('small', {}, mineHours(m)), m.note ? el('small', {}, m.note) : null),
-      warning ? el('span', {class:'warn'}, warning) : null));
+    'user', tab, m.title, sub, warning));
 }
-const churchRow = e => el('button', {type:'button', class:'row k-igl', 'data-f':'igl-' + e.id, 'aria-label':`Iglesia: ${spoken(e)}`, onclick:() => openDetail(e.id)},
-  el('span', {class:'dtile', 'aria-hidden':'true'}, icon('church', 24)),
-  el('span', {class:'body'}, el('span', {class:'info'}, el('strong', {}, e.title), el('small', {}, when(e)))));
+const churchRow = e => folder('k-igl', {'data-f':'igl-' + e.id, 'aria-label':`Iglesia: ${spoken(e)}`, onclick:() => openDetail(e.id)},
+  'church', 'Iglesia', e.title, when(e));
+// Columna de horas. Sin ninguna hora en ese día es «Todo el día».
+const slot = (from, to, card) => el('div', {class:'slot'},
+  el('div', {class:'hrs', 'aria-hidden':'true'}, el('span', {}, from || (to ? '' : 'Todo el día')), el('i'), to ? el('span', {}, to) : null), card);
 
+let mineDay = todayKey;     // día elegido en la tira
+let mineScroll = 0, mineShown = todayKey;
 function renderMine() {
   const out = [el('span', {class:'lockchip'}, icon('lock', 13), 'Solo tú')];
+  let strip = null;
   if (mineState === 'denied' || mineState === 'error') {
     out.push(freeCard(mineState === 'denied' ? 'Todavía no está activado' : 'No se pudo leer',
       mineState === 'denied' ? 'Esta parte aún no está disponible. Avisa al encargado.' : 'Revisa tu internet e inténtalo otra vez.'),
       el('button', {type:'button', class:'ghost', 'data-f':'mine-retry', onclick:() => { listenMine(); render(); }}, 'Reintentar'));
   } else if (mineState === 'loading') out.push(el('p', {class:'empty'}, 'Cargando…'));
   else {
-    const list = minePending(), services = events.filter(isService);
-    if (!list.length) out.push(freeCard('Nada anotado', 'Apunta aquí tus citas. Solo las ves tú.'));
-    for (const day of [...new Set(list.map(m => m.date))]) {
-      const church = services.filter(e => covers(e, day));
-      const rows = [...list.filter(m => m.date === day).map(m => ({x:m, node:withReminder(m, mineRow(m, church))})), ...church.map(e => ({x:e, node:churchRow(e)}))]
-        .sort((a, b) => (a.x.allDay ? '' : a.x.start).localeCompare(b.x.allDay ? '' : b.x.start));
-      out.push(el('h2', {class:'daytitle'}, longDate(parse(day))), el('div', {class:'rows'}, ...rows.map(r => r.node)));
-    }
-    out.push(el('button', {type:'button', class:'add', 'data-f':'mine-add', onclick:() => openMine()}, icon('plus', 18), 'Añadir algo mío'));
+    const list = minePending(), services = events.filter(isService), day = parse(mineDay);
+    // Tres semanas, o hasta lo último anotado (como mucho unos tres meses: lo demás queda en «Próximos»).
+    const last = list.length ? Math.min(daysBetween(todayKey, list[list.length-1].date), 90) : 0;
+    const length = Math.max(20, last, daysBetween(todayKey, mineDay)) + 1;
+    strip = el('div', {class:'dias', role:'group', 'aria-label':'Elegir día'}, ...Array.from({length}, (_, i) => {
+      const d = addDays(parse(todayKey), i), k = iso(d), has = list.some(m => m.date === k);
+      return el('button', {type:'button', class:has ? 'dia con' : 'dia', 'data-f':'day-' + k, 'aria-pressed':String(k === mineDay),
+        'aria-label':longDate(d) + (has ? ', con cosas tuyas' : ''), onclick:() => { mineDay = k; render(); }},
+        el('b', {}, String(d.getDate())), el('span', {}, cap(DAYS[dow(d)].slice(0,3))), el('i'));
+    }));
+    strip.addEventListener('scroll', () => mineScroll = strip.scrollLeft, {passive:true});
+    const church = services.filter(e => covers(e, mineDay));
+    const rows = [
+      ...list.filter(m => m.date === mineDay).map(m => ({x:m, node:slot(m.start, m.end, mineRow(m, church, 'Mío', m.note || mineHours(m)))})),
+      ...church.map(e => ({x:e, node:slot(e.allDay || e.date !== mineDay ? '' : e.start, e.allDay || e.endDate !== mineDay ? '' : e.end, churchRow(e))}))
+    ].sort((a, b) => (a.x.allDay ? '' : a.x.start).localeCompare(b.x.allDay ? '' : b.x.start));
+    const later = list.filter(m => m.date > mineDay);
+    out.push(el('h2', {}, `${cap(MONTHS[day.getMonth()])} ${day.getFullYear()}`), strip,
+      ...(rows.length ? rows.map(r => r.node) : [list.length ? freeCard('Día libre', 'No tienes nada anotado este día.')
+        : freeCard('Nada anotado', 'Apunta aquí tus citas. Solo las ves tú.')]),
+      el('button', {type:'button', class:'add', 'data-f':'mine-add', onclick:() => openMine(null, mineDay)}, icon('plus', 18), 'Añadir algo mío'));
+    if (later.length) out.push(el('h3', {}, 'Próximos'), el('div', {class:'prox'}, ...later.map(m =>
+      mineRow(m, services.filter(e => covers(e, m.date)), null, `${dayShort(m.date)} · ${mineHours(m)}`))));
   }
   $('mineview').replaceChildren(...out);
+  if (!strip) return;
+  // La tira se queda donde estaba; solo se mueve si cambia el día elegido y no se ve.
+  strip.scrollLeft = mineScroll;
+  const on = strip.querySelector('[aria-pressed=true]');
+  if (mineShown !== mineDay && (on.offsetLeft < strip.scrollLeft || on.offsetLeft + on.offsetWidth > strip.scrollLeft + strip.clientWidth))
+    strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
+  mineShown = mineDay;
 }
 
 // Sección «Lo mío» de Inicio: las tres próximas cosas personales.
@@ -1877,7 +1937,7 @@ function homeMine() {
       : [el('p', {}, 'Nada anotado todavía.')]));
 }
 
-function openMine(id) {
+function openMine(id, date) {
   if (!canMine() || mineState !== 'ok') {
     if (canMine()) toast(mineState === 'denied' ? 'Todavía no está activado.' : 'Espera un momento.');
     return;
@@ -1887,7 +1947,7 @@ function openMine(id) {
   const uid = user.uid;
   const input = (key, type, value, extra = {}) => { const i = el('input', {id:'f-m-'+key, type, ...extra}); i.value = value; return i; };
   const fTitle = input('title', 'text', m ? m.title : '', {maxlength:'80', autocomplete:'off', placeholder:'Ej.: Cita con el médico'});
-  const fDate = input('date', 'date', m ? m.date : todayKey);
+  const fDate = input('date', 'date', m ? m.date : date || todayKey);
   const fStart = input('start', 'time', m ? m.start : '18:00'), fEnd = input('end', 'time', m ? m.end : '19:00');
   const fNote = input('note', 'text', m ? m.note : '', {maxlength:'200', autocomplete:'off'});
   const allDay = el('input', {id:'f-m-allDay', type:'checkbox'});
@@ -2096,6 +2156,9 @@ function renderChrome() {
   $('home').hidden = !home;
   $('profileview').hidden = view !== 'profile';
   $('mineview').hidden = view !== 'mine';
+  document.documentElement.classList.toggle('noche', view === 'mine');
+  document.querySelector('meta[name=theme-color]').content = view === 'mine' ? '#1B2440' : '#EEEEFB';
+  if (view !== 'mine') { mineDay = mineShown = todayKey; mineScroll = 0; }   // al volver, empieza en hoy
   const here = inCal ? 'cal' : view;
   document.querySelectorAll('.ni').forEach(b => b.dataset.go === here ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }
@@ -2739,7 +2802,7 @@ $('fab').append(icon('plus', 28));
 $('prev').addEventListener('click', () => move(-1));
 $('next').addEventListener('click', () => move(1));
 $('today').addEventListener('click', () => { selected = parse(todayKey); render(); });
-$('fab').addEventListener('click', () => view === 'mine' ? openMine() : openForm(null, CALVIEWS.includes(view) ? iso(selected) : todayKey));
+$('fab').addEventListener('click', () => view === 'mine' ? openMine(null, mineDay) : openForm(null, CALVIEWS.includes(view) ? iso(selected) : todayKey));
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   // Al pasar a Lista se conserva el mes que mostraba la semana.
   if (view === 'cal' && (b.dataset.view === 'list' || b.dataset.view === 'month') && refMonth().getMonth() !== selected.getMonth()) selected = refMonth();
