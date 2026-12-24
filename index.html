@@ -404,6 +404,10 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
 .hrow.k-mio{--card:#F26D5B}
 .row.k-mio .dtile,.row.k-igl .dtile{color:var(--card)}
 .hrow.k-mio .ind{border:0;background:#FFE5E0;color:#C9432F}
+/* Fila con «A Recordatorios»: la tarjeta es el contenedor, así no hay un botón dentro de otro. */
+.mcard{display:flex;flex-direction:column;min-width:0;border-radius:24px;background:var(--glass);border:1px solid #fff;box-shadow:var(--shadow)}
+.mcard>.row{flex:1;background:none;border:0;box-shadow:none}
+.mcard>.ghost{align-self:flex-end;min-height:36px;margin:-4px 12px 10px}
 .warn{display:block;font-size:13px;font-weight:700;color:#6B4400;background:#FFE7AE;border-radius:14px;padding:6px 11px}
 .mio{display:flex;flex-direction:column;gap:6px}
 .miohead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 6px;margin-bottom:-6px}
@@ -1815,6 +1819,16 @@ const interval = x => x.allDay ? [stamp(x.date, '00:00'), stamp(x.lastDay || x.d
 const clashes = (m, list) => { const [a, b] = interval(m); return list.filter(e => { const [c, d] = interval(e); return a < d && c < b; }); };
 const minePending = () => { const now = nowKey(); return mine.filter(m => m.allDay ? m.date >= todayKey : new Date(interval(m)[1]).toISOString().slice(0,16) > now); };
 
+// iPhone y iPad (iPadOS se presenta como Mac, pero es táctil).
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+// Abre el atajo «MMM Recordatorio» de la app Atajos, que crea el recordatorio. La nota no se envía.
+function toReminders(m) {
+  const text = `${m.title} (${DAYS[dow(parse(m.date))].slice(0,3)} ${parse(m.date).getDate()}${m.allDay ? '' : ' · ' + m.start})`;
+  location.href = `shortcuts://run-shortcut?name=${encodeURIComponent('MMM Recordatorio')}&input=text&text=${encodeURIComponent(text)}`;
+}
+const withReminder = (m, row) => !isIOS ? row : el('div', {class:'mcard'}, row,
+  el('button', {type:'button', class:'ghost', 'data-f':'remind-' + m.id, 'aria-label':`A Recordatorios: ${m.title}`, onclick:() => toReminders(m)}, 'A Recordatorios'));
+
 function mineRow(m, services) {
   const hit = clashes(m, services);
   const warning = hit.length ? `Coincide con ${listNames(hit.map(e => `«${e.title}» (${e.allDay ? 'todo el día' : e.start})`))}` : '';
@@ -1841,7 +1855,7 @@ function renderMine() {
     if (!list.length) out.push(freeCard('Nada anotado', 'Apunta aquí tus citas. Solo las ves tú.'));
     for (const day of [...new Set(list.map(m => m.date))]) {
       const church = services.filter(e => covers(e, day));
-      const rows = [...list.filter(m => m.date === day).map(m => ({x:m, node:mineRow(m, church)})), ...church.map(e => ({x:e, node:churchRow(e)}))]
+      const rows = [...list.filter(m => m.date === day).map(m => ({x:m, node:withReminder(m, mineRow(m, church))})), ...church.map(e => ({x:e, node:churchRow(e)}))]
         .sort((a, b) => (a.x.allDay ? '' : a.x.start).localeCompare(b.x.allDay ? '' : b.x.start));
       out.push(el('h2', {class:'daytitle'}, longDate(parse(day))), el('div', {class:'rows'}, ...rows.map(r => r.node)));
     }
