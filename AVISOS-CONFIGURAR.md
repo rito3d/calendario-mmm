@@ -73,15 +73,9 @@ Luego vuelve a **Cuentas de servicio** → `avisos-envio` → pestaña **Princip
 
 El permiso se da **en la cuenta de servicio**, no en todo el proyecto.
 
-## 5. Variables en GitHub
-En el repositorio → **Settings → Secrets and variables → Actions** → pestaña **Variables** →
-**New repository variable** (son tres, ninguna es secreta):
-
-| Nombre | Valor |
-|---|---|
-| `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/227542548960/locations/global/workloadIdentityPools/github/providers/calendario` |
-| `GCP_SERVICE_ACCOUNT` | `avisos-envio@calendario-mmm-37a53.iam.gserviceaccount.com` |
-| `FIREBASE_PROJECT_ID` | `calendario-mmm-37a53` |
+## 5. Datos de envío en GitHub
+Ya están escritos en `.github/workflows/avisos.yml` (ninguno es secreto). Si cambias de proyecto,
+edítalos allí.
 
 ## 6. Primera prueba
 En GitHub → **Actions → Avisos → Run workflow** (rama `main`). Debe salir en verde y decir

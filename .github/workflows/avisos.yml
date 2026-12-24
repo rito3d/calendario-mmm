@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   enviar:
-    # Sin configurar (ver AVISOS-CONFIGURAR.md) no hace nada.
-    if: github.ref == 'refs/heads/main' && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+    # Datos de envío (no son secretos); ver AVISOS-CONFIGURAR.md.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -23,13 +23,13 @@ jobs:
       - id: auth
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
-          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          workload_identity_provider: projects/227542548960/locations/global/workloadIdentityPools/github/providers/calendario
+          service_account: avisos-envio@calendario-mmm-37a53.iam.gserviceaccount.com
           token_format: access_token
           access_token_lifetime: 600s
           access_token_scopes: https://www.googleapis.com/auth/datastore,https://www.googleapis.com/auth/firebase.messaging
           create_credentials_file: false
       - run: node avisos/send.mjs
         env:
-          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          FIREBASE_PROJECT_ID: calendario-mmm-37a53
           GOOGLE_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}

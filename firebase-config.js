@@ -25,4 +25,4 @@ export const firebaseConfig = {
 //  AVISOS: clave PÚBLICA «Web Push» (ver AVISOS-CONFIGURAR.md, paso 1).
 //  Mientras esté vacía, el botón «Activar avisos» no aparece.
 // ---------------------------------------------------------------------
-export const vapidKey = "";
+export const vapidKey = "BBEgJdSncD6KSnVqyqeQ33nEZuUOSxFiNwY39qHL8eJopGY0kcn0Bt-Bib2dIywYrnfaorhEw5W67Pvat-j5cCk";
