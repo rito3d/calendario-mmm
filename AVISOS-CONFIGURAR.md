@@ -93,7 +93,7 @@ Abre la página, toca **Activar avisos** (en iPhone, antes: Compartir → Añadi
 el aviso. Después borra la actividad.
 
 ## Qué conviene saber
-- Se revisa cada 15 minutos, pero GitHub a veces se retrasa o se salta una vuelta: el aviso de «3 horas
+- Se revisa cada 15 minutos, pero GitHub a veces se retrasa o se salta una vuelta: el aviso de «8 horas
   antes» puede llegar más tarde (nunca después de empezar el culto).
 - **GitHub apaga las tareas programadas tras 60 días sin cambios en el repositorio.** Llega un correo;
   se vuelve a encender en Actions → Avisos → **Enable workflow**.

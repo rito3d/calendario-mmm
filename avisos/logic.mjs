@@ -1,7 +1,7 @@
 // Decisiones del envío de avisos: funciones puras, sin red ni reloj propio.
 
 export const TZ = 'Europe/Zurich';
-export const REMINDER_HOURS = 3;       // aviso antes de cada culto
+export const REMINDER_HOURS = 8;       // aviso antes de cada culto
 export const ALLDAY_HOUR = '09:00';    // cultos de todo el día: aviso a esta hora
 export const ALLDAY_LIMIT = '21:00';   // pasada esta hora ya no se avisa
 const MAX_LINES = 4;

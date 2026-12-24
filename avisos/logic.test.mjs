@@ -17,10 +17,10 @@ test('hora de Ginebra, con verano e invierno', () => {
   assert.deepEqual(zurich(Date.parse('2027-03-28T01:00:00Z')), {date:'2027-03-28', time:'03:00'});
 });
 
-test('el aviso es 3 horas reales antes, también al cambiar la hora', () => {
-  const {at:when, until} = reminderAt(ev('a', '2027-03-28', '04:00'));
-  assert.equal(until - when, 3 * 3600000);
-  assert.deepEqual(zurich(when), {date:'2027-03-28', time:'00:00'});
+test('el aviso es 8 horas reales antes, también al cambiar la hora', () => {
+  const {at:when, until} = reminderAt(ev('a', '2027-03-28', '10:00'));
+  assert.equal(until - when, 8 * 3600000);
+  assert.deepEqual(zurich(when), {date:'2027-03-28', time:'01:00'});
 });
 
 test('la primera vez no avisa de nada, ni de lo que ya tocaba', () => {
@@ -72,14 +72,14 @@ test('muchos cambios se resumen', () => {
   assert.match(decide({events:{}, sent:{}}, list, at('2026-12-23', '10:00')).messages[0].body, /y 2 más$/);
 });
 
-test('recordatorio 3 horas antes, una vez, y nunca después de empezar', () => {
+test('recordatorio 8 horas antes, una vez, y nunca después de empezar', () => {
   const list = [ev('a', '2026-12-26', '19:30'), ev('x', '2026-12-26', '19:30', {title:'Ensayo'})];
   const s = decide(null, list, at('2026-12-23', '10:00')).state;
-  assert.deepEqual(decide(s, list, at('2026-12-26', '16:29')).messages, []);
-  const r = decide(s, list, at('2026-12-26', '16:37'));
+  assert.deepEqual(decide(s, list, at('2026-12-26', '11:29')).messages, []);
+  const r = decide(s, list, at('2026-12-26', '11:37'));
   assert.equal(r.messages.length, 1);
   assert.deepEqual([r.messages[0].title, r.messages[0].body], ['Hoy: Culto', 'Empieza a las 19:30 · Templo']);
-  assert.deepEqual(decide(r.state, list, at('2026-12-26', '16:52')).messages, []);
+  assert.deepEqual(decide(r.state, list, at('2026-12-26', '11:52')).messages, []);
   assert.deepEqual(decide(s, list, at('2026-12-26', '19:30')).messages, []);
 });
 
