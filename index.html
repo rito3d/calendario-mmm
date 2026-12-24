@@ -674,7 +674,7 @@ let altarDocs = [], unsubAltar = null, unsubCats = null;
 let me = {name:'', trato:''};          // nombre y título de quien ha entrado, para el saludo
 let adminName = '';                    // nombre en admins/{correo}, si lo tiene
 let userRun = 0, announce = false;   // announce: acaba de entrar y hay que avisarle si no está en la lista
-// «Mis cosas»: users/{uid}/mine. Solo lo ve su dueño; nunca se mezcla con «events».
+// «Mis cosas»: users/{uid}/mine. Solo para el encargado, y solo lo suyo; nunca se mezcla con «events».
 let mine = [], mineState = 'loading', unsubMine = null;   // loading | ok | denied | error
 let purgeFailed = false;
 
@@ -765,7 +765,7 @@ function toMine([id, d]) {
   return {id, title, date, allDay, start, end:isTime(end) ? end : '', note:str(d.note).slice(0,200)};
 }
 function listenMine() {
-  if (unsubMine || !user?.emailVerified) return;
+  if (unsubMine || !canMine()) return;
   const {F, db} = fb;
   // Se anota de quién es la copia del teléfono, para borrarla al salir o cambiar de cuenta.
   writeJson('agenda-privado', {...readJson('agenda-privado'), mio:user.uid});
@@ -876,7 +876,6 @@ async function onUser(u) {
   catch (_) {}
   if (run !== userRun) return;
   const {F, db} = fb;
-  listenMine();
   flush();
   refresh();
   const found = {};   // sin respuesta todavía: undefined
@@ -897,6 +896,8 @@ async function onUser(u) {
     }
     if (isEditor && progLevel !== 'no') listenPrivate(); else stopPrivate();
     if (isEditor) listenAltar(); else stopAltar();
+    // «Mis cosas»: solo cuando se confirma que es el encargado; si deja de serlo, se quita.
+    if (isAdmin) listenMine(); else if (found.admins === false) { stopMine(); closeMine(); }
     build();
     // Quitado el permiso, se borra la copia guardada en el teléfono.
     if ((notEditor && (flag('equipo') || flag('prog'))) || (isEditor && progLevel === 'no' && flag('prog'))) return purge(u);
@@ -1185,7 +1186,7 @@ const visible = () => events.filter(matches).sort(byTime);
 const covers = (e, k) => e.date <= k && e.lastDay >= k;
 const overlaps = (e, from, to) => e.date <= to && e.lastDay >= from;
 const onDay = k => visible().filter(e => covers(e, k));
-const signedIn = () => !!user?.emailVerified;
+const canMine = () => isAdmin && !!user?.emailVerified;
 const refMonth = () => view === 'turns' || view === 'home' || view === 'mine' ? parse(todayKey) : view === 'profile' ? selected : view === 'list' || view === 'month' || view === 'day' ? selected : addDays(monday(selected), 3);
 const chip = (e, withIcon = true) => el('span', {class:`chip ${tone(e)}`}, withIcon && TICON[e.type] ? icon(TICON[e.type], 13) : null, e.society || e.type);
 const mark = e => TICON[e.type] ? ' mark' : '';
@@ -1197,7 +1198,7 @@ const spoken = e => `${e.title}, ${longDate(parse(e.date))}, ${e.allDay ? span(e
 const noData = () => phase === 'loading' ? 'Cargando…' : 'Sin datos del calendario.';
 
 function render() {
-  if (view === 'mine' && !signedIn()) view = 'home';
+  if (view === 'mine' && !canMine()) view = 'home';
   const mon = monday(selected), sun = addDays(mon, 6), ref = refMonth();
   if (miniFor !== iso(selected)) { miniFor = iso(selected); miniMonth = new Date(selected.getFullYear(), selected.getMonth(), 1, 12); }
   $('month').textContent = view === 'turns' ? 'Turnos' : view === 'mine' ? 'Mis cosas' : view === 'profile' ? 'Perfil' : 'Calendario';
@@ -1213,8 +1214,8 @@ function render() {
   $('fab').hidden = $('fabw').hidden = !canEdit;
   // En «Mis cosas», el + añade algo personal: así nada privado acaba en el calendario de todos.
   $('fab').setAttribute('aria-label', view === 'mine' ? 'Añadir algo mío' : 'Añadir evento');
-  document.querySelector('.ni[data-go=mine]').hidden = !signedIn();
-  document.querySelector('.bnav').classList.toggle('six', signedIn() && canEdit);
+  document.querySelector('.ni[data-go=mine]').hidden = !canMine();
+  document.querySelector('.bnav').classList.toggle('six', canMine() && canEdit);
   $('filterbar').hidden = !filter || !CALVIEWS.includes(view);
   renderChrome();
   $('filterbar').replaceChildren(...(filter ? [el('span', {}, `Mostrando: ${filter.v}`), el('button', {type:'button', class:'ghost', onclick:() => { filter = null; render(); }}, 'Ver todo')] : []));
@@ -1851,7 +1852,7 @@ function renderMine() {
 
 // Sección «Lo mío» de Inicio: las tres próximas cosas personales.
 function homeMine() {
-  if (!signedIn() || mineState !== 'ok') return null;
+  if (!canMine() || mineState !== 'ok') return null;
   const list = minePending().slice(0,3);
   return el('div', {class:'mio'},
     el('div', {class:'miohead'}, el('h2', {}, icon('lock', 15), 'Lo mío'),
@@ -1863,8 +1864,8 @@ function homeMine() {
 }
 
 function openMine(id) {
-  if (!signedIn() || mineState !== 'ok') {
-    if (signedIn()) toast(mineState === 'denied' ? 'Todavía no está activado.' : 'Espera un momento.');
+  if (!canMine() || mineState !== 'ok') {
+    if (canMine()) toast(mineState === 'denied' ? 'Todavía no está activado.' : 'Espera un momento.');
     return;
   }
   const m = id ? mine.find(x => x.id === id) : null;
@@ -2505,7 +2506,6 @@ function openWait() {
   openSheet('Falta el permiso',
     el('p', {}, 'Tu correo es ', el('strong', {class:'code'}, user.email), '.'),
     el('p', {}, 'Pide al encargado que lo añada a la lista. Cuando lo haga, podrás hacer cambios.'),
-    el('p', {}, 'Mientras tanto ya puedes usar «Mis cosas».'),
     el('button', {type:'button', class:'secondary', onclick:logout}, 'Salir'));
 }
 

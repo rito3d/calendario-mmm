@@ -146,9 +146,9 @@ service cloud.firestore {
         && validNames(request.resource.data.get('grupos', []));
     }
 
-    // «Mis cosas»: lo personal de cada cuenta. Solo lo lee y cambia su dueño.
+    // «Mis cosas»: lo personal de cada cuenta. Solo el encargado, y solo lo suyo.
     function isOwner(uid) {
-      return verified() && request.auth.uid == uid;
+      return isAdmin() && request.auth.uid == uid;
     }
     function validMine(m) {
       return m.keys().hasOnly(['title', 'date', 'allDay', 'start', 'end', 'note'])
