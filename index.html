@@ -451,6 +451,40 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
   .bnav.six .fab{width:54px;height:54px;margin-left:-27px}
 }
 
+/* Autos del viaje: solo la encargada */
+#carsview{display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+.ctrip{margin:0;text-align:center;font-weight:700;color:var(--muted)}
+.csum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 10px;border-radius:24px;text-align:center;color:#fff;background:var(--grad);box-shadow:0 10px 18px rgba(96,86,232,.32)}
+.csum b{display:block;font-size:26px;font-weight:800;line-height:1.2}
+.csum span{display:block;font-size:12.5px}
+.chelp{margin:0;padding:0 6px;font-weight:700}
+.car{display:flex;flex-direction:column;gap:10px;margin:0}
+.car .minihead{flex-wrap:wrap;justify-content:space-between;gap:8px}
+.car h2,#carsview .card h2{margin:0}
+#carsview .wait{display:flex;flex-direction:column;gap:10px}
+.car h2{flex:1 1 120px;min-width:0}
+.cbadge{border-radius:14px;padding:5px 11px;font-size:13px;font-weight:700;background:#FFE7AE}
+.cbadge.full{background:#BDEBD5}
+.seats{display:flex;gap:3px}
+.seats i{flex:1;min-width:0;height:12px;border-radius:6px;background:#D9DAEF}
+.seats i.on{background:var(--violet)}
+.names{display:flex;flex-wrap:wrap;gap:8px}
+.name-b{min-height:44px;max-width:100%;padding:4px 15px;border-radius:22px;background:var(--soft);font-weight:700;overflow-wrap:anywhere}
+.wait .name-b{background:#fff;border:2px solid var(--ink)}
+.wait .name-b[aria-pressed=true]{background:var(--ink);color:#fff}
+.cbtns{display:flex;flex-wrap:wrap;gap:8px}
+.cbtns button{flex:1 1 90px;width:auto;min-height:44px;padding:0 10px;font-size:14px}
+.cbtns .primary{flex:3 1 140px}
+.cdash{min-height:52px;padding:4px 8px;border-radius:18px;border:1.5px dashed #8B86F6;font-weight:700;color:var(--violet)}
+#carsview .add{margin:0}
+@media (max-width:359px){ .bnav.six .ni{font-size:9px;letter-spacing:-.1px} }
+/* Siete botones (encargado que además se da los autos). */
+@media (max-width:479px){
+  .bnav.seven{width:calc(100% - 8px);padding:0 1px}
+  .bnav.seven .ni{font-size:8.5px;letter-spacing:-.2px;white-space:nowrap}
+  .bnav.seven .fab{width:44px;height:44px;margin-left:-22px;top:0}
+}
+
 @keyframes pop{from{transform:scale(.96)}}
 @keyframes sheet{from{transform:translateY(100%)}}
 @media (max-width:359px){
@@ -524,7 +558,7 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
   #monthview .rows{grid-template-columns:minmax(0,1fr)}
   .mc{min-height:60px}
 
-  #profileview{align-self:center;width:100%;max-width:640px}
+  #profileview,#carsview{align-self:center;width:100%;max-width:640px}
 }
 </style>
 </head>
@@ -566,6 +600,7 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
     <section id="listview" aria-label="Lista de eventos" hidden></section>
     <section id="turnsview" aria-label="Turnos por sociedad" hidden></section>
     <section id="mineview" aria-label="Mis cosas" hidden></section>
+    <section id="carsview" aria-label="Autos" hidden></section>
     <section id="profileview" aria-label="Perfil" hidden>
 <div data-avisos="app" hidden></div>
     <footer class="auth" id="auth" hidden></footer>
@@ -583,6 +618,7 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
   <button type="button" class="ni" data-go="cal" data-icon="cal"><span>Calendario</span></button>
   <div class="fabw" id="fabw" hidden><button type="button" class="fab" id="fab" aria-label="Añadir evento" hidden></button></div>
   <button type="button" class="ni" data-go="mine" data-icon="lock" hidden><span>Mis cosas</span></button>
+  <button type="button" class="ni" data-go="cars" data-icon="car" hidden><span>Autos</span></button>
   <button type="button" class="ni" data-go="turns" data-icon="people"><span>Turnos</span></button>
   <button type="button" class="ni" data-go="profile" data-icon="user"><span>Perfil</span></button>
 </nav>
@@ -620,7 +656,8 @@ const ICONS = {
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/>',
   people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.8c2.1.6 3.5 2.4 3.5 5.2"/>',
-  lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  car:'<path d="M4 17v-5l2-5a2 2 0 0 1 2-1.3h8A2 2 0 0 1 18 7l2 5v5zM4 12h16M6 17v2.5M18 17v2.5M7.5 14.5h1M15.5 14.5h1"/>'
 };
 const icon = (n, s = 20) => {
   const t = document.createElement('template');
@@ -712,6 +749,9 @@ let userRun = 0, announce = false;   // announce: acaba de entrar y hay que avis
 // «Mis cosas»: users/{uid}/mine. Solo para el encargado, y solo lo suyo; nunca se mezcla con «events».
 let mine = [], mineState = 'loading', unsubMine = null;   // loading | ok | denied | error
 let purgeFailed = false;
+// Autos del viaje: autos/lista. Solo quien está en autos_role/{correo}; no da ningún permiso sobre el calendario.
+let hasCars = false, cars = null, carsState = 'loading', unsubCars = null;   // loading | ok | offline | denied | error
+let carPick = null;                  // nombre tocado, para «Poner aquí»
 
 const todayKey = zoned(new Date()).date;
 // Se lee desde hace un año en adelante.
@@ -823,6 +863,47 @@ function closeMine() {
   if ($('dlg').open) $('dlg').close();
   $('sheet').replaceChildren();
 }
+function cleanCars(d) {
+  const names = (x, max) => (Array.isArray(x) ? x : []).filter(n => typeof n === 'string' && n).map(n => n.slice(0,60)).slice(0,max);
+  return {
+    viaje:str(d?.viaje).slice(0,80),
+    autos:(Array.isArray(d?.autos) ? d.autos : []).slice(0,15).map(a => {
+      const asientos = Math.min(60, Math.max(1, Math.trunc(+a?.asientos) || 1));
+      return {id:str(a?.id).slice(0,40), chofer:str(a?.chofer).slice(0,60) || '(Sin nombre)', asientos, gente:names(a?.gente, asientos)};
+    }),
+    pendientes:names(d?.pendientes, 200)
+  };
+}
+function stopCars() {
+  unsubCars?.(); unsubCars = null;
+  cars = null; carsState = 'loading'; carPick = null;
+}
+// Cierra las ventanas de autos sin dejar nombres escritos en la página.
+function closeCars() {
+  if ($('dlg').dataset.mode !== 'cars') return;
+  if ($('dlg').open) $('dlg').close();
+  $('sheet').replaceChildren();
+}
+function listenCars() {
+  if (unsubCars) return;
+  const {F, db} = fb;
+  keepFlag('autos');
+  carsState = 'loading';
+  unsubCars = F.onSnapshot(F.doc(db, 'autos', 'lista'), {includeMetadataChanges:true}, snap => {
+    // Sin copia en el teléfono y sin respuesta del servidor no se sabe si está vacía: no se deja escribir encima.
+    if (snap.metadata.fromCache && !snap.exists()) {
+      if (!cars) { carsState = navigator.onLine ? 'loading' : 'offline'; refresh(); }
+      return;
+    }
+    carsState = 'ok';
+    cars = cleanCars(snap.exists() ? snap.data() : {});
+    refresh();
+  }, err => {
+    stopCars(); closeCars();
+    carsState = err?.code === 'permission-denied' ? 'denied' : 'error';
+    refresh();
+  });
+}
 function listenAltar() {
   if (unsubAltar) return;
   const {F, db} = fb;
@@ -896,12 +977,13 @@ function listenPrivate() {
 async function onUser(u) {
   const run = ++userRun;
   unsubRoles.forEach(f => f()); unsubRoles = [];
-  stopPrivate(); stopAltar(); stopMine();
-  if (user?.uid !== u?.uid || !u?.emailVerified) closeMine();
+  stopPrivate(); stopAltar(); stopMine(); stopCars();
+  if (user?.uid !== u?.uid || !u?.emailVerified) { closeMine(); closeCars(); }
+  hasCars = false;
   user = u; isEditor = false; isAdmin = false; notEditor = false; progLevel = 'no';
   me = {name:'', trato:''}; adminName = '';
   build();
-  if (!u && (flag('equipo') || flag('prog') || flag('mio'))) return purge(null);
+  if (!u && (flag('equipo') || flag('prog') || flag('mio') || flag('autos'))) return purge(null);
   // Entra otra cuenta (o quedó pendiente de borrar): fuera lo personal de la anterior.
   const kept = readJson('agenda-privado');
   if (u && !purgeFailed && (kept.sucio || (kept.mio && kept.mio !== u.uid))) return purge(u);
@@ -933,11 +1015,21 @@ async function onUser(u) {
     if (isEditor) listenAltar(); else stopAltar();
     // «Mis cosas»: solo cuando se confirma que es el encargado; si deja de serlo, se quita.
     if (isAdmin) listenMine(); else if (found.admins === false) { stopMine(); closeMine(); }
+    // Autos: va aparte de los demás permisos.
+    hasCars = found.autos === true;
+    if (hasCars) {
+      listenCars();
+      if (dlg.open && ['verify','wait'].includes(dlg.dataset.mode)) { dlg.close(); toast('Ya puedes llenar los autos'); }
+      else if (announce && notEditor) toast('Ya puedes llenar los autos');
+      if (notEditor) announce = false;
+    } else { stopCars(); closeCars(); }
     build();
     // Quitado el permiso, se borra la copia guardada en el teléfono.
-    if ((notEditor && (flag('equipo') || flag('prog'))) || (isEditor && progLevel === 'no' && flag('prog'))) return purge(u);
-    if (isEditor) flush();
-    if (notEditor && (announce || (dlg.open && dlg.dataset.mode === 'verify'))) { announce = false; openAccount(); }
+    if ((notEditor && (flag('equipo') || flag('prog'))) || (isEditor && progLevel === 'no' && flag('prog'))
+      || (found.autos === false && flag('autos'))) return purge(u);
+    if (isEditor || hasCars) flush();
+    // Antes de decir «falta el permiso» hay que saber si es quien lleva los autos.
+    if (notEditor && found.autos === false && (announce || (dlg.open && dlg.dataset.mode === 'verify'))) { announce = false; openAccount(); }
   };
   unsubRoles = ['admins','editors'].map(c => F.onSnapshot(F.doc(db, c, u.email.toLowerCase()), {includeMetadataChanges:true}, snap => {
     // Sin internet vale la ficha guardada en el teléfono (las reglas vuelven a comprobarlo al enviar).
@@ -953,6 +1045,12 @@ async function onUser(u) {
     else found.adminName = undefined;
     apply();
   }));
+  // Sin las reglas nuevas falla en silencio: simplemente no hay pestaña «Autos».
+  unsubRoles.push(F.onSnapshot(F.doc(db, 'autos_role', u.email.toLowerCase()), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache && !snap.exists()) return;
+    found.autos = snap.exists();
+    apply();
+  }, () => { found.autos = false; apply(); }));
 }
 
 async function connect() {
@@ -997,7 +1095,7 @@ const keepFlag = name => writeJson('agenda-privado', {...readJson('agenda-privad
 async function purge(next) {
   const {F, app} = fb;
   unsubRoles.forEach(f => f()); unsubRoles = [];
-  stopPrivate(); stopAltar(); stopMine();
+  stopPrivate(); stopAltar(); stopMine(); stopCars();
   unsubEvents?.(); unsubEvents = null; unsubCats?.(); unsubCats = null;
   if (Object.keys(outbox()).length) toast('Había cambios sin enviar y no se han podido guardar.');
   writeJson('agenda-cola', {});
@@ -1187,6 +1285,13 @@ async function removeMine(m) {
   batch.delete(F.doc(db, 'users', user.uid, 'mine', m.id));
   await commit(batch, 'Mis cosas');
 }
+// Toda la lista es un solo documento; en la cola sin conexión no queda ningún nombre.
+async function saveCars(next) {
+  const {F, db} = fb;
+  const batch = newBatch();
+  batch.set(F.doc(db, 'autos', 'lista'), next);
+  await commit(batch, 'Autos');
+}
 /* ================= fin de la capa de datos ================= */
 
 function renderStatus() {
@@ -1222,7 +1327,7 @@ const covers = (e, k) => e.date <= k && e.lastDay >= k;
 const overlaps = (e, from, to) => e.date <= to && e.lastDay >= from;
 const onDay = k => visible().filter(e => covers(e, k));
 const canMine = () => isAdmin && !!user?.emailVerified;
-const refMonth = () => view === 'turns' || view === 'home' || view === 'mine' ? parse(todayKey) : view === 'profile' ? selected : view === 'list' || view === 'month' || view === 'day' ? selected : addDays(monday(selected), 3);
+const refMonth = () => view === 'turns' || view === 'home' || view === 'mine' || view === 'cars' ? parse(todayKey) : view === 'profile' ? selected : view === 'list' || view === 'month' || view === 'day' ? selected : addDays(monday(selected), 3);
 const chip = (e, withIcon = true) => el('span', {class:`chip ${tone(e)}`}, withIcon && TICON[e.type] ? icon(TICON[e.type], 13) : null, e.society || e.type);
 const mark = e => TICON[e.type] ? ' mark' : '';
 const shortDate = k => `${parse(k).getDate()} ${MONTHS[parse(k).getMonth()].slice(0,3)}`;
@@ -1233,10 +1338,10 @@ const spoken = e => `${e.title}, ${longDate(parse(e.date))}, ${e.allDay ? span(e
 const noData = () => phase === 'loading' ? 'Cargando…' : 'Sin datos del calendario.';
 
 function render() {
-  if (view === 'mine' && !canMine()) view = 'home';
+  if ((view === 'mine' && !canMine()) || (view === 'cars' && !hasCars)) view = 'home';
   const mon = monday(selected), sun = addDays(mon, 6), ref = refMonth();
   if (miniFor !== iso(selected)) { miniFor = iso(selected); miniMonth = new Date(selected.getFullYear(), selected.getMonth(), 1, 12); }
-  $('month').textContent = view === 'turns' ? 'Turnos' : view === 'mine' ? 'Mis cosas' : view === 'profile' ? 'Perfil' : 'Calendario';
+  $('month').textContent = view === 'turns' ? 'Turnos' : view === 'mine' ? 'Mis cosas' : view === 'profile' ? 'Perfil' : view === 'cars' ? 'Autos' : 'Calendario';
   $('range').textContent = view === 'list' || view === 'month' ? `${cap(MONTHS[ref.getMonth()])} ${ref.getFullYear()}`
     : view === 'day' ? `${longDate(selected)} de ${selected.getFullYear()}`
     : mon.getMonth() === sun.getMonth() ? `${mon.getDate()} al ${sun.getDate()} de ${MONTHS[mon.getMonth()]} ${sun.getFullYear()}`
@@ -1248,9 +1353,12 @@ function render() {
   renderAuth();
   $('fab').hidden = $('fabw').hidden = !canEdit;
   // En «Mis cosas», el + añade algo personal: así nada privado acaba en el calendario de todos.
-  $('fab').setAttribute('aria-label', view === 'mine' ? 'Añadir algo mío' : 'Añadir evento');
+  $('fab').setAttribute('aria-label', view === 'mine' ? 'Añadir algo mío' : view === 'cars' ? 'Agregar nombre' : 'Añadir evento');
   document.querySelector('.ni[data-go=mine]').hidden = !canMine();
-  document.querySelector('.bnav').classList.toggle('six', canMine() && canEdit);
+  document.querySelector('.ni[data-go=cars]').hidden = !hasCars;
+  const buttons = 4 + [canEdit, canMine(), hasCars].filter(Boolean).length;
+  document.querySelector('.bnav').classList.toggle('six', buttons === 6);
+  document.querySelector('.bnav').classList.toggle('seven', buttons === 7);
   $('filterbar').hidden = !filter || !CALVIEWS.includes(view);
   renderChrome();
   $('filterbar').replaceChildren(...(filter ? [el('span', {}, `Mostrando: ${filter.v}`), el('button', {type:'button', class:'ghost', onclick:() => { filter = null; render(); }}, 'Ver todo')] : []));
@@ -1265,7 +1373,7 @@ function render() {
   $('turnsview').hidden = view !== 'turns';
   const a = document.activeElement, key = a?.closest?.('main, aside') ? a.getAttribute('data-f') : null;
   // Las vistas ocultas se vacían: al salir no queda en la página nada calculado de un programa privado.
-  ['home','weekcards','strip','dayevents','monthview','listview','turnsview','mineview'].forEach(i => $(i).replaceChildren());
+  ['home','weekcards','strip','dayevents','monthview','listview','turnsview','mineview','carsview'].forEach(i => $(i).replaceChildren());
   if (view === 'home') renderHome();
   else if (view === 'cal') renderWeek(mon);
   else if (view === 'day') renderStrip(mon);
@@ -1273,6 +1381,7 @@ function render() {
   else if (view === 'list') renderList(ref);
   else if (view === 'turns') renderTurns();
   else if (view === 'mine') renderMine();
+  else if (view === 'cars') renderCars();
   if (key && !dlg.open) [...document.querySelectorAll(`[data-f="${CSS.escape(key)}"]`)].find(n => n.offsetParent)?.focus({preventScroll:true});
   animateIn();
   const to = iso(view === 'list' || view === 'month' ? new Date(ref.getFullYear(), ref.getMonth()+1, 0, 12) : sun);
@@ -2156,6 +2265,8 @@ function renderChrome() {
   $('home').hidden = !home;
   $('profileview').hidden = view !== 'profile';
   $('mineview').hidden = view !== 'mine';
+  $('carsview').hidden = view !== 'cars';
+  if (view !== 'cars') carPick = null;
   document.documentElement.classList.toggle('noche', view === 'mine');
   document.querySelector('meta[name=theme-color]').content = view === 'mine' ? '#1B2440' : '#EEEEFB';
   if (view !== 'mine') { mineDay = mineShown = todayKey; mineScroll = 0; }   // al volver, empieza en hoy
@@ -2446,12 +2557,13 @@ function renderAuth() {
   const box = $('auth');
   box.hidden = !fb;
   if (!fb) return;
-  const sig = user ? [user.uid, user.emailVerified, canEdit, isAdmin, notEditor].join() : 'out';
+  const sig = user ? [user.uid, user.emailVerified, canEdit, isAdmin, notEditor, hasCars].join() : 'out';
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
   const link = (text, fn) => el('button', {type:'button', class:'link', 'data-f':'auth', onclick:fn}, text);
   if (!user) return box.replaceChildren(link('Entrar (responsables)', () => openLogin()));
   const info = !user.emailVerified ? `Falta confirmar tu correo: ${user.email}`
+    : notEditor && hasCars ? `Encargada de autos: ${user.email}`
     : notEditor ? `La cuenta ${user.email} todavía no está en la lista. Pide al encargado que la añada.`
     : `${canEdit ? 'Responsable' : 'Comprobando'}: ${user.email}`;
   box.replaceChildren(el('p', {}, info), ...[
@@ -2491,7 +2603,7 @@ function authText(err) {
 function openAccount() {
   if (!user) openLogin();
   else if (!user.emailVerified) openVerify();
-  else if (notEditor) openWait();
+  else if (notEditor && !hasCars) openWait();
 }
 
 function openLogin(create = false) {
@@ -2586,6 +2698,174 @@ function openWait() {
     el('button', {type:'button', class:'secondary', onclick:logout}, 'Salir'));
 }
 
+/* ---------- Autos del viaje (solo la encargada) ---------- */
+const seatWord = n => n === 1 ? '1 asiento' : `${n} asientos`;
+// Parte siempre de la lista más reciente; change devuelve false si ya no hay nada que cambiar.
+async function changeCars(change) {
+  if (!hasCars || !cars) return false;
+  const next = structuredClone(cars);
+  if (change(next) === false) { refresh(); return false; }
+  cars = next;
+  refresh();
+  try { await saveCars(next); return true; }
+  catch (err) { toast(writeError(err)); return false; }
+}
+function carSheet(title, ...content) {
+  dlg.dataset.mode = 'cars';
+  openSheet(title, ...content);
+}
+function confirmCars(title, text, yes, change) {
+  carSheet(title, el('p', {}, text), el('div', {class:'stack'},
+    el('button', {type:'button', class:'danger solid', onclick:() => { dlg.close(); changeCars(change); }}, yes),
+    el('button', {type:'button', class:'secondary', onclick:() => dlg.close()}, 'No')));
+}
+const textInput = (id, max, value = '') => {
+  const n = el('input', {id, type:'text', maxlength:String(max), autocomplete:'off', autocapitalize:'words'});
+  n.value = value;
+  return n;
+};
+const seatInput = value => {
+  const n = el('input', {id:'f-seats', type:'number', inputmode:'numeric', min:'1', max:'60', step:'1'});
+  n.value = value;
+  return n;
+};
+const field = (label, input) => el('div', {class:'field'}, el('label', {for:input.id}, label), input);
+function carForm(title, fields, button, submit) {
+  const error = el('p', {class:'error', role:'alert'}), ok = el('p', {class:'ok', role:'status'});
+  const form = el('form', {novalidate:''}, ...fields, error, ok, el('button', {type:'submit', class:'primary'}, button));
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    ok.textContent = '';
+    error.textContent = submit(ok) || '';
+  });
+  carSheet(title, form);
+  form.querySelector('input').focus();
+}
+const seatsBad = (n, min = 1) => !Number.isInteger(n) || n < 1 || n > 60 ? 'Los asientos van de 1 a 60.'
+  : n < min ? `Ya van ${min} personas en este auto. Baja a alguien primero.` : '';
+const SEATS_LABEL = 'Asientos para pasajeros (sin contar al chofer)';
+function addCar() {
+  if (!cars) return;
+  if (cars.autos.length >= 15) return toast('Se pueden anotar hasta 15 autos.');
+  const who = textInput('f-driver', 60), seats = seatInput(4);
+  carForm('Agregar auto', [field('Nombre del chofer', who), field(SEATS_LABEL, seats)], 'Agregar auto', () => {
+    const chofer = who.value.trim(), asientos = Number(seats.value);
+    const bad = !chofer ? 'Escribe el nombre del chofer.' : seatsBad(asientos);
+    if (bad) return bad;
+    dlg.close();
+    changeCars(c => { if (c.autos.length >= 15) return false; c.autos.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2,6), chofer, asientos, gente:[]}); });
+  });
+}
+function editSeats(a) {
+  const seats = seatInput(a.asientos);
+  carForm(`Auto de ${a.chofer}`, [field(SEATS_LABEL, seats)], 'Guardar', () => {
+    const n = Number(seats.value), now = cars?.autos.find(x => x.id === a.id);
+    if (!now) return 'Este auto ya no está en la lista.';
+    const bad = seatsBad(n, now.gente.length);
+    if (bad) return bad;
+    dlg.close();
+    changeCars(c => { const x = c.autos.find(y => y.id === a.id); if (!x || x.gente.length > n) return false; x.asientos = n; });
+  });
+}
+// La ventana se queda abierta para apuntar varios nombres seguidos.
+function addName() {
+  if (!cars) return;
+  const who = textInput('f-passenger', 60);
+  carForm('Agregar nombre', [field('Nombre', who)], 'Agregar', ok => {
+    const name = who.value.trim();
+    if (!name) return 'Escribe el nombre.';
+    if (!cars) return 'Espera un momento.';
+    if ([...cars.pendientes, ...cars.autos.flatMap(a => a.gente)].some(n => norm(n) === norm(name))) return 'Ese nombre ya está. Añade el apellido para distinguirlo.';
+    if (cars.pendientes.length >= 200) return 'La lista de espera está llena.';
+    changeCars(c => { c.pendientes.push(name); });
+    who.value = ''; who.focus();
+    ok.textContent = `Añadido: ${name}. Puedes escribir otro.`;
+  });
+}
+function nameTrip() {
+  if (!cars) return;
+  const trip = textInput('f-trip', 80, cars.viaje);
+  carForm('Nombre del viaje', [field('Viaje', trip)], 'Guardar', () => {
+    const viaje = trip.value.trim();
+    dlg.close();
+    changeCars(c => { c.viaje = viaje; });
+  });
+}
+function renderCars() {
+  const box = $('carsview');
+  if (!cars) {
+    const text = carsState === 'denied' ? 'Todavía no se pueden usar los autos. Avisa al encargado.'
+      : carsState === 'error' ? 'No se pudo leer la lista de autos.'
+      : carsState === 'offline' || !navigator.onLine ? 'Sin conexión. Conéctate a internet para ver la lista.' : 'Cargando…';
+    return box.replaceChildren(el('p', {class:'free', role:'status'}, text));
+  }
+  const waiting = cars.pendientes.length;
+  const going = cars.autos.reduce((n, a) => n + a.gente.length, 0);
+  const free = cars.autos.reduce((n, a) => n + a.asientos - a.gente.length, 0);
+  if (!cars.pendientes.includes(carPick)) carPick = null;
+  const stat = (n, text) => el('div', {}, el('b', {}, String(n)), el('span', {}, text));
+  const missing = waiting - free;
+  const help = carPick ? `Ahora toca «Poner aquí» en el auto donde va ${carPick}.`
+    : missing > 0 ? `${missing === 1 ? 'Falta 1 asiento' : `Faltan ${missing} asientos`}: agrega un auto.`
+    : waiting ? `Alcanzan los asientos.${missing ? ` ${missing === -1 ? 'Sobra 1' : `Sobran ${-missing}`}.` : ''}`
+    : free ? `Todos tienen auto. ${free === 1 ? 'Sobra 1 asiento' : `Sobran ${free} asientos`}.`
+    : going ? 'Todos tienen auto.' : 'Agrega los autos y los nombres.';
+  const button = (cls, f, text, fn, label) => el('button', {type:'button', class:cls, 'data-f':f, onclick:fn, ...(label ? {'aria-label':label} : {})}, text);
+  const pending = waiting ? el('div', {class:'card wait'}, el('h2', {}, 'Faltan por ubicar (toca un nombre)'),
+    el('div', {class:'names'}, ...cars.pendientes.map(name => el('button', {type:'button', class:'name-b', 'data-f':'wait-' + name,
+      'aria-pressed':String(name === carPick), onclick:() => { carPick = carPick === name ? null : name; render(); }}, name))),
+    carPick ? el('div', {class:'cbtns'}, button('danger', 'drop', 'Eliminar este nombre', () => {
+      const name = carPick;
+      confirmCars('Eliminar nombre', `¿Eliminar a ${name} de la lista del viaje? Se borra del todo.`, 'Sí, eliminar',
+        c => { if (!c.pendientes.includes(name)) return false; c.pendientes.splice(c.pendientes.indexOf(name), 1); });
+    })) : null) : null;
+  const car = a => {
+    const left = a.asientos - a.gente.length;
+    const put = button('primary', 'put-' + a.id, left ? 'Poner aquí' : 'Lleno', () => {
+      const name = carPick;
+      if (!name) return toast('Primero toca un nombre de «Faltan por ubicar».');
+      carPick = null;
+      changeCars(c => {
+        const x = c.autos.find(y => y.id === a.id), i = c.pendientes.indexOf(name);
+        if (!x || i < 0 || x.gente.length >= x.asientos) return false;
+        c.pendientes.splice(i, 1); x.gente.push(name);
+      });
+    });
+    put.disabled = !left;
+    return el('section', {class:'card car'},
+      el('div', {class:'minihead'}, el('h2', {}, `Auto de ${a.chofer}`),
+        el('span', {class:left ? 'cbadge' : 'cbadge full'}, left === 0 ? 'Lleno' : left === 1 ? 'Queda 1' : `Quedan ${left}`)),
+      el('div', {class:'seats', role:'img', 'aria-label':`${a.gente.length} de ${seatWord(a.asientos)} ocupados`},
+        ...Array.from({length:a.asientos}, (_, i) => el('i', {class:i < a.gente.length ? 'on' : ''}))),
+      a.gente.length ? el('div', {class:'names'}, ...a.gente.map(name => button('name-b', `in-${a.id}-${name}`, `${name} ×`, () => changeCars(c => {
+        const x = c.autos.find(y => y.id === a.id), i = x ? x.gente.indexOf(name) : -1;
+        if (i < 0 || c.pendientes.length >= 200) return false;
+        x.gente.splice(i, 1); c.pendientes.push(name);
+      }), `Bajar a ${name} de este auto`))) : null,
+      el('div', {class:'cbtns'}, put,
+        button('secondary', 'seats-' + a.id, 'Asientos', () => editSeats(a), `Cambiar los asientos del auto de ${a.chofer}`),
+        button('danger', 'del-' + a.id, 'Quitar auto', () => confirmCars('Quitar auto',
+          `¿Quitar el auto de ${a.chofer}?${a.gente.length ? ' Quienes van en él vuelven a «Faltan por ubicar».' : ''}`, 'Sí, quitar', c => {
+            const x = c.autos.find(y => y.id === a.id);
+            if (!x) return false;
+            c.autos.splice(c.autos.indexOf(x), 1);
+            c.pendientes = [...c.pendientes, ...x.gente].slice(0,200);
+          }))));
+  };
+  box.replaceChildren(...[
+    cars.viaje ? el('p', {class:'ctrip'}, cars.viaje) : null,
+    button('ghost', 'trip', cars.viaje ? 'Cambiar nombre del viaje' : 'Poner nombre al viaje', nameTrip),
+    el('div', {class:'csum'}, stat(going, 'ya tienen auto'), stat(waiting, 'sin auto'), stat(free, 'asientos libres')),
+    el('p', {class:'chelp', role:'status'}, help),
+    pending,
+    ...cars.autos.map(car),
+    el('div', {class:'two'}, button('cdash', 'addcar', '+ Agregar auto', addCar), button('cdash', 'addname', '+ Agregar nombre', addName)),
+    cars.viaje || cars.autos.length || waiting ? button('danger', 'empty', 'Vaciar para un viaje nuevo', () => confirmCars('Vaciar para un viaje nuevo',
+      'Se borran el nombre del viaje, todos los autos y todos los nombres. No se puede deshacer.', 'Sí, vaciar todo',
+      c => { c.viaje = ''; c.autos = []; c.pendientes = []; })) : null
+  ].filter(Boolean));
+}
+
 /* ---------- Compartir (todos los responsables) ---------- */
 function openShare() {
   if (!canEdit) return;
@@ -2635,7 +2915,7 @@ function openShare() {
 /* ---------- Personas (solo el encargado) ---------- */
 const PROG_LEVELS = [['no','No ve el programa'],['ver','Puede ver'],['escribir','Puede ver y escribir']];
 const levelOf = d => ['ver','escribir'].includes(d?.programa) ? d.programa : 'no';
-let unsubPeople = null;
+let unsubPeople = null, unsubKeeper = null;
 function openPeople() {
   if (!isAdmin) return;
   const {F, db} = fb;
@@ -2751,12 +3031,79 @@ function openPeople() {
     if (await write(b => b.set(F.doc(db, 'editors', id), {name:who, addedAt:F.serverTimestamp(), programa:newLevel.value, ...(newTitle.value ? {trato:newTitle.value} : {})}), 'Persona añadida')) { name.value = email.value = newTitle.value = ''; newLevel.value = 'no'; }
     add.disabled = false;
   });
+  // Encargada de autos: una sola a la vez, y no hace falta que sea responsable.
+  let keepers = null;          // lo que hay en autos_role; null mientras no responda el servidor
+  let keeperRulesMissing = false;
+  const RULES_MISSING = 'Falta publicar las reglas nuevas en Firebase para usar los autos.';
+  const kName = textInput('f-car-name', 60);
+  const kMail = el('input', {id:'f-car-mail', type:'email', autocomplete:'off', autocapitalize:'none', spellcheck:'false'});
+  const kError = el('p', {class:'error', role:'alert'});
+  const kNow = el('div', {}, el('p', {class:'note'}, 'Cargando…'));
+  const kAdd = el('button', {type:'submit', class:'primary'}, 'Dar el encargo');
+  const kForm = el('form', {novalidate:''}, field('Nombre', kName), field('Correo', kMail), kError, kAdd);
+  kForm.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (kAdd.disabled) return;
+    const who = kName.value.trim(), id = kMail.value.trim().toLowerCase();
+    const bad = keeperRulesMissing ? RULES_MISSING
+      : !keepers ? 'Espera un momento. Se necesita internet.'
+      : !who ? 'Escribe el nombre.'
+      : !/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(id) ? 'Escribe bien el correo.'
+      : keepers.some(k => k.id === id) ? 'Ese correo ya tiene el encargo.' : '';
+    kError.textContent = bad;
+    if (bad) return;
+    kAdd.disabled = true;
+    // Mismo lote: se quita la anterior y se pone la nueva.
+    const ok = await write(b => {
+      keepers.forEach(k => b.delete(F.doc(db, 'autos_role', k.id)));
+      b.set(F.doc(db, 'autos_role', id), {name:who, addedAt:F.serverTimestamp()});
+    }, 'Encargo de autos guardado');
+    if (ok) kName.value = kMail.value = '';
+    kAdd.disabled = false;
+  });
+  const keeperRow = k => {
+    const box = el('div', {class:'person'});
+    const normal = () => box.replaceChildren(
+      el('div', {}, el('strong', {}, k.name), el('small', {}, k.id)),
+      el('button', {type:'button', class:'danger', onclick:ask}, 'Quitar'));
+    const ask = () => box.replaceChildren(
+      el('p', {class:'error'}, `¿Quitar el encargo a ${k.name}? La lista de autos se conserva.`),
+      el('button', {type:'button', class:'danger solid', onclick:() => write(b => b.delete(F.doc(db, 'autos_role', k.id)), 'Encargo quitado')}, 'Sí, quitar'),
+      el('button', {type:'button', class:'secondary', onclick:normal}, 'No'));
+    normal();
+    return box;
+  };
+  const teamLink = new URL('?equipo=1', location.origin + location.pathname).href;
+  const copied = el('p', {class:'ok', role:'status'});
+  const keeperBox = el('section', {class:'keeper'}, el('h3', {}, 'Encargada de autos'),
+    el('p', {class:'note'}, 'Solo esa persona ve y llena los autos de los viajes. No necesita ser responsable ni puede cambiar el calendario por esto. Al dar el encargo a otra, se quita a la anterior; la lista se conserva.'),
+    kNow, kForm,
+    el('p', {class:'note'}, 'Cómo entra: abre este enlace, toca «Crear mi cuenta» con ese mismo correo (o entra si ya la tiene) y confirma el correo que le llega. Después le aparece «Autos» abajo.'),
+    el('p', {class:'code'}, teamLink),
+    el('button', {type:'button', class:'secondary', onclick:async () => {
+      try { await navigator.clipboard.writeText(teamLink); copied.textContent = 'Enlace copiado.'; }
+      catch (_) { copied.textContent = 'No se pudo copiar. Mantén el dedo sobre el enlace para copiarlo.'; }
+    }}, 'Copiar el enlace'), copied);
   dlg.dataset.mode = 'people';
-  openSheet('Personas', form,
+  openSheet('Personas', form, keeperBox,
     el('h3', {}, 'Tu permiso'),
     el('div', {class:'field'}, el('label', {for:'f-mine-trato'}, 'Tu título'), mineTitle),
     el('div', {class:'field'}, el('label', {for:'f-mine'}, 'Programa del culto, para tu cuenta'), mineLevel),
     el('h3', {}, 'Pueden hacer cambios'), list);
+  unsubKeeper?.();
+  unsubKeeper = F.onSnapshot(F.collection(db, 'autos_role'), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache) {
+      keepers = null;
+      if (!navigator.onLine) kNow.replaceChildren(el('p', {class:'note'}, 'Sin conexión. Para ver y cambiar el encargo necesitas internet.'));
+      return;
+    }
+    keepers = snap.docs.map(d => ({id:d.id, name:str(d.data().name) || d.id}));
+    kNow.replaceChildren(...(keepers.length ? keepers.map(keeperRow) : [el('p', {class:'note'}, 'Ahora nadie tiene el encargo.')]));
+  }, err => {
+    keepers = null;
+    keeperRulesMissing = err?.code === 'permission-denied';
+    kNow.replaceChildren(el('p', {class:'error'}, keeperRulesMissing ? RULES_MISSING : 'No se pudo leer quién tiene el encargo.'));
+  });
   unsubPeople?.();
   unsubPeople = F.onSnapshot(F.collection(db, 'editors'), {includeMetadataChanges:true}, snap => {
     if (snap.metadata.fromCache) {
@@ -2783,6 +3130,7 @@ dlg.addEventListener('close', () => {
   if (dlg.open) return;
   $('sheet').replaceChildren();
   unsubPeople?.(); unsubPeople = null;
+  unsubKeeper?.(); unsubKeeper = null;
 });
 
 /* ---------- Controles ---------- */
@@ -2802,7 +3150,7 @@ $('fab').append(icon('plus', 28));
 $('prev').addEventListener('click', () => move(-1));
 $('next').addEventListener('click', () => move(1));
 $('today').addEventListener('click', () => { selected = parse(todayKey); render(); });
-$('fab').addEventListener('click', () => view === 'mine' ? openMine(null, mineDay) : openForm(null, CALVIEWS.includes(view) ? iso(selected) : todayKey));
+$('fab').addEventListener('click', () => view === 'mine' ? openMine(null, mineDay) : view === 'cars' ? addName() : openForm(null, CALVIEWS.includes(view) ? iso(selected) : todayKey));
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   // Al pasar a Lista se conserva el mes que mostraba la semana.
   if (view === 'cal' && (b.dataset.view === 'list' || b.dataset.view === 'month') && refMonth().getMonth() !== selected.getMonth()) selected = refMonth();

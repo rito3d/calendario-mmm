@@ -191,6 +191,54 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // Autos de los viajes misioneros. «autos_role» va aparte: no hace responsable a nadie
+    // ni da permisos sobre el calendario. Lo pone y lo quita el encargado desde «Personas».
+    function isCarKeeper() {
+      return verified() && exists(/databases/$(database)/documents/autos_role/$(myEmail()));
+    }
+    match /autos_role/{email} {
+      allow get: if (verified() && myEmail() == email) || isAdmin();
+      allow list, delete: if isAdmin();
+      allow create: if isAdmin() && email == email.lower()
+        && request.resource.data.keys().hasOnly(['name', 'addedAt'])
+        && request.resource.data.keys().hasAll(['name', 'addedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.addedAt == request.time;
+    }
+    // Las reglas no tienen bucles: se revisa cada auto (hasta 15, para no pasar el límite de
+    // cálculos por petición). De los nombres se limita cuántos son y el total de letras.
+    function validRiders(l, max) {
+      return l is list && l.size() <= max && l.join('').size() <= max * 60;
+    }
+    // Exactamente cuatro campos: si faltara uno de estos, su comprobación fallaría.
+    function validCar(c) {
+      return c.size() == 4
+        && c.id is string && c.id.size() <= 40
+        && c.chofer is string && c.chofer.size() > 0 && c.chofer.size() <= 60
+        && c.asientos is int && c.asientos >= 1 && c.asientos <= 60
+        && validRiders(c.gente, c.asientos);
+    }
+    function carAt(l, i) {
+      return l.size() <= i || validCar(l[i]);
+    }
+    function validCars(l) {
+      return l is list && l.size() <= 15
+        && carAt(l, 0) && carAt(l, 1) && carAt(l, 2) && carAt(l, 3) && carAt(l, 4)
+        && carAt(l, 5) && carAt(l, 6) && carAt(l, 7) && carAt(l, 8) && carAt(l, 9)
+        && carAt(l, 10) && carAt(l, 11) && carAt(l, 12) && carAt(l, 13) && carAt(l, 14);
+    }
+    // La lista la ve y la cambia SOLO quien está en autos_role.
+    match /autos/lista {
+      allow get: if isCarKeeper();
+      allow create, update: if isCarKeeper()
+        && request.resource.data.keys().hasOnly(['viaje', 'autos', 'pendientes'])
+        && request.resource.data.keys().hasAll(['viaje', 'autos', 'pendientes'])
+        && request.resource.data.viaje is string && request.resource.data.viaje.size() <= 80
+        && validCars(request.resource.data.autos)
+        && validRiders(request.resource.data.pendientes, 200);
+    }
+
     // Lista de responsables: la maneja el encargado desde la página («Personas»).
     match /editors/{email} {
       allow get: if isMine(email) || isAdmin();
