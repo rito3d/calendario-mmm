@@ -2874,7 +2874,7 @@ function openShare() {
     try { await navigator.clipboard.writeText(link); status.textContent = 'Enlace copiado.'; }
     catch (_) { status.textContent = 'No se pudo copiar. Mantén el dedo sobre el enlace para copiarlo.'; }
   };
-  const share = (title, text, link, extra) => {
+  const share = (title, text, link, ...extra) => {
     const status = el('p', {class:'ok', role:'status'});
     const copy = copier(link, status);
     return el('section', {class:'share'}, el('h3', {}, title), el('p', {class:'note'}, text),
@@ -2886,30 +2886,36 @@ function openShare() {
           catch (err) { if (err.name !== 'AbortError') copy(); }
         }}, 'Compartir'),
         el('button', {type:'button', class:'secondary', onclick:copy}, 'Copiar')),
-      extra || null, status);
+      ...extra, status);
   };
   // La imagen se lee al abrir: el teléfono solo deja compartirla justo al tocar el botón.
-  let file = null;
-  const send = el('button', {type:'button', class:'primary', hidden:'', onclick:async () => {
-    try { await navigator.share({files:[file]}); }
-    catch (err) { if (err.name !== 'AbortError') toast('No se pudo compartir. Toca «Descargar imagen».'); }
-  }}, 'Compartir imagen');
-  fetch('qr.png').then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
-    file = new File([blob], 'qr-calendario-mmm.png', {type:'image/png'});
-    send.hidden = !navigator.canShare?.({files:[file]});
-  }).catch(() => {});
+  const qrBlock = (src, name, alt, sheet) => {
+    let file = null;
+    const send = el('button', {type:'button', class:'primary', hidden:'', onclick:async () => {
+      try { await navigator.share({files:[file]}); }
+      catch (err) { if (err.name !== 'AbortError') toast('No se pudo compartir. Toca «Descargar imagen».'); }
+    }}, 'Compartir imagen');
+    fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
+      file = new File([blob], name, {type:'image/png'});
+      send.hidden = !navigator.canShare?.({files:[file]});
+    }).catch(() => {});
+    return [el('img', {class:'qr', src, alt}),
+      el('div', {class:'stack'}, send,
+        el('a', {class:'secondary', href:src, download:name}, 'Descargar imagen'),
+        el('a', {class:'secondary', href:url(sheet), target:'_blank', rel:'noopener'}, 'Hoja para imprimir'))];
+  };
   const fechas = url('fechas.html');
   dlg.dataset.mode = 'share';
   openSheet('Compartir',
     share('Invitar a un responsable', 'Antes, el encargado debe añadir su correo en «Personas». Con este enlace entra o crea su cuenta.', url('?equipo=1')),
-    share('Enlace sencillo para hermanos (solo fechas)', 'Letra grande. Solo las fechas con actividades. No necesitan cuenta ni escanear nada.', fechas,
-      el('a', {class:'secondary', href:fechas, target:'_blank', rel:'noopener'}, 'Abrir para verlo')),
-    el('section', {class:'share'}, el('h3', {}, 'Código QR'),
-      el('p', {class:'note'}, 'Este código abre el calendario completo, no la página sencilla.'),
-      el('img', {class:'qr', src:'qr.png', alt:'Código QR que abre el calendario completo'}),
-      el('div', {class:'stack'}, send,
-        el('a', {class:'secondary', href:'qr.png', download:'qr-calendario-mmm.png'}, 'Descargar imagen'),
-        el('a', {class:'secondary', href:url('qr.html'), target:'_blank', rel:'noopener'}, 'Hoja para imprimir'))));
+    share('Enlace sencillo para hermanos (solo fechas)', 'Letra grande. Solo las fechas con actividades. No necesitan cuenta.', fechas,
+      el('a', {class:'secondary', href:fechas, target:'_blank', rel:'noopener'}, 'Abrir para verlo'),
+      el('h3', {}, 'Código QR sencillo (solo fechas)'),
+      el('p', {class:'note'}, 'Este código abre la lista sencilla de fechas.'),
+      ...qrBlock('qr-fechas.png', 'qr-lista-mmm.png', 'Código QR que abre la lista sencilla de fechas', 'qr.html?lista=1')),
+    el('section', {class:'share'}, el('h3', {}, 'Código QR del calendario completo'),
+      el('p', {class:'note'}, 'Este código abre el calendario completo, no la lista sencilla.'),
+      ...qrBlock('qr.png', 'qr-calendario-mmm.png', 'Código QR que abre el calendario completo', 'qr.html')));
 }
 
 /* ---------- Personas (solo el encargado) ---------- */

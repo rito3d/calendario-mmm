@@ -27,5 +27,15 @@
   <p class="url">rito3d.github.io/calendario-mmm</p>
 </main>
 <button type="button" onclick="print()">Imprimir</button>
+<script>
+// qr.html?lista=1: hoja del código sencillo (solo fechas).
+if (new URLSearchParams(location.search).get('lista') === '1') {
+  document.querySelector('h1').textContent = 'Escanea para ver las fechas';
+  const img = document.querySelector('img');
+  img.src = 'qr-fechas.png';
+  img.alt = 'Código QR que abre la lista sencilla de fechas';
+  document.querySelector('.url').textContent = 'rito3d.github.io/calendario-mmm/fechas.html';
+}
+</script>
 </body>
 </html>

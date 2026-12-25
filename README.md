@@ -7,6 +7,7 @@ Dirección del calendario: **https://rito3d.github.io/calendario-mmm/**
   https://rito3d.github.io/calendario-mmm/fechas.html
 - Los responsables tocan **Perfil** (abajo a la derecha) y luego **«Entrar (responsables)»**.
 - Hoja para imprimir con el QR: https://rito3d.github.io/calendario-mmm/qr.html
+- Hoja para imprimir con el QR sencillo (solo fechas): https://rito3d.github.io/calendario-mmm/qr.html?lista=1
 
 Todo se hace desde el navegador. Se hace **una sola vez**.
 Los nombres de los botones de GitHub y Firebase pueden cambiar un poco.
@@ -99,8 +100,10 @@ de cada uno (Hermano, Hermana, Pastor o Pastora). Para esto hay que publicar las
 ### Compartir (cualquier responsable)
 En **Perfil → Compartir** hay tres cosas:
 1. **Invitar a un responsable** (antes, el encargado añade su correo en **Personas**).
-2. **Enlace sencillo para hermanos**: abre `fechas.html`, para quien no sabe escanear el QR.
-3. **Código QR**: abre el calendario completo. Se puede descargar, compartir o imprimir.
+2. **Enlace sencillo para hermanos**: abre `fechas.html`. Tiene su propio código QR (`qr-fechas.png`).
+3. **Código QR del calendario completo** (`qr.png`).
+
+Los dos códigos se pueden descargar, compartir o imprimir.
 
 **Quitar el permiso:** **Personas** → **Quitar**. Pierde los botones de editar al momento.
 
