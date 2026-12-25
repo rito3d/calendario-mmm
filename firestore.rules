@@ -116,16 +116,32 @@ service cloud.firestore {
         && !('program' in getAfter(/databases/$(database)/documents/events/$(eventId)).data);
     }
 
-    // Limpieza del altar: solo responsables, ni siquiera se puede leer sin permiso.
+    // Limpieza del altar: la ven solo los responsables; la cambia solo el encargado.
     match /altar/{id} {
-      allow read, delete: if isEditor();
-      allow create, update: if isEditor()
+      allow read: if isEditor();
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['date', 'who', 'note'])
         && request.resource.data.keys().hasAll(['date', 'who', 'note'])
         && isDate(request.resource.data.date)
         && request.resource.data.who is string
         && request.resource.data.who.size() > 0 && request.resource.data.who.size() <= 120
         && request.resource.data.note is string && request.resource.data.note.size() <= 200;
+    }
+
+    // Turnos fijos de limpieza: un documento por cada cambio, con la fecha desde la que vale.
+    function validWho(v) {
+      return v is string && v.size() <= 120;
+    }
+    match /altar_fijo/{desde} {
+      allow read: if isEditor();
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin() && isDate(desde)
+        && request.resource.data.keys().hasOnly(['mar', 'jue', 'vie'])
+        && request.resource.data.keys().hasAll(['mar', 'jue', 'vie'])
+        && validWho(request.resource.data.mar)
+        && validWho(request.resource.data.jue)
+        && validWho(request.resource.data.vie);
     }
 
     // Tipos y grupos propios: los lee cualquiera, los cambian los responsables.

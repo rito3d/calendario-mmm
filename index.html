@@ -743,6 +743,8 @@ let unsubEvents = null, unsubRoles = [], unsubPriv = null, slowTimer = null;
 let cats = {tipos:[], grupos:[]};      // categorías y grupos propios (config/categorias)
 let altar = [];                        // limpieza del altar: solo responsables, solo en memoria
 let altarDocs = [], unsubAltar = null, unsubCats = null;
+// Turnos fijos de limpieza: altar_fijo/{desde}. Los nombres solo están en la base de datos.
+let fijos = [], fijoState = 'loading', unsubFijo = null;   // loading | ok | denied | error
 let me = {name:'', trato:''};          // nombre y título de quien ha entrado, para el saludo
 let adminName = '';                    // nombre en admins/{correo}, si lo tiene
 let userRun = 0, announce = false;   // announce: acaba de entrar y hay que avisarle si no está en la lista
@@ -828,6 +830,27 @@ function writeError(err) {
 function stopAltar() {
   unsubAltar?.(); unsubAltar = null;
   altarDocs = []; altar = [];
+  stopFijo();
+}
+function stopFijo() {
+  unsubFijo?.(); unsubFijo = null;
+  fijos = []; fijoState = 'loading';
+}
+function listenFijo() {
+  if (unsubFijo) return;
+  const {F, db} = fb;
+  fijoState = 'loading';
+  unsubFijo = F.onSnapshot(F.collection(db, 'altar_fijo'), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache && fijoState === 'loading' && navigator.onLine && snap.empty) return;
+    fijoState = 'ok';
+    fijos = snap.docs.map(d => ({desde:d.id, ...Object.fromEntries(FIJO_KEYS.map(([, k]) => [k, str(d.data()[k]).slice(0,120)]))}))
+      .filter(f => isDate(f.desde)).sort((a, b) => a.desde.localeCompare(b.desde));
+    build();
+  }, err => {   // sin las reglas nuevas: la limpieza sigue como antes
+    stopFijo();
+    fijoState = err?.code === 'permission-denied' ? 'denied' : 'error';
+    build();
+  });
 }
 function stopMine() {
   unsubMine?.(); unsubMine = null;
@@ -1012,7 +1035,7 @@ async function onUser(u) {
       if (dlg.open && ['verify','wait'].includes(dlg.dataset.mode)) { dlg.close(); toast('Ya puedes hacer cambios'); }
     }
     if (isEditor && progLevel !== 'no') listenPrivate(); else stopPrivate();
-    if (isEditor) listenAltar(); else stopAltar();
+    if (isEditor) { listenAltar(); listenFijo(); } else stopAltar();
     // «Mis cosas»: solo cuando se confirma que es el encargado; si deja de serlo, se quita.
     if (isAdmin) listenMine(); else if (found.admins === false) { stopMine(); closeMine(); }
     // Autos: va aparte de los demás permisos.
@@ -1265,11 +1288,31 @@ async function saveAltar(prev, data) {
   else batch.set(F.doc(F.collection(db, 'altar')), data);
   await commit(batch, 'Limpieza del altar');
 }
-async function removeAltar(a) {
+async function removeAltar(...list) {
   const {F, db} = fb;
   const batch = newBatch();
-  batch.delete(F.doc(db, 'altar', a.id));
+  for (const a of list) batch.delete(F.doc(db, 'altar', a.id));
   await commit(batch, 'Limpieza del altar');
+}
+// Intercambiar dos fechas: lo de cada una pasa a la otra. Las demás semanas no cambian.
+async function swapAltar(d1, d2) {
+  const {F, db} = fb;
+  const batch = newBatch();
+  const one = altarBetween(d1, d1), two = altarBetween(d2, d2);
+  if (!one.length || !two.length) throw {userMessage:'Uno de los dos días ya no tiene turno. Cierra y revisa.'};
+  for (const [list, date] of [[one, d2], [two, d1]]) for (const a of list) {
+    const data = {date, who:a.who, note:a.note};
+    if (a.fixed) batch.set(F.doc(F.collection(db, 'altar')), data);
+    else batch.update(F.doc(db, 'altar', a.id), data);
+  }
+  await commit(batch, 'Limpieza del altar');
+}
+async function saveFijo(desde, data) {
+  const {F, db} = fb;
+  const batch = newBatch();
+  if (data) batch.set(F.doc(db, 'altar_fijo', desde), data);
+  else batch.delete(F.doc(db, 'altar_fijo', desde));
+  await commit(batch, 'Turnos fijos');
 }
 // En la cola sin conexión nunca queda el título de algo personal.
 async function saveMine(prev, data) {
@@ -1497,7 +1540,7 @@ const freeCard = (title, text) => el('div', {class:'free'}, el('h3', {}, title),
 const addButton = k => el('button', {type:'button', class:'add', 'data-f':'add', onclick:() => openForm(null, k)}, icon('plus', 18), 'Añadir en este día');
 const cards = list => el('div', {class:'rows'}, ...list.map(x => x.altar ? altarRow(x) : row(x)));
 // La limpieza del altar solo existe para responsables y no entra en contadores ni filtros.
-const altarIn = (from, to) => filter ? [] : altar.filter(a => a.date >= from && a.date <= to);
+const altarIn = (from, to) => filter ? [] : altarBetween(from, to);
 const altarOn = k => altarIn(k, k);
 const mixed = (list, clean) => [...list, ...clean].sort((a, b) => a.date.localeCompare(b.date) || (b.altar ? 0 : 1) - (a.altar ? 0 : 1));
 const cellClass = (list, clean) => list.length ? fill(list) : clean.length ? ' has k-altar' : '';
@@ -1856,6 +1899,29 @@ function ownList(onRemove) {
 }
 
 /* ---------- Limpieza del altar (solo responsables) ---------- */
+// Días con turno fijo (0 = lunes). El domingo se anota a mano.
+const FIJO_KEYS = [[1,'mar','Martes'], [3,'jue','Jueves'], [4,'vie','Viernes']];
+const FIJO_START = '2026-12-29';
+// A quién le toca por turno fijo: vale el último cambio anterior a la fecha.
+function fixedFor(k) {
+  const day = FIJO_KEYS.find(x => x[0] === dow(parse(k)));
+  return day ? fijos.filter(f => f.desde <= k).pop()?.[day[1]] || '' : '';
+}
+// Lo anotado a mano más los turnos fijos, que se calculan (no se guardan fecha a fecha).
+// Una fecha anotada sustituye al fijo de ese día.
+function altarBetween(from, to) {
+  const list = altar.filter(a => a.date >= from && a.date <= to);
+  if (!fijos.length) return list;
+  const taken = new Set(list.map(a => a.date));
+  for (let d = parse([from, fijos[0].desde, SINCE].sort()[2]), k; (k = iso(d)) <= to; d = addDays(d, 1)) {
+    const who = fixedFor(k);
+    if (who && !taken.has(k)) list.push({id:'fijo-' + k, date:k, lastDay:k, who, note:'', altar:true, fixed:true});
+  }
+  return list.sort((a, b) => a.date.localeCompare(b.date));
+}
+// Próximos: 12 semanas, o más si hay algo anotado más adelante.
+const altarAhead = () => altarBetween(todayKey, [iso(addDays(parse(todayKey), 83)), altar.at(-1)?.date || ''].sort()[1]);
+const findAltar = id => id.startsWith('fijo-') ? altarBetween(id.slice(5), id.slice(5)).find(a => a.id === id) : altar.find(a => a.id === id);
 const lockChip = () => el('span', {class:'lockchip'}, icon('lock', 13), 'Solo responsables');
 const altarRow = a => el('button', {type:'button', class:'row k-altar', 'data-f':a.id,
   'aria-label':`Limpieza del altar, ${longDate(parse(a.date))}, le toca a ${a.who}. Solo responsables`, onclick:() => openAltar(a.id)},
@@ -1865,20 +1931,23 @@ const altarRow = a => el('button', {type:'button', class:'row k-altar', 'data-f'
     el('span', {}, lockChip())));
 
 function altarTurns() {
-  const coming = altar.filter(a => a.date >= todayKey), past = altar.filter(a => a.date < todayKey).reverse();
+  const coming = altarAhead(), past = altarBetween(SINCE, iso(addDays(parse(todayKey), -1))).reverse();
   const item = a => el('button', {type:'button', class:'turnrow k-altar', 'data-f':'turnrow-' + a.id,
     'aria-label':`${turnDate(a.date)}: ${a.who}. Limpieza del altar`, onclick:() => openAltar(a.id)},
-    el('span', {class:'when'}, turnDate(a.date), el('small', {}, a.note || 'Limpieza del altar')),
+    el('span', {class:'when'}, turnDate(a.date), el('small', {}, a.note || (!a.fixed && fixedFor(a.date) ? 'Cambio solo este día' : 'Limpieza del altar'))),
     el('strong', {}, a.who));
   const block = (title, list, empty) => [el('h2', {class:'turnhead'}, title),
     list.length ? el('div', {class:'rows'}, ...list.map(item)) : el('p', {class:'empty'}, empty)];
   return [el('p', {class:'hint'}, lockChip(), ' Los hermanos no ven esta lista.'),
+    ...(isAdmin ? [el('button', {type:'button', class:'add', 'data-f':'fijos', onclick:openFijos}, 'Turnos fijos')] : []),
     ...block('Próximos', coming, 'No hay fechas anotadas.'), ...block('Ya pasaron', past, 'Todavía no hay fechas pasadas.')];
 }
 
 function altarForm(a, date) {
   const input = (id, type, value, extra = {}) => { const i = el('input', {id, type, ...extra}); i.value = value; return i; };
   const fDate = input('f-a-date', 'date', a ? a.date : date);
+  // Cambiar un día con turno fijo no lo mueve de fecha (para eso está «Intercambiar»).
+  fDate.disabled = !!a && !!fixedFor(a.date);
   const fWho = input('f-a-who', 'text', a ? a.who : '', {maxlength:'120', autocomplete:'off', placeholder:'Ej.: Hno. Pedro'});
   const fNote = input('f-a-note', 'text', a ? a.note : '', {maxlength:'200', autocomplete:'off'});
   const field = (text, node) => el('div', {class:'field'}, el('label', {for:node.id}, text), node);
@@ -1886,7 +1955,7 @@ function altarForm(a, date) {
   const label = a ? 'Guardar cambios' : 'Añadir';
   const submit = el('button', {type:'submit', class:'primary'}, label);
   const form = el('form', {novalidate:''},
-    el('p', {class:'note'}, 'Solo lo ven los responsables. No sale en el calendario de los hermanos.'),
+    el('p', {class:'note'}, 'Solo lo ven los responsables. No sale en el calendario de los hermanos. En martes, jueves o viernes cambia solo esa fecha; la semana siguiente vuelve el turno fijo.'),
     field('Fecha', fDate), field('A quién le toca', fWho), field('Nota (opcional)', fNote), error, submit);
   const fail = (msg, node) => { error.textContent = msg; error.hidden = false; node?.focus(); };
   form.addEventListener('submit', async ev => {
@@ -1897,7 +1966,7 @@ function altarForm(a, date) {
     if (!data.who) return fail('Escribe a quién le toca.', fWho);
     submit.disabled = true; error.hidden = true; submit.textContent = 'Guardando…';
     try {
-      await saveAltar(a, data);
+      await saveAltar(a?.fixed ? null : a, data);
       if (form.isConnected) dlg.close();
       selected = parse(data.date); filter = null; render();
       toast(a ? 'Cambios guardados' : 'Limpieza añadida');
@@ -1909,36 +1978,58 @@ function altarForm(a, date) {
   return form;
 }
 function openAltarEdit(id) {
-  if (!canWrite()) return;
-  const a = altar.find(x => x.id === id);
+  if (!isAdmin || !canWrite()) return;
+  const a = findAltar(id);
   if (!a) return;
   dlg.dataset.mode = 'form';
-  openSheet('Editar limpieza', altarForm(a));
+  openSheet(fixedFor(a.date) ? 'Cambiar solo este día' : 'Editar limpieza', altarForm(a));
 }
 function openAltar(id) {
-  const a = canEdit && altar.find(x => x.id === id);
+  const a = canEdit && findAltar(id);
   if (!a) return;
   const actions = el('div', {class:'stack'});
-  const normal = () => actions.replaceChildren(el('div', {class:'two'},
-    el('button', {type:'button', class:'secondary', onclick:() => openAltarEdit(a.id)}, 'Editar'),
-    el('button', {type:'button', class:'danger', onclick:ask}, 'Eliminar')));
-  const ask = () => {
-    const keep = el('button', {type:'button', class:'secondary', onclick:normal}, 'No, conservar');
+  const fixed = fixedFor(a.date);
+  const button = (text, onclick, cls = 'secondary') => el('button', {type:'button', class:cls, onclick}, text);
+  const normal = () => actions.replaceChildren(...(!isAdmin ? [el('p', {class:'note'}, 'Solo el encargado puede cambiar la limpieza.')] : [
+    button(fixed ? 'Cambiar solo este día' : 'Editar', () => openAltarEdit(a.id)),
+    button('Intercambiar con otro día', swap),
+    ...(!fixed ? [button('Eliminar', () => ask('¿Eliminar esta limpieza? No se puede deshacer.', 'Sí, eliminar', 'Limpieza eliminada', () => removeAltar(a)), 'danger')]
+      : a.fixed ? []
+      : [button('Volver al turno fijo', () => ask(`Ese día volverá a ser de ${fixed}. Si fue un intercambio, haz lo mismo en el otro día.`, 'Sí, volver al fijo', 'Vuelve el turno fijo',
+          () => removeAltar(...altar.filter(x => x.date === a.date))))]),
+    button('Turnos fijos', openFijos)
+  ]));
+  // Pregunta antes de hacer el cambio.
+  const ask = (question, yesText, done, run) => {
+    const keep = button('No, dejarlo así', normal);
     const error = el('p', {class:'error', role:'alert', hidden:''});
-    const yes = el('button', {type:'button', class:'danger solid', onclick:async () => {
+    const yes = button(yesText, async () => {
       if (yes.disabled || !canWrite()) return;
       yes.disabled = keep.disabled = true;
       try {
-        await removeAltar(a);
+        await run();
         if (yes.isConnected) dlg.close();
-        toast('Limpieza eliminada');
+        toast(done);
       } catch (err) {
         error.textContent = err?.userMessage || writeError(err); error.hidden = false;
         yes.disabled = keep.disabled = false;
       }
-    }}, 'Sí, eliminar');
-    actions.replaceChildren(el('p', {class:'error'}, '¿Eliminar esta limpieza? No se puede deshacer.'), error, yes, keep);
+    }, 'danger solid');
+    actions.replaceChildren(el('p', {class:'error'}, question), error, yes, keep);
     keep.focus();
+  };
+  const swap = () => {
+    const days = new Map();
+    for (const x of altarAhead()) if (x.date !== a.date) days.set(x.date, [...(days.get(x.date) || []), x.who]);
+    const select = el('select', {id:'f-a-swap'}, el('option', {value:''}, 'Elige el otro día'),
+      ...[...days].map(([k, who]) => el('option', {value:k}, `${turnDate(k)} · ${listNames(who)}`)));
+    select.addEventListener('change', () => {
+      const k = select.value;
+      if (k) ask(`${turnDate(a.date)} será de ${listNames(days.get(k))}, y ${turnDate(k).toLowerCase()} de ${listNames(altarBetween(a.date, a.date).map(x => x.who))}. Solo esas dos fechas.`,
+        'Sí, intercambiar', 'Turnos intercambiados', () => swapAltar(a.date, k));
+    });
+    actions.replaceChildren(el('div', {class:'field'}, el('label', {for:'f-a-swap'}, 'Intercambiar con'), select), button('Cancelar', normal));
+    select.focus();
   };
   normal();
   dlg.dataset.mode = 'detail';
@@ -1947,8 +2038,61 @@ function openAltar(id) {
     el('div', {class:'facts'}, lockChip(),
       fact('cal', longDate(parse(a.date)) + ' de ' + a.date.slice(0,4)),
       fact('people', `A quién le toca: ${a.who}`),
-      a.note ? el('p', {class:'note'}, a.note) : null),
+      a.note ? el('p', {class:'note'}, a.note) : null,
+      fixed ? el('p', {class:'note'}, a.fixed ? 'Turno fijo.' : `Cambiado solo este día. El turno fijo es de ${fixed}.`) : null),
     actions);
+}
+// Turnos fijos (solo el encargado): valen desde una fecha; lo anterior no cambia.
+function openFijos() {
+  if (!isAdmin || !canWrite()) return;
+  if (fijoState === 'loading') return toast('Cargando…');
+  dlg.dataset.mode = 'form';
+  if (fijoState !== 'ok') {
+    const denied = fijoState === 'denied';
+    stopFijo(); listenFijo();   // se vuelve a probar
+    return openSheet('Turnos fijos', el('p', {class:'error'}, denied
+      ? 'Todavía no se pueden usar los turnos fijos: falta publicar las reglas nuevas en Firebase. Publícalas y vuelve a abrir la app. La limpieza de siempre sigue funcionando.'
+      : 'No se pudieron leer los turnos fijos. Inténtalo otra vez.'));
+  }
+  const first = [todayKey, FIJO_START].sort()[1];
+  const now = fijos.filter(f => f.desde <= first).pop();
+  const input = (id, type, value, extra = {}) => { const i = el('input', {id, type, ...extra}); i.value = value; return i; };
+  const fDesde = input('f-fijo-desde', 'date', first);
+  const names = FIJO_KEYS.map(([, key, day]) => [key, day, input('f-fijo-' + key, 'text', now?.[key] || '', {maxlength:'120', autocomplete:'off'})]);
+  const field = (text, node) => el('div', {class:'field'}, el('label', {for:node.id}, text), node);
+  const error = el('p', {class:'error', role:'alert', hidden:''});
+  const fail = msg => { error.textContent = msg; error.hidden = false; };
+  const submit = el('button', {type:'submit', class:'primary'}, 'Guardar');
+  const form = el('form', {novalidate:''},
+    el('p', {class:'note'}, 'Se repiten cada semana desde la fecha que elijas. Lo anterior no cambia, y los días cambiados sueltos se quedan igual. Un día vacío queda sin turno fijo.'),
+    field('Desde', fDesde), ...names.map(([, day, node]) => field(day, node)), error, submit);
+  const run = async (button, desde, data, done) => {
+    if (button.disabled || !canWrite()) return;
+    button.disabled = true; error.hidden = true;
+    try {
+      await saveFijo(desde, data);
+      if (form.isConnected) dlg.close();
+      toast(done);
+    } catch (err) {
+      const message = err?.userMessage || writeError(err);
+      if (form.isConnected && dlg.open) fail(message); else toast(message);
+    } finally { button.disabled = false; }
+  };
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const data = Object.fromEntries(names.map(([key,, node]) => [key, node.value.trim()]));
+    if (!fDesde.value) return fail('Elige desde qué fecha.');
+    if (!fijos.length && !Object.values(data).some(Boolean)) return fail('Escribe al menos un nombre.');
+    run(submit, fDesde.value, data, 'Turnos fijos guardados');
+  });
+  const saved = fijos.map(f => {
+    const remove = el('button', {type:'button', class:'link', onclick:() => {
+      if (remove.textContent === 'Quitar') remove.textContent = 'Toca otra vez para quitar';
+      else run(remove, f.desde, null, 'Cambio quitado');
+    }}, 'Quitar');
+    return el('li', {}, el('span', {}, `Desde el ${shortDate(f.desde)} ${f.desde.slice(0,4)}: ${FIJO_KEYS.map(([, key, day]) => `${day} ${f[key] || '—'}`).join(' · ')}`), remove);
+  });
+  openSheet('Turnos fijos', form, ...(saved.length ? [el('details', {class:'prog own'}, el('summary', {}, 'Cambios guardados'), el('ul', {}, ...saved))] : []));
 }
 
 /* ---------- Mis cosas (solo su dueño) ---------- */
@@ -2234,7 +2378,7 @@ function renderHome() {
       sub:`${dayShort(next.date)} · ${hours(next)}`, bar:{pct, text:countdown(next)}});
   }
 
-  const clean = canEdit ? altar.filter(a => a.date >= todayKey).slice(0,1) : [];
+  const clean = canEdit ? altarAhead().slice(0,1) : [];
   const rows = [...list.slice(0,4), ...clean].sort((a, b) => a.date.localeCompare(b.date) || (b.altar ? 0 : 1) - (a.altar ? 0 : 1));
   const own = homeMine();
   $('home').replaceChildren(cards, big, ...(own ? [own] : []), section('Próximas fechas', loaded),
@@ -2435,7 +2579,7 @@ function openForm(id, date, start) {
     }
   });
   let pick = null, clean = null;
-  if (!e) {
+  if (!e && isAdmin) {
     clean = altarForm(null, d0);
     clean.hidden = true;
     const option = (value, text) => {

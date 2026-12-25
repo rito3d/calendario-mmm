@@ -127,9 +127,13 @@ Nadie debe confirmar un correo de cuenta que no haya creado.
 
 **Importante:** para que funcionen, hay que volver a **copiar y publicar las reglas** (parte 2, C).
 
-- **Limpieza del altar:** toca **+** y elige **Limpieza del altar**. Se anota la fecha, a quién le toca
-  y una nota. **Solo la ven los responsables**; no sale en el calendario de los hermanos, ni en `fechas.html`.
-  La lista está en **Turnos → Limpieza**.
+- **Limpieza del altar:** **solo la ven los responsables** y **solo la cambia el encargado**; no sale en el
+  calendario de los hermanos, ni en `fechas.html`. La lista está en **Turnos → Limpieza**.
+  - **Turnos fijos** (martes, jueves y viernes): en **Turnos → Limpieza → Turnos fijos** se escriben los
+    tres nombres una vez y la fecha desde la que valen. Se repiten solos. Para cambiarlos más adelante,
+    se guarda otra vez con la nueva fecha; lo anterior no cambia.
+  - **Domingo:** se anota cada semana con **+ → Limpieza del altar**.
+  - Al tocar un turno: **Cambiar solo este día**, **Intercambiar con otro día** o **Volver al turno fijo**.
 - **Tipo** y **A cargo:** en **Añadir otra…** se escribe un nombre nuevo (ej.: *Culto especial*, *Coro*)
   y se toca **Guardar nombre**. Hasta 12 de cada uno. Se quitan en **Quitar tipos o grupos propios**;
   las actividades que ya los usan conservan el nombre.
