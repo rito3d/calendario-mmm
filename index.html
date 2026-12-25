@@ -451,7 +451,7 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
   .bnav.six .fab{width:54px;height:54px;margin-left:-27px}
 }
 
-/* Autos del viaje: solo la encargada */
+/* Autos del viaje: solo los encargados */
 #carsview{display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
 .ctrip{margin:0;text-align:center;font-weight:700;color:var(--muted)}
 .csum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 10px;border-radius:24px;text-align:center;color:#fff;background:var(--grad);box-shadow:0 10px 18px rgba(96,86,232,.32)}
@@ -2563,7 +2563,7 @@ function renderAuth() {
   const link = (text, fn) => el('button', {type:'button', class:'link', 'data-f':'auth', onclick:fn}, text);
   if (!user) return box.replaceChildren(link('Entrar (responsables)', () => openLogin()));
   const info = !user.emailVerified ? `Falta confirmar tu correo: ${user.email}`
-    : notEditor && hasCars ? `Encargada de autos: ${user.email}`
+    : notEditor && hasCars ? `Encargado de autos: ${user.email}`
     : notEditor ? `La cuenta ${user.email} todavía no está en la lista. Pide al encargado que la añada.`
     : `${canEdit ? 'Responsable' : 'Comprobando'}: ${user.email}`;
   box.replaceChildren(el('p', {}, info), ...[
@@ -2698,7 +2698,7 @@ function openWait() {
     el('button', {type:'button', class:'secondary', onclick:logout}, 'Salir'));
 }
 
-/* ---------- Autos del viaje (solo la encargada) ---------- */
+/* ---------- Autos del viaje (solo los encargados) ---------- */
 const seatWord = n => n === 1 ? '1 asiento' : `${n} asientos`;
 // Parte siempre de la lista más reciente; change devuelve false si ya no hay nada que cambiar.
 async function changeCars(change) {
@@ -3037,7 +3037,7 @@ function openPeople() {
     if (await write(b => b.set(F.doc(db, 'editors', id), {name:who, addedAt:F.serverTimestamp(), programa:newLevel.value, ...(newTitle.value ? {trato:newTitle.value} : {})}), 'Persona añadida')) { name.value = email.value = newTitle.value = ''; newLevel.value = 'no'; }
     add.disabled = false;
   });
-  // Encargada de autos: una sola a la vez, y no hace falta que sea responsable.
+  // Encargados de autos: los que se quieran, y no hace falta que sean responsables.
   let keepers = null;          // lo que hay en autos_role; null mientras no responda el servidor
   let keeperRulesMissing = false;
   const RULES_MISSING = 'Falta publicar las reglas nuevas en Firebase para usar los autos.';
@@ -3059,11 +3059,8 @@ function openPeople() {
     kError.textContent = bad;
     if (bad) return;
     kAdd.disabled = true;
-    // Mismo lote: se quita la anterior y se pone la nueva.
-    const ok = await write(b => {
-      keepers.forEach(k => b.delete(F.doc(db, 'autos_role', k.id)));
-      b.set(F.doc(db, 'autos_role', id), {name:who, addedAt:F.serverTimestamp()});
-    }, 'Encargo de autos guardado');
+    // Solo se añade: los demás encargados siguen igual.
+    const ok = await write(b => b.set(F.doc(db, 'autos_role', id), {name:who, addedAt:F.serverTimestamp()}), 'Encargo de autos guardado');
     if (ok) kName.value = kMail.value = '';
     kAdd.disabled = false;
   });
@@ -3081,8 +3078,8 @@ function openPeople() {
   };
   const teamLink = new URL('?equipo=1', location.origin + location.pathname).href;
   const copied = el('p', {class:'ok', role:'status'});
-  const keeperBox = el('section', {class:'keeper'}, el('h3', {}, 'Encargada de autos'),
-    el('p', {class:'note'}, 'Solo esa persona ve y llena los autos de los viajes. No necesita ser responsable ni puede cambiar el calendario por esto. Al dar el encargo a otra, se quita a la anterior; la lista se conserva.'),
+  const keeperBox = el('section', {class:'keeper'}, el('h3', {}, 'Encargados de autos'),
+    el('p', {class:'note'}, 'Solo los encargados ven y llenan los autos de los viajes. Puedes poner todos los que quieras. No necesitan ser responsables ni pueden cambiar el calendario por esto.'),
     kNow, kForm,
     el('p', {class:'note'}, 'Cómo entra: abre este enlace, toca «Crear mi cuenta» con ese mismo correo (o entra si ya la tiene) y confirma el correo que le llega. Después le aparece «Autos» abajo.'),
     el('p', {class:'code'}, teamLink),
