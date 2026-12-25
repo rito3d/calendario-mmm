@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#EAEAF2">
+<meta name="theme-color" content="#E8E5DE">
 <title>Fechas · Iglesia MMM Ginebra</title>
 <meta name="description" content="Fechas con actividades en la Iglesia MMM Ginebra">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -14,55 +14,59 @@
 <meta name="mobile-web-app-capable" content="yes">
 <script type="module" src="avisos.js"></script>
 <style>
-/* Página sencilla: solo las fechas con actividades. Letra grande. */
-@font-face{font-family:'Urbanist';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/urbanist-500.woff2) format('woff2')}
-@font-face{font-family:'Urbanist';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/urbanist-600.woff2) format('woff2')}
-@font-face{font-family:'Urbanist';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/urbanist-700.woff2) format('woff2')}
-@font-face{font-family:'Urbanist';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/urbanist-800.woff2) format('woff2')}
-:root{color-scheme:light;--ink:#2E2E31;--muted:#55555F;--bg:#EAEAF2;--violet:#5E4A9C;--card:0 8px 24px rgba(60,60,110,.06);
---sans:'Urbanist',system-ui,-apple-system,'Segoe UI',sans-serif}
+/* Página sencilla: solo las actividades. Lista compacta con la hora a la izquierda. */
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/jakarta-500.woff2) format('woff2')}
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/jakarta-600.woff2) format('woff2')}
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/jakarta-700.woff2) format('woff2')}
+:root{color-scheme:light;--ink:#141414;--muted:#55534E;--bg:#E8E5DE;
+--sans:Inter,'Jakarta',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:500 20px/1.3 var(--sans);overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
-.page{max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
-.church{margin:0 0 2px;font-size:18px;font-weight:600;color:#6F6F7C}
-h1{margin:0;font-size:44px;font-weight:800;line-height:48px;letter-spacing:-.3px}
-ol,ul{list-style:none;margin:0;padding:0}
-.week{display:flex;margin-top:10px;background:#fff;border-radius:30px;padding:7px 8px;box-shadow:-13px 13px 0 rgba(46,46,80,.07)}
-.week li{flex:1;min-width:0;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:18px;color:#111729;overflow-wrap:normal}
-.week span{font-size:12px;font-weight:700;line-height:14px}
-.week b{font-size:18px;font-weight:700;line-height:22px}
-.week i{width:6px;height:6px;border-radius:3px;margin-top:2px}
-.week .we span{color:#E5484D}
-.week .faded,.week .faded span{color:#C3CBDD}
-.week .sel,.week .sel span{background-color:var(--violet);color:#fff}
-.week .sel span{background:none}
-.card{background:#fff;border-radius:34px;box-shadow:var(--card)}
-.circ{flex:none;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c,var(--violet));color:#fff}
-.verse{margin-top:22px;padding:16px 20px;border-radius:28px}
-.vh{display:flex;align-items:center;gap:12px}
-.vh .circ{width:48px;height:48px}
-.vh h2{margin:0;font-size:20px;font-weight:800;line-height:24px}
-.verse p{margin:10px 0 0;font-size:20px;font-weight:600;line-height:25px}
-.verse small{display:block;margin-top:6px;font-size:18px;color:var(--violet);font-weight:700}
-.verse small span{color:#77778A;font-weight:500}
-.state{margin-top:16px;padding:20px 18px;text-align:center;font-size:21px}
+body{margin:0;color:var(--ink);font:500 16px/1.3 var(--sans);overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+.page{max-width:480px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+h1{margin:0;font-size:30px;font-weight:600}
+.church{margin:0;font-size:14px;font-weight:600;background:#fff;border-radius:22px;padding:11px 16px}
+main{display:flex;flex-direction:column;gap:12px}
+ol{list-style:none;margin:0;padding:0}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.days button{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;border:0;border-radius:26px;background:#fff;color:var(--ink);font-family:var(--sans);overflow-wrap:normal;cursor:pointer}
+.days span{font-size:13px;font-weight:500}
+.days b{font-size:24px;font-weight:700}
+.days small{font-size:12px;font-weight:600;color:var(--muted)}
+.days li:first-child button{background:var(--ink);color:#fff}
+.days li:first-child small{color:#F2E57A}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#list,#list section,#list ol{display:flex;flex-direction:column;gap:12px}
+.month{margin:6px 0 0;font-size:16px;font-weight:700}
+.ev{display:flex;gap:10px;scroll-margin-top:calc(16px + env(safe-area-inset-top))}
+.when{flex:none;width:56px;padding-top:12px;font-size:17px;font-weight:700;overflow-wrap:normal}
+.when .word{display:block;font-size:15px}
+.when small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.when .now{font-weight:700;color:var(--ink)}
+.box{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:22px;padding:14px}
+.box h3{margin:0;font-size:17px;font-weight:600;line-height:1.25}
+.box p{margin:0;font-size:14px;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{border-radius:14px;padding:5px 12px;font-size:13px;font-weight:600}
+.meta{margin-left:auto;text-align:right;font-size:14px;color:var(--muted)}
+.meta:first-child{margin-left:0;text-align:left}
+.ev.no .when{color:var(--muted)}
+.ev.no .box{background:none;border:2px dashed #8E8A80}
+.ev.no h3{font-size:16px;color:#45433E}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.verse{margin-top:6px;padding:12px 14px;border-radius:22px;background:#fff}
+.verse h2{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
+.verse p{margin:4px 0 0;font-size:15px;line-height:1.4}
+.verse small{display:block;margin-top:4px;font-size:13px;font-weight:700}
+.state{padding:16px;border-radius:22px;background:#fff;text-align:center;font-size:17px}
 .state p{margin:0}
-.state button{margin-top:12px;min-height:56px;padding:0 28px;border:0;border-radius:28px;background:var(--violet);color:#fff;font:700 20px var(--sans);cursor:pointer}
-:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
-.month{margin:24px 6px 0;font-size:24px;font-weight:800;line-height:28px}
-section:first-child .month{margin-top:22px}
-.ev{display:flex;align-items:center;gap:15px;min-height:112px;margin-top:12px;padding:16px 18px}
-.tx{flex:1;min-width:0}
-.ev h3{margin:0;font-size:24px;font-weight:800;line-height:27px;text-wrap:balance}
-.ev p{margin:3px 0 0}
-.day,.range{font-size:20px;font-weight:600;color:var(--muted)}
-.more{font-size:18px;color:var(--muted)}
-.time,.soc{display:inline-block;margin:4px 6px 0 0;padding:0 13px;border-radius:20px;background:var(--bg);line-height:28px}
-.time{font-size:19px;font-weight:800}
-.soc{font-size:18px;font-weight:600}
-@media (max-width:359px){.page{padding-left:16px;padding-right:16px}.week{padding:7px 4px}.ev{gap:12px;padding:14px}.circ{width:48px;height:48px}.ev h3{font-size:22px;line-height:25px}}
+.state button{margin-top:12px;min-height:48px;padding:0 24px;border:0;border-radius:24px;background:var(--ink);color:#fff;font:700 16px var(--sans);cursor:pointer}
+.page [data-avisos]{margin:0;border-radius:22px}
+.page [data-avisos] button{background:var(--ink)}
+.page [data-avisos] button.off{background:var(--bg);color:var(--ink)}
 /* Tablet (iPad) */
 @media (min-width:768px) and (min-height:600px){.page{max-width:700px}}
 @media (min-width:1000px) and (min-height:600px){
@@ -70,25 +74,25 @@ section:first-child .month{margin-top:22px}
   main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:repeat(4,auto) 1fr;column-gap:28px;align-items:start}
   main>*{grid-column:1}
   #list{grid-column:2;grid-row:1/-1}
-  section:first-child .month{margin-top:10px}
+  section:first-child .month{margin-top:0}
 }
 </style>
 </head>
 <body>
 <div class="page">
 <header>
-  <p class="church">MMM GINEBRA</p>
-  <h1>Fechas</h1>
+  <h1>Actividades</h1>
+  <p class="church">MMM Ginebra</p>
 </header>
 <main>
-  <ol class="week" id="week" aria-label="Esta semana"></ol>
-  <section class="card verse" id="verse" hidden></section>
+  <ol class="days" id="days" aria-label="Próximos días con actividades" hidden></ol>
   <div data-avisos="fechas" hidden></div>
-  <div class="card state" id="state" role="status"><p>Cargando…</p></div>
+  <div class="state" id="state" role="status"><p>Cargando…</p></div>
   <div id="list"></div>
+  <section class="verse" id="verse" hidden></section>
 </main>
 </div>
-<noscript><p style="padding:20px">Para ver las fechas hay que activar JavaScript.</p></noscript>
+<noscript><p style="padding:20px">Para ver las actividades hay que activar JavaScript.</p></noscript>
 <script type="module">
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const TYPES = ['Culto', 'Culto misionero', 'Santa Cena', 'Vigilia', 'Oración', 'Otros'];
@@ -101,23 +105,8 @@ function el(tag, attrs, ...kids) {
   return node;
 }
 
-// Dibujos fijos de la propia página (no llevan texto de fuera).
-const PATHS = {
-  no:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
-  cena:'<path d="M6 4h12c0 5-2.5 8-6 8s-6-3-6-8zM12 12v8M8 20.5h8"/>',
-  vig:'<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/><path d="M17 4v4M15 6h4"/>',
-  mis:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17-5-5-5-12 0-17z"/>',
-  culto:'<path d="M12 2.5v5M9.8 4.3h4.4M5 20.5v-7l7-6 7 6v7zM10 20.5v-4a2 2 0 0 1 4 0v4"/>',
-  otro:'<rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
-  book:'<path d="M12 6.5C9.5 4.5 6 4.5 3.5 5.5v13c2.5-1 6-1 8.5 1 2.5-2 6-2 8.5-1v-13c-2.5-1-6-1-8.5 1zv13"/>'
-};
+// Color de cada actividad (igual que en el calendario).
 const COLORS = {no:'#2E2E31', cena:'#35CB97', vig:'#567BFA', mis:'#E2628B', dom:'#8B5CD6', culto:'#2FA0D8', cus:'#EC9A3C', '':'#8E8EA6'};
-function circle(kind, name) {
-  const box = el('span', {class:'circ', 'aria-hidden':'true'});
-  if (kind != null) box.style.setProperty('--c', COLORS[kind]);
-  box.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
-  return box;
-}
 
 /* ---------- Fechas (hora de Ginebra) ---------- */
 const zfmt = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Zurich', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
@@ -153,24 +142,25 @@ function toEvent(d) {
 }
 
 /* ---------- Pantalla ---------- */
-let events = [], loaded = false, problem = '';
+let events = [], loaded = false, problem = '', shown = '';
 const today = zurich().date;
 const addDays = (key, n) => { const d = parse(key); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); };
 const sorted = list => [...list].sort((a, b) => (a.allDay ? '' : a.start).localeCompare(b.allDay ? '' : b.start) || a.title.localeCompare(b.title, 'es'));
 
-// La semana de hoy, de lunes a domingo, con un punto en los días que tienen algo.
-function renderWeek() {
-  const monday = addDays(today, -((parse(today).getUTCDay() + 6) % 7));
-  $('week').replaceChildren(...['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'].map((name, i) => {
-    const key = addDays(monday, i);
-    const on = key < today ? [] : sorted(events.filter(e => e.date <= key && e.lastDay >= key));
-    const dot = el('i', {});
-    if (on.length) dot.style.background = key === today ? '#fff' : COLORS[color(on[0])];
-    const li = el('li', {class:[key === today ? 'sel' : key < today ? 'faded' : '', i > 4 ? 'we' : ''].join(' ').trim(),
-      'data-date':key, 'aria-label':`${cap(fmt(key, {weekday:'long'}))} ${dayMonth(key)}${key === today ? ', hoy' : ''}${on.length ? ', con actividad' : ''}`},
-      el('span', {'aria-hidden':'true'}, name), el('b', {'aria-hidden':'true'}, String(+key.slice(8))), dot);
-    if (on.length) li.dataset.on = '1';
-    return li;
+// Los próximos cuatro días con actividades; al tocar uno, la lista baja hasta él.
+function renderDays(keys) {
+  $('days').hidden = !keys.length;
+  $('days').replaceChildren(...keys.slice(0, 4).map(key => {
+    const week = cap(fmt(key, {weekday:'long'})), month = cap(fmt(key, {month:'long'}));
+    const button = el('button', {type:'button', 'aria-label':`Ver ${week.toLowerCase()} ${dayMonth(key)}${key === today ? ', hoy' : ''}`},
+      el('span', {}, week.slice(0,3)), el('b', {}, String(+key.slice(8))), el('small', {}, month.slice(0,3)));
+    button.addEventListener('click', () => {
+      const target = $('list').querySelector(`[data-date="${key}"]`);
+      if (!target) return;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+    });
+    return el('li', {}, button);
   }));
 }
 
@@ -179,7 +169,7 @@ async function showVerse() {
   try {
     const {versiculoDelDia} = await import('./versiculos.js');
     const {ref, text} = versiculoDelDia(today);
-    $('verse').replaceChildren(el('div', {class:'vh'}, circle(null, 'book'), el('h2', {}, 'Versículo de hoy')),
+    $('verse').replaceChildren(el('h2', {}, 'Versículo de hoy'),
       el('p', {}, `«${text}»`), el('small', {}, ref));
     $('verse').hidden = false;
   } catch (_) {}   // sin el archivo, la página sigue mostrando las fechas
@@ -196,7 +186,7 @@ function state(text, retry) {
   box.replaceChildren(...(text ? [el('p', {}, text), button].filter(Boolean) : []));
 }
 
-// Color de la tarjeta según la actividad (igual que en el calendario).
+// Qué clase de actividad es (decide el color de la etiqueta).
 function color(e) {
   const t = e.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (/no\s+hay\s+culto/.test(t)) return 'no';
@@ -213,41 +203,69 @@ function color(e) {
   return '';
 }
 
+// Texto negro o blanco, el que se lea bien sobre el color de la etiqueta (mínimo 4,5:1).
+function inkOn(hex) {
+  const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)
+    .reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + .05) / (Math.min(lum(a), lum(b)) + .05);
+  return ['#141414', '#FFFFFF'].find(c => ratio(hex, c) >= 4.5) || '#000000';
+}
+function tag(text, kind) {
+  const node = el('span', {class:'tag'}, text);
+  node.style.background = COLORS[kind];
+  node.style.color = inkOn(COLORS[kind]);
+  return node;
+}
+
 function card(e, key) {
   const multi = e.lastDay > e.date, kind = color(e), off = kind === 'no';
-  const day = `${cap(fmt(key, {weekday:'long'}))} ${+key.slice(8)}`;
-  const time = multi ? (e.allDay ? 'Todo el día' : `Empieza a las ${e.start} y termina a las ${e.end}`)
-    : off ? '' : e.allDay ? 'Todo el día' : `${e.start}–${e.end}`;
-  const icon = kind === 'dom' ? 'culto' : PATHS[kind] ? kind : 'otro';
-  return el('li', {class:`card ev ${kind}${key === today ? ' today' : ''}`, 'data-date':key}, circle(kind, icon),
-    el('div', {class:'tx'},
+  const weekday = cap(fmt(key, {weekday:'long'}));
+  // Lo que empezó otro día se anota hoy: su hora de inicio no es la de hoy.
+  const started = e.date < key;
+  const hour = off ? '—' : e.allDay ? 'Todo el día' : started ? 'En curso' : e.start;
+  const when = el('div', {class:'when'},
+    el('span', off ? {'aria-hidden':'true'} : /^\d/.test(hour) ? {} : {class:'word'}, hour),
+    el('small', {'aria-hidden':'true'}, `${weekday.slice(0,3)} ${+key.slice(8)}`),
+    el('span', {class:'sr'}, `${weekday} ${dayMonth(key)}`),
+    key === today ? el('small', {class:'now'}, 'Hoy') : null);
+  const tags = [kind === 'cus' ? tag(e.type, kind) : null, e.society ? tag(e.society, kind) : null].filter(Boolean);
+  const meta = [!multi && !e.allDay && !off ? `Hasta las ${e.end}` : '', off ? '' : e.place].filter(Boolean).join(' · ');
+  return el('li', {class:`ev ${kind}${key === today ? ' today' : ''}`, 'data-date':key, tabindex:'-1'}, when,
+    el('div', {class:'box'},
       el('h3', {}, e.title),
-      el('p', {class:'day'}, key === today ? 'Hoy, ' + day.toLowerCase() : day),
-      multi ? el('p', {class:'range'}, range(e.date, e.lastDay)) : null,
-      time ? el('p', {}, el('span', {class:multi && !e.allDay ? 'more' : 'time'}, time)) : null,
-      e.place && !off ? el('p', {class:'more where'}, 'Lugar: ' + e.place) : null,
-      e.society || kind === 'cus' ? el('p', {}, kind === 'cus' ? el('span', {class:'soc'}, e.type) : null,
-        e.society ? el('span', {class:'soc'}, e.society) : null) : null));
+      multi ? el('p', {}, range(e.date, e.lastDay)) : null,
+      multi && !e.allDay ? el('p', {}, `Empieza a las ${e.start} y termina a las ${e.end}`) : null,
+      tags.length || meta ? el('div', {class:'foot'},
+        tags.length ? el('div', {class:'tags'}, ...tags) : null,
+        meta ? el('span', {class:'meta'}, meta) : null) : null));
 }
 
 function render() {
-  if (!loaded) return state(problem || 'Cargando…', !!problem);
+  if (!loaded) {
+    shown = ''; renderDays([]); $('list').replaceChildren();
+    return state(problem || 'Cargando…', !!problem);
+  }
   const now = zurich(), moment = `${now.date}T${now.time}`;
   // Lo de un solo día se ve todo el día; lo de varios días, hasta que termina.
   const open = events.filter(e => e.lastDay >= now.date && (e.allDay || e.lastDay === e.date || `${e.endDate}T${e.end}` > moment));
   // Una actividad ya empezada se anota en el día de hoy.
   const day = e => e.date < now.date ? now.date : e.date;
   open.sort((a, b) => day(a).localeCompare(day(b)) || (a.allDay ? '' : a.start).localeCompare(b.allDay ? '' : b.start) || a.title.localeCompare(b.title, 'es'));
-  const months = new Map();
-  for (const e of open) {
-    const month = day(e).slice(0,7);
-    if (!months.has(month)) months.set(month, []);
-    months.get(month).push(e);
+  const signature = JSON.stringify(open);
+  if (signature !== shown) {
+    shown = signature;
+    const months = new Map();
+    for (const e of open) {
+      const month = day(e).slice(0,7);
+      if (!months.has(month)) months.set(month, []);
+      months.get(month).push(e);
+    }
+    $('list').replaceChildren(...[...months].map(([month, list]) => el('section', {},
+      el('h2', {class:'month'}, cap(fmt(month + '-01', {month:'long'})) + ' ' + month.slice(0,4)),
+      el('ol', {}, ...list.map(e => card(e, day(e)))))));
+    renderDays([...new Set(open.map(day))]);
   }
-  $('list').replaceChildren(...[...months].map(([month, list]) => el('section', {},
-    el('h2', {class:'month'}, cap(fmt(month + '-01', {month:'long'})) + ' ' + month.slice(0,4)),
-    el('ol', {}, ...list.map(e => card(e, day(e)))))));
-  renderWeek();
   state(problem || (open.length ? '' : 'Por ahora no hay actividades anotadas.'), !!problem && !open.length);
 }
 
@@ -284,9 +302,7 @@ async function connect() {
     }, () => {
       clearTimeout(slow);
       loaded = false; problem = 'No se pudieron leer las fechas. Inténtalo en unos minutos.';
-      $('list').replaceChildren();
       events = [];
-      renderWeek();
       render();
     });
   } catch (_) { clearTimeout(slow); problem = OFFLINE; render(); }
@@ -299,7 +315,6 @@ function tick() {
 }
 setInterval(tick, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-renderWeek();
 showVerse();
 connect();
 </script>
