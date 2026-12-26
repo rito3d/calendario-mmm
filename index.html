@@ -2594,7 +2594,7 @@ function openForm(id, date, start) {
   const quick = e ? null : el('fieldset', {}, el('legend', {}, 'Horarios de culto habituales'), el('div', {class:'quick'},
     ...QUICK.map(([name, sub, a, b]) => el('button', {type:'button', onclick:() => {
       if (!fTitle.value.trim()) { fTitle.value = 'Culto'; fTitle.dispatchEvent(new Event('input')); }
-      allDay.checked = false; fStart.value = a; fEnd.value = b; fEndDate.value = fDate.value; prev.start = a; sync();
+      allDay.checked = false; fStart.value = a; fEnd.value = b; fEndDate.value = fDate.value; prev.start = a; autoNext = false; overnight(); sync();
     }}, name, el('small', {}, sub)))));
   const form = el('form', {novalidate:''},
     quick,
@@ -2617,14 +2617,26 @@ function openForm(id, date, start) {
   // Al mover el inicio se conserva la duración; el día de fin es inclusivo en "Todo el día".
   let prev = {date:init.date, start:init.start};
   const sync = () => { times.hidden = allDay.checked; };
+  // Si la hora de fin pasa de medianoche, el fin es al día siguiente. autoNext: ese día lo puso la app.
+  let autoNext = false;
+  const nextDay = () => fDate.value ? iso(addDays(parse(fDate.value), 1)) : '';
+  const overnight = () => {
+    if (allDay.checked || !fDate.value || !fStart.value || !fEnd.value) return;
+    if (autoNext && fEndDate.value === nextDay() && fEnd.value >= fStart.value) { fEndDate.value = fDate.value; autoNext = false; }
+    else if (fEndDate.value === fDate.value && fEnd.value < fStart.value) { fEndDate.value = nextDay(); autoNext = true; }
+  };
+  fEnd.addEventListener('change', overnight);
+  fEndDate.addEventListener('change', () => { autoNext = false; });
   fDate.addEventListener('change', () => {
     if (fDate.value && prev.date && fEndDate.value) fEndDate.value = iso(addDays(parse(fEndDate.value), daysBetween(prev.date, fDate.value)));
     prev.date = fDate.value;
   });
   fStart.addEventListener('change', () => {
     if (fStart.value && prev.start && fEnd.value && fEndDate.value) {
+      const sameDay = fEndDate.value === fDate.value;
       const x = plus(fEndDate.value, fEnd.value, mins(fStart.value) - mins(prev.start));
       fEndDate.value = x.date; fEnd.value = x.time;
+      if (x.date === fDate.value) autoNext = false; else if (sameDay) autoNext = true;
     }
     prev.start = fStart.value;
   });
