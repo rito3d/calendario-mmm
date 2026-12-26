@@ -491,13 +491,39 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
 .name-b{min-height:44px;max-width:100%;padding:4px 15px;border-radius:22px;background:#fff;border:2px solid #0A7CFF;font-weight:700;overflow-wrap:anywhere}
 .name-b[aria-pressed=true]{background:#0A7CFF;color:#fff}
 .cback{display:flex;align-items:center;gap:4px;align-self:flex-start;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;border:1px solid var(--edge);font-weight:700}
-.cplan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:30px 10px 16px;border:3px solid #D5DAE6;border-radius:56px 56px 30px 30px;background:#fff}
-.seat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:64px;padding:6px 4px;border-radius:14px 14px 20px 20px;background:var(--soft);color:var(--muted);text-align:center;font-size:13px;font-weight:700;line-height:1.25}
-.seat span{max-width:100%}
+/* El auto visto desde arriba: morro y cola fijos en SVG y un tramo central que se estira con las filas. */
+.cplan{width:100%;max-width:340px;margin:0 auto;--car:#E2DEF8;--line:#6F66A8}
+.car-suv{--car:#F6F4EE;--line:#8C877C}
+.car-van{--car:#FFDDD5;--line:#B9685A}
+.car-hatch{--car:#D4F0EB;--line:#3F8A81}
+.cbody{display:flex;flex-direction:column}
+.cbody>svg{display:block;width:100%;height:auto}
+.cbody>svg,.cmid{position:relative}
+.cmid{display:flex;flex-direction:column;gap:10px;margin:-1px 0;padding:5px 10.5%}
+.cmid>svg{position:absolute;inset:0;width:100%;height:100%}
+.cplan .paint{fill:var(--car);stroke:var(--line);stroke-width:3;stroke-linejoin:round}
+.cplan .seam{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round;opacity:.55}
+.cplan .glass{fill:#A9CDF5;stroke:var(--line);stroke-width:2.500;stroke-linejoin:round}
+.cplan .shine{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.7}
+.cplan .cabin{fill:#fff}
+.cplan .tyre{fill:#232838}
+.cplan .lamp{fill:#FFF3B0;stroke:#B99A2E;stroke-width:2}
+.cplan .tail{fill:#F0464E;stroke:#A51F2B;stroke-width:2}
+.crow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.crow+.crow::before,.crow+.crow::after{content:"";position:absolute;top:-8px;left:-6%;width:6%;height:6px;background:var(--line);border-radius:3px}
+.crow+.crow::after{left:auto;right:-6%}
+.seat{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;min-height:100px;padding:5px 1px;border-radius:16px 16px 22px 22px;background:var(--soft);color:var(--muted);text-align:center;font-size:13px;font-weight:700;line-height:1.2}
+.seat svg{flex:none;width:52px;height:52px}
+.seat .pf{fill:url(#pgray);stroke:#7C8391;stroke-width:.8}
+.seat.on .pf,.seat.driver .pf{fill:url(#pblue);stroke:#0553B8}
+.seat span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;overflow-wrap:anywhere}
 .seat small{font-size:11px;font-weight:600}
-.seat.on{background:#0A7CFF;color:#fff}
-.seat.driver{grid-column:1;background:#fff;color:var(--ink);border:2px solid #0A7CFF}
-.seat.first{grid-column:3}
+.seat.on{background:#E5F1FF;color:var(--ink)}
+.seat.on small{color:#0064D2}
+.seat.driver{grid-column:1;background:#fff;color:var(--ink);border:2px solid #0B0F2E}
+.seat.driver small{padding:0 7px;border-radius:8px;background:#0B0F2E;color:#fff}
+.crow>.seat:nth-child(2):last-child{grid-column:3}
+.crow>.seat:only-child{grid-column:2}
 .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 14px}
 .thumbs label{position:relative;margin:0;color:var(--ink);cursor:pointer}
 .thumbs input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
@@ -592,6 +618,10 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<radialGradient id="pblue" cx=".36" cy=".26" r=".8"><stop stop-color="#B5DCFF"/><stop offset=".45" stop-color="#0A7CFF"/><stop offset="1" stop-color="#0650B0"/></radialGradient>
+<radialGradient id="pgray" cx=".36" cy=".26" r=".8"><stop stop-color="#FCFCFD"/><stop offset=".5" stop-color="#BFC4CE"/><stop offset="1" stop-color="#8A91A0"/></radialGradient>
+</defs></svg>
 <div class="app" id="app">
   <main class="main" id="main" data-view="home">
     <header class="top">
@@ -3175,6 +3205,73 @@ function renderCarList(ui, fill) {
     c => { c.viaje = ''; c.autos = []; c.pendientes = []; carsUi?.reset(); })) : null);
 }
 
+// Asientos por fila detrás de la delantera (ahí van el chofer y el primer pasajero).
+function seatRows(modelo, asientos) {
+  const rows = [];
+  for (let rest = asientos - 1; rest > 0; rest -= rows[rows.length - 1]) {
+    rows.push(modelo === 'van' ? (rest === 3 ? 3 : Math.min(2, rest)) : (rest === 4 ? 2 : Math.min(3, rest)));
+  }
+  return rows;
+}
+function svgNode(html) {
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  return t.content.firstChild;
+}
+// Muñequito brillante: cabeza redonda suelta y cuerpo en campana con los brazos pegados.
+function personIcon() {
+  return svgNode('<svg viewBox="0 0 48 48" aria-hidden="true">'
+    + '<path class="pf" d="M24 22.500C16 22.500 12 26 9.500 30C7 34 4.500 39 5.500 41.500C6.500 44 9.500 43.500 11 41.500C11.500 45 17 47 24 47S36.500 45 37 41.500C38.500 43.500 41.500 44 42.500 41.500C43.500 39 41 34 38.500 30C36 26 32 22.500 24 22.500Z"/>'
+    + '<path d="M14 32Q11.500 36 11 41.500M34 32Q36.500 36 37 41.500" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1.200" stroke-linecap="round"/>'
+    + '<circle class="pf" cx="24" cy="12" r="10.500"/>'
+    + '<g fill="#fff"><ellipse cx="20.500" cy="7" rx="5" ry="3.300" opacity=".75" transform="rotate(-25 20.500 7)"/><ellipse cx="19" cy="27.500" rx="6" ry="2.800" opacity=".6" transform="rotate(-22 19 27.500)"/></g></svg>');
+}
+// Medidas en un ancho de 340: x = costado, hood = largo del capó, tail = largo de la cola, r = esquina trasera.
+const CAR_PLAN = {
+  sedan: {x:22, hood:112, tail:150, r:40},
+  suv: {x:15, hood:100, tail:92, r:16},
+  van: {x:18, hood:66, tail:72, r:10},
+  hatch: {x:22, hood:98, tail:88, r:38}
+};
+// Las tres piezas comparten costados y vidrios laterales, así se unen sin que se note.
+function carParts(modelo) {
+  const m = CAR_PLAN[modelo] ? modelo : 'sedan';
+  const {x, hood:h, tail:t, r} = CAR_PLAN[m];
+  const X = 340 - x, path = (c, d) => `<path class="${c}" d="${d}"/>`;
+  const both = f => f(v => v) + f(v => 340 - v);
+  const rect = (c, a, y, w, k, q) => `<rect class="${c}" x="${a}" y="${y}" width="${w}" height="${k}" rx="${q}"/>`;
+  const sides = (y, k) => both(p => rect('glass', Math.min(p(x + 5), p(x + 13)), y, 8, k, 4));
+  const wheels = y => both(p => rect('tyre', Math.min(p(x - 11), p(x + 13)), y, 24, 58, 9));
+  const piece = (H, inner) => svgNode(`<svg viewBox="0 0 340 ${H}" aria-hidden="true">${inner}</svg>`);
+  const H = h + 56, wy = Math.max(24, h * .6 - 30), n = wy - 4;   // n: donde el costado empieza a curvar el morro
+  const front = piece(H, wheels(wy)
+    + both(p => path('paint', `M${p(x + 4)} ${h + 12}C${p(x - 6)} ${h + 4} ${p(x - 18)} ${h + 12} ${p(x - 13)} ${h + 24}Q${p(x - 6)} ${h + 29} ${p(x + 4)} ${h + 26}Z`))
+    + path('paint', `M${x} ${H}V${wy + 62}Q${x - 5} ${wy + 30} ${x} ${wy - 2}L${x} ${n}C${x + 3} ${n * .35} ${x + 50} 4 170 4C${X - 50} 4 ${X - 3} ${n * .35} ${X} ${n}L${X} ${wy - 2}Q${X + 5} ${wy + 30} ${X} ${wy + 62}V${H}`)
+    + both(p => path('lamp', `M${p(x + 9)} ${n + 1}Q${p(x + 13)} ${n * .65} ${p(x + 36)} ${n * .42}Q${p(x + 44)} ${n * .65} ${p(x + 30)} ${n * .85}Q${p(x + 19)} ${n * .9} ${p(x + 9)} ${n + 1}Z`))
+    + path('seam', `M146 11H194M152 17H188`)
+    + both(p => path('seam', `M${p(x + 46)} ${n * .8 + 4}Q${p(x + 34)} ${h * .66} ${p(x + 26)} ${h - 2}`))
+    + path('glass', `M${x + 14} ${h + 6}Q170 ${h - 16} ${X - 14} ${h + 6}L${X - 30} ${h + 40}Q170 ${h + 30} ${x + 30} ${h + 40}Z`)
+    + path('shine', `M${x + 34} ${h + 24}L${x + 54} ${h + 6}M${x + 52} ${h + 27}L${x + 62} ${h + 18}`)
+    + rect('cabin', x + 14, h + 42, X - x - 28, H - h - 42, 8)
+    + sides(h + 30, H - h - 26));
+  const middle = svgNode(`<svg viewBox="0 0 340 10" preserveAspectRatio="none" aria-hidden="true">${rect('paint', x, -4, X - x, 18, 0)}${rect('cabin', x + 14, -1, X - x - 28, 12, 0)}${both(p => rect('glass', Math.min(p(x + 5), p(x + 13)), -4, 8, 18, 0))}</svg>`);
+  const sedan = m === 'sedan', suv = m === 'suv', van = m === 'van';
+  const glass = van ? 24 : suv ? 30 : m === 'hatch' ? 42 : 40, g = 16 + glass, end = t - 6;
+  const lamp = van || suv ? p => rect('tail', Math.min(p(x + 5), p(x + 17)), t - 42, 12, 30, 5)
+    : p => path('tail', `M${p(x + 8)} ${t - 26}Q${p(x + 26)} ${t - 20} ${p(x + 54)} ${t - 17}L${p(x + 52)} ${t - 10}Q${p(x + 22)} ${t - 10} ${p(x + 12)} ${t - 15}Z`);
+  const rear = piece(t, wheels(sedan ? 34 : van ? 3 : 8)
+    + path('paint', `M${x} 0V${sedan ? 30 : 4}${sedan ? `Q${x - 5} 62 ${x} 96` : ''}L${x + (van || suv ? 0 : 3)} ${end - r}Q${x + 2} ${end} ${x + r + 6} ${end}Q170 ${end + (van ? 4 : suv ? 6 : 10)} ${X - r - 6} ${end}Q${X - 2} ${end} ${X - (van || suv ? 0 : 3)} ${end - r}L${X} ${sedan ? 96 : 4}${sedan ? `Q${X + 5} 62 ${X} 30` : ''}V0`)
+    + rect('cabin', x + 14, -1, X - x - 28, 10, 5)
+    + sides(-4, 22)
+    + path('glass', `M${x + 22} 12Q170 18 ${X - 22} 12L${X - (van || suv ? 26 : 38)} ${g}Q170 ${g + (van || suv ? 4 : 12)} ${x + (van || suv ? 26 : 38)} ${g}Z`)
+    + path('shine', `M${x + 46} ${g - 8}L${x + 62} 22`)
+    + (sedan ? path('seam', `M${x + 30} ${g + 16}Q170 ${g + 26} ${X - 30} ${g + 16}L${X - 42} ${t - 30}Q170 ${t - 22} ${x + 42} ${t - 30}Z`) + rect('tyre', 156, t - 36, 28, 5, 2)
+      : path('seam', `M${x + 24} ${g + 12}Q170 ${g + 18} ${X - 24} ${g + 12}`) + rect('tyre', 152, t - 22, 36, 5, 2))
+    + (suv ? both(p => rect('tyre', Math.min(p(x + 18), p(x + 23)), 4, 5, g + 4, 2)) : '')
+    + both(lamp));
+  return {front, middle, rear};
+}
+
 function renderCarDetail(ui, a, fill) {
   const left = a.asientos - a.gente.length;
   fill(ui.dhead,
@@ -3185,19 +3282,25 @@ function renderCarDetail(ui, a, fill) {
       a.chofer !== a.nombre ? el('p', {}, `Maneja ${a.chofer}`) : null,
       el('p', {class:'cmuted'}, `${seatWord(a.asientos)} · Gasolina ${chf(a.gasolina)}`)));
   // Visto desde arriba: el chofer delante a la izquierda y un asiento por cada plaza.
-  const seat = (_, i) => {
-    const name = a.gente[i], cls = i ? 'seat' : 'seat first';
-    if (name === undefined) return el('div', {class:cls}, 'Libre');
-    return el('button', {type:'button', class:cls + ' on', 'data-f':`in-${a.id}-${name}`, 'aria-label':`Bajar a ${name} de este auto`,
+  const seat = i => {
+    const name = a.gente[i];
+    if (name === undefined) return el('div', {class:'seat'}, personIcon(), el('span', {}, 'Libre'));
+    return el('button', {type:'button', class:'seat on', 'data-f':`in-${a.id}-${name}`, 'aria-label':`Bajar a ${name} de este auto`,
       onclick:() => changeCars(c => {
         const x = c.autos.find(y => y.id === a.id), j = x ? x.gente.indexOf(name) : -1;
         if (j < 0 || c.pendientes.length >= 200) return false;
         x.gente.splice(j, 1); c.pendientes.push(name);
-      })}, el('span', {}, name), el('small', {}, 'Bajar ×'));
+      })}, personIcon(), el('span', {}, name), el('small', {}, 'Bajar ×'));
   };
-  fill(ui.plan, el('div', {class:'cplan', role:'group', 'aria-label':`Asientos: ${a.gente.length} de ${a.asientos} ocupados`},
-    el('div', {class:'seat driver'}, el('small', {}, 'Chofer'), el('span', {}, a.chofer)),
-    ...Array.from({length:a.asientos}, seat)));
+  const row = (...seats) => el('div', {class:'crow'}, ...seats);
+  const car = carParts(a.modelo);
+  let next = 1;
+  fill(ui.plan, el('div', {class:'cplan car-' + (a.modelo || 'sedan'), role:'group', 'aria-label':`Asientos: ${a.gente.length} de ${a.asientos} ocupados`},
+    el('div', {class:'cbody'}, car.front,
+      el('div', {class:'cmid'}, car.middle,
+        row(el('div', {class:'seat driver'}, personIcon(), el('span', {}, a.chofer), el('small', {}, 'Chofer')), seat(0)),
+        ...seatRows(a.modelo, a.asientos).map(n => row(...Array.from({length:n}, () => seat(next++))))),
+      car.rear)));
   fill(ui.dwait, cars.pendientes.length ? el('div', {class:'acard'},
     el('h2', {}, 'Faltan por ubicar'), el('p', {class:'cmuted'}, left ? 'Toca un nombre para ponerlo en este auto.' : 'Este auto está lleno.'),
     el('div', {class:'names'}, ...cars.pendientes.map(name => {
