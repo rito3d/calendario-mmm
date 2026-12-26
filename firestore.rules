@@ -227,22 +227,30 @@ service cloud.firestore {
     function validRiders(l, max) {
       return l is list && l.size() <= max && l.join('').size() <= max * 60;
     }
-    // Exactamente cuatro campos: si faltara uno de estos, su comprobación fallaría.
+    // Los cuatro primeros campos son obligatorios; nombre, modelo y gasolina, opcionales
+    // (los autos anotados antes no los tienen). No se admite ningún otro.
     function validCar(c) {
-      return c.size() == 4
+      return c.keys().hasOnly(['id', 'chofer', 'asientos', 'gente', 'nombre', 'modelo', 'gasolina'])
         && c.id is string && c.id.size() <= 40
         && c.chofer is string && c.chofer.size() > 0 && c.chofer.size() <= 60
         && c.asientos is int && c.asientos >= 1 && c.asientos <= 60
-        && validRiders(c.gente, c.asientos);
+        && validRiders(c.gente, c.asientos)
+        && c.get('nombre', '') is string && c.get('nombre', '').size() <= 60
+        && c.get('modelo', 'sedan') in ['sedan', 'suv', 'van', 'hatch']
+        && c.get('gasolina', 0) >= 0 && c.get('gasolina', 0) <= 10000;
     }
-    function carAt(l, i) {
-      return l.size() <= i || validCar(l[i]);
+    // Un auto que no ha cambiado ya se revisó al guardarlo: así cada cambio solo paga por lo nuevo.
+    function carAt(l, old, i) {
+      return l.size() <= i || l[i] in old || validCar(l[i]);
     }
-    function validCars(l) {
+    function validCars(l, old) {
       return l is list && l.size() <= 15
-        && carAt(l, 0) && carAt(l, 1) && carAt(l, 2) && carAt(l, 3) && carAt(l, 4)
-        && carAt(l, 5) && carAt(l, 6) && carAt(l, 7) && carAt(l, 8) && carAt(l, 9)
-        && carAt(l, 10) && carAt(l, 11) && carAt(l, 12) && carAt(l, 13) && carAt(l, 14);
+        && carAt(l, old, 0) && carAt(l, old, 1) && carAt(l, old, 2) && carAt(l, old, 3) && carAt(l, old, 4)
+        && carAt(l, old, 5) && carAt(l, old, 6) && carAt(l, old, 7) && carAt(l, old, 8) && carAt(l, old, 9)
+        && carAt(l, old, 10) && carAt(l, old, 11) && carAt(l, old, 12) && carAt(l, old, 13) && carAt(l, old, 14);
+    }
+    function oldCars() {
+      return resource == null ? [] : resource.data.get('autos', []);
     }
     // La lista la ve y la cambia SOLO quien está en autos_role.
     match /autos/lista {
@@ -251,7 +259,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['viaje', 'autos', 'pendientes'])
         && request.resource.data.keys().hasAll(['viaje', 'autos', 'pendientes'])
         && request.resource.data.viaje is string && request.resource.data.viaje.size() <= 80
-        && validCars(request.resource.data.autos)
+        && validCars(request.resource.data.autos, oldCars())
         && validRiders(request.resource.data.pendientes, 200);
     }
 

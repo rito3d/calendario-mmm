@@ -452,31 +452,60 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
 }
 
 /* Autos del viaje: solo los encargados */
-#carsview{display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
-.ctrip{margin:0;text-align:center;font-weight:700;color:var(--muted)}
-.csum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 10px;border-radius:24px;text-align:center;color:#fff;background:var(--grad);box-shadow:0 10px 18px rgba(96,86,232,.32)}
-.csum b{display:block;font-size:26px;font-weight:800;line-height:1.2}
+/* Autos y sus ventanas van en blanco y azul; el resto de la app no cambia. */
+#carsview,#dlg[data-mode=cars]{--violet:#0A7CFF;--grad:#0A7CFF;--soft:#F4F5F8;--edge:#ECEEF3}
+#carsview{display:flex;flex-direction:column;overflow-wrap:anywhere}
+.cpage{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cslot{display:contents}
+.acard{display:flex;flex-direction:column;gap:10px;min-width:0;margin:0;padding:14px;background:#fff;border:1px solid var(--edge);border-radius:22px}
+.acard h2{margin:0;font-size:17px}
+.acard p,.acard label{margin:0}
+#carsview input,#dlg[data-mode=cars] input:not([type=radio]){border-radius:14px}
+#carsview .primary,#carsview .secondary,#carsview .danger,#dlg[data-mode=cars] .primary{box-shadow:none}
+#carsview .primary,#dlg[data-mode=cars] .primary{background:#0A7CFF;color:#fff;font-weight:700}
+.arow{display:flex;align-items:center;gap:8px}
+.arow input{flex:1 1 0}
+.around{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#0A7CFF;color:#fff}
+.cpic{display:block;width:100%;aspect-ratio:5/3;object-fit:cover;border-radius:14px;background:var(--soft)}
+.cempty{align-items:center;text-align:center;padding:18px}
+.cempty .cpic{max-width:340px}
+.cempty p,.cmuted{color:var(--muted)}
+.ccard{display:grid;grid-template-columns:clamp(72px,26%,120px) minmax(0,1fr) 20px;align-items:center;gap:10px;width:100%;padding:10px;text-align:left;background:#fff;border:1px solid var(--edge);border-radius:22px}
+.ccard>span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.ccard strong{font-size:16px;max-width:100%}
+.ccard small{font-size:13px;color:var(--muted);max-width:100%}
+.cbadge{flex:none;border-radius:14px;padding:4px 11px;font-size:13px;font-weight:700;background:#E5F1FF;color:#0057B8}
+.cbadge.full{background:#DDF4E8;color:#0B5C38}
+.cadd{min-height:52px;border-radius:26px;border:1.5px dashed #0A7CFF;background:#fff;font-weight:700;color:#0064D2}
+.cfuel{display:flex;flex-wrap:wrap;flex-direction:row;justify-content:space-between;align-items:center}
+.cfuel span{display:block;font-size:13px;color:var(--muted)}
+.cfuel b{font-size:22px;font-weight:800}
+.csum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.csum>div{background:var(--soft);border-radius:14px;padding:8px 4px}
+.csum b{display:block;font-size:24px;font-weight:800;line-height:1.2;color:#0064D2}
 .csum span{display:block;font-size:12.5px}
-.chelp{margin:0;padding:0 6px;font-weight:700}
-.car{display:flex;flex-direction:column;gap:10px;margin:0}
-.car .minihead{flex-wrap:wrap;justify-content:space-between;gap:8px}
-.car h2,#carsview .card h2{margin:0}
-#carsview .wait{display:flex;flex-direction:column;gap:10px}
-.car h2{flex:1 1 120px;min-width:0}
-.cbadge{border-radius:14px;padding:5px 11px;font-size:13px;font-weight:700;background:#FFE7AE}
-.cbadge.full{background:#BDEBD5}
-.seats{display:flex;gap:3px}
-.seats i{flex:1;min-width:0;height:12px;border-radius:6px;background:#D9DAEF}
-.seats i.on{background:var(--violet)}
+.chelp{margin:0;font-weight:700}
+.chelp:empty,.cmsg:empty{display:none}
+.cmsg{margin:0;font-weight:600}
 .names{display:flex;flex-wrap:wrap;gap:8px}
-.name-b{min-height:44px;max-width:100%;padding:4px 15px;border-radius:22px;background:var(--soft);font-weight:700;overflow-wrap:anywhere}
-.wait .name-b{background:#fff;border:2px solid var(--ink)}
-.wait .name-b[aria-pressed=true]{background:var(--ink);color:#fff}
-.cbtns{display:flex;flex-wrap:wrap;gap:8px}
-.cbtns button{flex:1 1 90px;width:auto;min-height:44px;padding:0 10px;font-size:14px}
-.cbtns .primary{flex:3 1 140px}
-.cdash{min-height:52px;padding:4px 8px;border-radius:18px;border:1.5px dashed #8B86F6;font-weight:700;color:var(--violet)}
-#carsview .add{margin:0}
+.name-b{min-height:44px;max-width:100%;padding:4px 15px;border-radius:22px;background:#fff;border:2px solid #0A7CFF;font-weight:700;overflow-wrap:anywhere}
+.name-b[aria-pressed=true]{background:#0A7CFF;color:#fff}
+.cback{display:flex;align-items:center;gap:4px;align-self:flex-start;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;border:1px solid var(--edge);font-weight:700}
+.cplan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:30px 10px 16px;border:3px solid #D5DAE6;border-radius:56px 56px 30px 30px;background:#fff}
+.seat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:64px;padding:6px 4px;border-radius:14px 14px 20px 20px;background:var(--soft);color:var(--muted);text-align:center;font-size:13px;font-weight:700;line-height:1.25}
+.seat span{max-width:100%}
+.seat small{font-size:11px;font-weight:600}
+.seat.on{background:#0A7CFF;color:#fff}
+.seat.driver{grid-column:1;background:#fff;color:var(--ink);border:2px solid #0A7CFF}
+.seat.first{grid-column:3}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 14px}
+.thumbs label{position:relative;margin:0;color:var(--ink);cursor:pointer}
+.thumbs input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.thumbs span{display:block;min-height:64px;padding:3px;border:2px solid var(--edge);border-radius:14px;text-align:center;font-size:12px;font-weight:700}
+.thumbs .cpic{border-radius:9px}
+.thumbs input:checked+span{border-color:#0A7CFF;background:#E5F1FF}
+.thumbs input:focus-visible+span{outline:3px solid #0A7CFF;outline-offset:2px}
+@media (max-width:359px){ .thumbs{gap:4px} .thumbs span{font-size:10.5px;padding:2px} }
 @media (max-width:359px){ .bnav.six .ni{font-size:9px;letter-spacing:-.1px} }
 /* Siete botones (encargado que además se da los autos). */
 @media (max-width:479px){
@@ -657,6 +686,7 @@ const ICONS = {
   pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/>',
   people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.8c2.1.6 3.5 2.4 3.5 5.2"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   car:'<path d="M4 17v-5l2-5a2 2 0 0 1 2-1.3h8A2 2 0 0 1 18 7l2 5v5zM4 12h16M6 17v2.5M18 17v2.5M7.5 14.5h1M15.5 14.5h1"/>'
 };
 const icon = (n, s = 20) => {
@@ -754,6 +784,9 @@ let purgeFailed = false;
 // Autos del viaje: autos/lista. Solo quien está en autos_role/{correo}; no da ningún permiso sobre el calendario.
 let hasCars = false, cars = null, carsState = 'loading', unsubCars = null;   // loading | ok | offline | denied | error
 let carPick = null;                  // nombre tocado, para «Poner aquí»
+let carOpen = null;                  // auto cuyo detalle está abierto
+let carsUi = null;                   // los campos de Autos se crean una vez: repintar no borra lo escrito
+const CAR_MODELS = [['sedan','Sedán'], ['suv','SUV'], ['van','Van'], ['hatch','Compacto']];
 
 const todayKey = zoned(new Date()).date;
 // Se lee desde hace un año en adelante.
@@ -892,14 +925,20 @@ function cleanCars(d) {
     viaje:str(d?.viaje).slice(0,80),
     autos:(Array.isArray(d?.autos) ? d.autos : []).slice(0,15).map(a => {
       const asientos = Math.min(60, Math.max(1, Math.trunc(+a?.asientos) || 1));
-      return {id:str(a?.id).slice(0,40), chofer:str(a?.chofer).slice(0,60) || '(Sin nombre)', asientos, gente:names(a?.gente, asientos)};
+      const chofer = str(a?.chofer).slice(0,60) || '(Sin nombre)', gas = a?.gasolina;
+      // Los autos anotados antes solo tienen chofer, asientos y gente.
+      return {id:str(a?.id).slice(0,40), chofer, asientos, gente:names(a?.gente, asientos),
+        nombre:str(a?.nombre).slice(0,60) || chofer,
+        modelo:CAR_MODELS.some(m => m[0] === a?.modelo) ? a.modelo : 'sedan',
+        gasolina:typeof gas === 'number' && gas >= 0 && gas <= 10000 ? gas : 0};
     }),
     pendientes:names(d?.pendientes, 200)
   };
 }
 function stopCars() {
   unsubCars?.(); unsubCars = null;
-  cars = null; carsState = 'loading'; carPick = null;
+  cars = null; carsState = 'loading'; carPick = null; carOpen = null; carsUi = null;
+  $('carsview').replaceChildren();
 }
 // Cierra las ventanas de autos sin dejar nombres escritos en la página.
 function closeCars() {
@@ -1332,7 +1371,10 @@ async function removeMine(m) {
 async function saveCars(next) {
   const {F, db} = fb;
   const batch = newBatch();
-  batch.set(F.doc(db, 'autos', 'lista'), next);
+  // Lo que vale por defecto no se escribe: los autos sin cambios quedan idénticos y las reglas no los vuelven a revisar.
+  const autos = next.autos.map(({nombre, modelo, gasolina, ...a}) =>
+    ({...a, ...(nombre !== a.chofer && {nombre}), ...(modelo !== 'sedan' && {modelo}), ...(gasolina && {gasolina})}));
+  batch.set(F.doc(db, 'autos', 'lista'), {...next, autos});
   await commit(batch, 'Autos');
 }
 /* ================= fin de la capa de datos ================= */
@@ -1396,7 +1438,7 @@ function render() {
   renderAuth();
   $('fab').hidden = $('fabw').hidden = !canEdit;
   // En «Mis cosas», el + añade algo personal: así nada privado acaba en el calendario de todos.
-  $('fab').setAttribute('aria-label', view === 'mine' ? 'Añadir algo mío' : view === 'cars' ? 'Agregar nombre' : 'Añadir evento');
+  $('fab').setAttribute('aria-label', view === 'mine' ? 'Añadir algo mío' : view === 'cars' ? 'Agregar pasajeros' : 'Añadir evento');
   document.querySelector('.ni[data-go=mine]').hidden = !canMine();
   document.querySelector('.ni[data-go=cars]').hidden = !hasCars;
   const buttons = 4 + [canEdit, canMine(), hasCars].filter(Boolean).length;
@@ -1416,7 +1458,9 @@ function render() {
   $('turnsview').hidden = view !== 'turns';
   const a = document.activeElement, key = a?.closest?.('main, aside') ? a.getAttribute('data-f') : null;
   // Las vistas ocultas se vacían: al salir no queda en la página nada calculado de un programa privado.
-  ['home','weekcards','strip','dayevents','monthview','listview','turnsview','mineview','carsview'].forEach(i => $(i).replaceChildren());
+  ['home','weekcards','strip','dayevents','monthview','listview','turnsview','mineview'].forEach(i => $(i).replaceChildren());
+  // Autos se repinta por partes, para no borrar lo que se está escribiendo.
+  if (view !== 'cars') $('carsview').replaceChildren();
   if (view === 'home') renderHome();
   else if (view === 'cal') renderWeek(mon);
   else if (view === 'day') renderStrip(mon);
@@ -2410,7 +2454,7 @@ function renderChrome() {
   $('profileview').hidden = view !== 'profile';
   $('mineview').hidden = view !== 'mine';
   $('carsview').hidden = view !== 'cars';
-  if (view !== 'cars') carPick = null;
+  if (view !== 'cars') carPick = carOpen = null;
   document.documentElement.classList.toggle('noche', view === 'mine');
   document.querySelector('meta[name=theme-color]').content = view === 'mine' ? '#1B2440' : '#EEEEFB';
   if (view !== 'mine') { mineDay = mineShown = todayKey; mineScroll = 0; }   // al volver, empieza en hoy
@@ -2418,6 +2462,7 @@ function renderChrome() {
   document.querySelectorAll('.ni').forEach(b => b.dataset.go === here ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }
 function go(where) {
+  carOpen = null;
   setView(where === 'cal' ? calView : where);
   window.scrollTo(0, 0);
 }
@@ -2868,73 +2913,188 @@ const textInput = (id, max, value = '') => {
   n.value = value;
   return n;
 };
-const seatInput = value => {
-  const n = el('input', {id:'f-seats', type:'number', inputmode:'numeric', min:'1', max:'60', step:'1'});
-  n.value = value;
-  return n;
-};
 const field = (label, input) => el('div', {class:'field'}, el('label', {for:input.id}, label), input);
-function carForm(title, fields, button, submit) {
-  const error = el('p', {class:'error', role:'alert'}), ok = el('p', {class:'ok', role:'status'});
-  const form = el('form', {novalidate:''}, ...fields, error, ok, el('button', {type:'submit', class:'primary'}, button));
-  form.addEventListener('submit', ev => {
-    ev.preventDefault();
-    ok.textContent = '';
-    error.textContent = submit(ok) || '';
-  });
-  carSheet(title, form);
-  form.querySelector('input').focus();
-}
 const seatsBad = (n, min = 1) => !Number.isInteger(n) || n < 1 || n > 60 ? 'Los asientos van de 1 a 60.'
   : n < min ? `Ya van ${min} personas en este auto. Baja a alguien primero.` : '';
-const SEATS_LABEL = 'Asientos para pasajeros (sin contar al chofer)';
-function addCar() {
+const nameTaken = name => [...cars.pendientes, ...cars.autos.flatMap(a => a.gente)].some(n => norm(n) === norm(name));
+const carButton = (cls, f, text, fn, label) => el('button', {type:'button', class:cls, 'data-f':f, onclick:fn, ...(label ? {'aria-label':label} : {})}, text);
+const chf = n => `CHF ${n.toFixed(2)}`;
+
+// Mientras no estén las fotos (icons/autos/), se enseña un dibujo.
+const noPhoto = new Set();
+const CAR_SHAPES = {
+  sedan:'M8 50V40q1-5 8-6l16-2 14-13q3-3 8-3h18q5 0 9 4l11 12 13 3q7 2 7 8v7z',
+  suv:'M10 50V35q0-4 6-5l12-2 9-14q2-3 7-3h43q5 0 7 4l8 15 7 3q4 2 4 7v10z',
+  van:'M8 50V36l6-6 14-17q3-3 8-3h68q8 0 8 8v32z',
+  hatch:'M16 50V39q1-5 8-6l12-2 13-14q3-3 8-3h25q6 0 9 5l10 18q3 2 3 6v7z'
+};
+function carDrawing(modelo, alt) {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg class="cpic" viewBox="0 0 120 72"><path d="${CAR_SHAPES[modelo]}" fill="#0A7CFF"/><path d="M52 21h18v12H40zM75 21h12l9 12H75z" fill="#DCEBFF"/><g fill="#0B0F2E" stroke="#fff" stroke-width="3"><circle cx="34" cy="52" r="10"/><circle cx="90" cy="52" r="10"/></g></svg>`;
+  const svg = t.content.firstChild;
+  if (alt) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', alt); }
+  else svg.setAttribute('aria-hidden', 'true');
+  return svg;
+}
+function carPic(modelo, alt = `Auto tipo ${CAR_MODELS.find(m => m[0] === modelo)[1]}`) {
+  if (noPhoto.has(modelo)) return carDrawing(modelo, alt);
+  const img = el('img', {class:'cpic', src:`icons/autos/${modelo}.jpg`, alt,
+    onerror:() => { noPhoto.add(modelo); img.replaceWith(carDrawing(modelo, alt)); }});
+  return img;
+}
+
+// Ventana «Datos del auto», para agregar y para editar.
+function carData(car) {
   if (!cars) return;
-  if (cars.autos.length >= 15) return toast('Se pueden anotar hasta 15 autos.');
-  const who = textInput('f-driver', 60), seats = seatInput(4);
-  carForm('Agregar auto', [field('Nombre del chofer', who), field(SEATS_LABEL, seats)], 'Agregar auto', () => {
-    const chofer = who.value.trim(), asientos = Number(seats.value);
-    const bad = !chofer ? 'Escribe el nombre del chofer.' : seatsBad(asientos);
-    if (bad) return bad;
+  if (!car && cars.autos.length >= 15) return toast('Se pueden anotar hasta 15 autos.');
+  let modelo = car?.modelo || 'sedan';
+  const photo = el('div', {}, carPic(modelo));
+  const thumbs = el('fieldset', {class:'thumbs'}, el('legend', {}, 'Elige el modelo'), ...CAR_MODELS.map(([key, label]) => {
+    const radio = el('input', {type:'radio', name:'f-model', value:key, onchange:() => { modelo = key; photo.replaceChildren(carPic(key)); }});
+    radio.checked = key === modelo;
+    return el('label', {}, radio, el('span', {}, carPic(key, ''), label));
+  }));
+  const name = textInput('f-carname', 60, car?.nombre);
+  const driver = textInput('f-driver', 60, car && car.chofer !== car.nombre ? car.chofer : '');
+  driver.placeholder = 'El mismo que el nombre del auto';
+  const seats = el('input', {id:'f-seats', type:'number', inputmode:'numeric', min:'1', max:'60', step:'1'});
+  seats.value = car?.asientos || 4;
+  const gas = el('input', {id:'f-gas', type:'text', inputmode:'decimal', maxlength:'8', autocomplete:'off', placeholder:'0.00'});
+  gas.value = car?.gasolina ? String(car.gasolina) : '';
+  const error = el('p', {class:'error', role:'alert'});
+  const form = el('form', {novalidate:''}, photo, thumbs,
+    field('Nombre del auto', name), field('Chofer', driver),
+    field('Asientos para pasajeros (sin contar al chofer)', seats), field('Precio gasolina (CHF)', gas),
+    error, el('button', {type:'submit', class:'primary'}, 'Guardar auto'));
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const fail = (text, input) => { error.textContent = text; input.focus(); };
+    const now = car && cars?.autos.find(x => x.id === car.id);
+    if (car && !now) return fail('Este auto ya no está en la lista.', name);
+    const nombre = name.value.trim(), asientos = Number(seats.value), price = gas.value.trim().replace(',', '.');
+    if (!nombre) return fail('Escribe el nombre del auto.', name);
+    const bad = seatsBad(asientos, now?.gente.length || 1);
+    if (bad) return fail(bad, seats);
+    if (price && !(/^\d{1,5}(\.\d{0,2})?$/.test(price) && Number(price) <= 10000)) return fail('La gasolina va de 0 a 10000 CHF, con dos decimales como mucho.', gas);
+    const data = {chofer:driver.value.trim() || nombre, asientos, nombre, modelo, gasolina:Number(price)};
     dlg.close();
-    changeCars(c => { if (c.autos.length >= 15) return false; c.autos.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2,6), chofer, asientos, gente:[]}); });
+    changeCars(c => {
+      if (!car) {
+        if (c.autos.length >= 15) return false;
+        c.autos.push({id:Date.now().toString(36) + Math.random().toString(36).slice(2,6), gente:[], ...data});
+        return;
+      }
+      const x = c.autos.find(y => y.id === car.id);
+      if (!x || x.gente.length > asientos) return false;
+      Object.assign(x, data);
+    });
+  });
+  carSheet('Datos del auto', form);
+}
+
+function seatRider(id, name) {
+  carPick = null;
+  changeCars(c => {
+    const x = c.autos.find(y => y.id === id), i = c.pendientes.indexOf(name);
+    if (!x || i < 0 || x.gente.length >= x.asientos) return false;
+    c.pendientes.splice(i, 1); x.gente.push(name);
   });
 }
-function editSeats(a) {
-  const seats = seatInput(a.asientos);
-  carForm(`Auto de ${a.chofer}`, [field(SEATS_LABEL, seats)], 'Guardar', () => {
-    const n = Number(seats.value), now = cars?.autos.find(x => x.id === a.id);
-    if (!now) return 'Este auto ya no está en la lista.';
-    const bad = seatsBad(n, now.gente.length);
-    if (bad) return bad;
-    dlg.close();
-    changeCars(c => { const x = c.autos.find(y => y.id === a.id); if (!x || x.gente.length > n) return false; x.asientos = n; });
-  });
+function openCar(id) {
+  carOpen = id; carPick = null;
+  carsUi.seatName.value = ''; carsUi.seatMsg.textContent = '';
+  render();
+  window.scrollTo(0, 0);
+  $('carsview').querySelector('[data-f=car-back]')?.focus({preventScroll:true});
 }
-// La ventana se queda abierta para apuntar varios nombres seguidos.
-function addName() {
-  if (!cars) return;
-  const who = textInput('f-passenger', 60);
-  carForm('Agregar nombre', [field('Nombre', who)], 'Agregar', ok => {
-    const name = who.value.trim();
-    if (!name) return 'Escribe el nombre.';
-    if (!cars) return 'Espera un momento.';
-    if ([...cars.pendientes, ...cars.autos.flatMap(a => a.gente)].some(n => norm(n) === norm(name))) return 'Ese nombre ya está. Añade el apellido para distinguirlo.';
-    if (cars.pendientes.length >= 200) return 'La lista de espera está llena.';
-    changeCars(c => { c.pendientes.push(name); });
-    who.value = ''; who.focus();
-    ok.textContent = `Añadido: ${name}. Puedes escribir otro.`;
-  });
+function closeCar() {
+  const id = carOpen;
+  carOpen = null;
+  render();
+  $('carsview').querySelector(`[data-f="${CSS.escape('open-' + id)}"]`)?.focus();
 }
-function nameTrip() {
-  if (!cars) return;
-  const trip = textInput('f-trip', 80, cars.viaje);
-  carForm('Nombre del viaje', [field('Viaje', trip)], 'Guardar', () => {
-    const viaje = trip.value.trim();
-    dlg.close();
+
+// Lo fijo de la pestaña (con sus campos) se crea una sola vez; lo demás va en huecos que se repintan.
+function buildCarsUi() {
+  const slot = () => el('div', {class:'cslot'});
+  const ui = {synced:'', head:slot(), waiting:slot(), dhead:slot(), plan:slot(), dwait:slot(), dend:slot(), foot:slot()};
+
+  ui.trip = textInput('f-trip', 80);
+  const tripForm = el('form', {class:'acard', novalidate:''}, el('label', {for:'f-trip'}, 'Lugar del viaje'),
+    el('div', {class:'arow'}, ui.trip, el('button', {type:'submit', class:'around', 'data-f':'trip', 'aria-label':'Guardar el lugar del viaje'}, icon('check'))));
+  tripForm.addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (!cars) return;
+    const viaje = ui.trip.value.trim();
+    ui.trip.value = ui.synced = viaje;
+    toast(viaje ? 'Lugar guardado' : 'Lugar borrado');
     changeCars(c => { c.viaje = viaje; });
   });
+
+  const fields = el('div', {class:'stack'}), msg = el('p', {class:'cmsg', role:'status'});
+  let count = 0;
+  const addField = () => {
+    const n = textInput('f-pax-' + ++count, 60);
+    n.placeholder = 'Nombre del pasajero';
+    n.setAttribute('aria-label', 'Nombre del pasajero');
+    fields.append(n);
+    return n;
+  };
+  const resetFields = () => { fields.replaceChildren(); addField(); addField(); };
+  resetFields();
+  const paxForm = el('form', {class:'cslot', novalidate:''}, fields,
+    carButton('secondary', 'morepax', '+ Otro pasajero', () => fields.children.length < 20 ? addField().focus() : toast('Agrega estos nombres primero.')),
+    el('button', {type:'submit', class:'primary', 'data-f':'addpax'}, 'Agregar a la lista'), msg);
+  paxForm.addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (!cars) return;
+    const names = [], repeated = [];
+    let full = false;
+    for (const input of fields.children) {
+      const name = input.value.trim();
+      if (!name) continue;
+      if (nameTaken(name) || names.some(n => norm(n) === norm(name))) repeated.push(name);
+      else if (cars.pendientes.length + names.length >= 200) full = true;
+      else { names.push(name); input.value = ''; }
+    }
+    msg.textContent = [names.length ? `Añadido: ${names.join(', ')}.` : '',
+      repeated.length ? `Ya está: ${repeated.join(', ')}. Añade el apellido para distinguirlo.` : '',
+      full ? 'La lista de espera está llena.' : ''].filter(Boolean).join(' ') || 'Escribe un nombre.';
+    if (!repeated.length && !full) { resetFields(); fields.firstChild.focus(); }
+    if (names.length) changeCars(c => { c.pendientes.push(...names); });
+  });
+  ui.firstPax = () => fields.firstChild;
+
+  ui.seatName = textInput('f-seatname', 60);
+  ui.seatName.placeholder = 'Escribe un nombre';
+  ui.seatMsg = el('p', {class:'cmsg', role:'status'});
+  const seatForm = el('form', {class:'acard', novalidate:''}, el('label', {for:'f-seatname'}, 'Subir a alguien nuevo a este auto'),
+    el('div', {class:'arow'}, ui.seatName, el('button', {type:'submit', class:'around', 'data-f':'seatadd', 'aria-label':'Subir a este auto'}, icon('plus'))),
+    ui.seatMsg);
+  seatForm.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const a = cars?.autos.find(x => x.id === carOpen), name = ui.seatName.value.trim();
+    if (!a) return;
+    const bad = !name ? 'Escribe el nombre.'
+      : cars.pendientes.some(n => norm(n) === norm(name)) ? 'Ese nombre está en «Faltan por ubicar»: tócalo arriba.'
+      : nameTaken(name) ? 'Ese nombre ya está. Añade el apellido para distinguirlo.'
+      : a.gente.length >= a.asientos ? 'Este auto está lleno.' : '';
+    ui.seatMsg.textContent = bad || `${name} ya va en este auto.`;
+    if (bad) return;
+    ui.seatName.value = '';
+    ui.seatName.focus();
+    changeCars(c => { const x = c.autos.find(y => y.id === a.id); if (!x || x.gente.length >= x.asientos) return false; x.gente.push(name); });
+  });
+
+  // Al vaciar todo, también se borra lo que estuviera a medio escribir.
+  ui.reset = () => { ui.trip.value = ui.synced = ''; msg.textContent = ''; resetFields(); };
+  ui.list = el('div', {class:'cpage'}, tripForm, ui.head,
+    el('section', {class:'acard'}, el('h2', {}, 'Agregar pasajeros'), ui.waiting, paxForm), ui.foot);
+  ui.detail = el('div', {class:'cpage'}, ui.dhead, ui.plan, ui.dwait, seatForm, ui.dend);
+  ui.root = el('div', {class:'cslot'}, ui.list, ui.detail);
+  return ui;
 }
+
 function renderCars() {
   const box = $('carsview');
   if (!cars) {
@@ -2943,71 +3103,117 @@ function renderCars() {
       : carsState === 'offline' || !navigator.onLine ? 'Sin conexión. Conéctate a internet para ver la lista.' : 'Cargando…';
     return box.replaceChildren(el('p', {class:'free', role:'status'}, text));
   }
+  const ui = carsUi ||= buildCarsUi();
+  // Solo se vuelve a colocar si no está: moverlo quitaría el foco del campo en el que se escribe.
+  if (ui.root.parentNode !== box) box.replaceChildren(ui.root);
+  if (!cars.pendientes.includes(carPick)) carPick = null;
+  const open = cars.autos.find(a => a.id === carOpen);
+  if (!open) carOpen = null;
+  ui.list.hidden = !!open;
+  ui.detail.hidden = !open;
+  if (ui.trip.value === ui.synced && ui.synced !== cars.viaje) ui.trip.value = cars.viaje;
+  if (ui.trip.value.trim() === cars.viaje) ui.synced = cars.viaje;
+  const fill = (node, ...kids) => node.replaceChildren(...kids.filter(Boolean));
+  if (open) {
+    fill(ui.head); fill(ui.waiting); fill(ui.foot);
+    renderCarDetail(ui, open, fill);
+  } else {
+    fill(ui.dhead); fill(ui.plan); fill(ui.dwait); fill(ui.dend);
+    renderCarList(ui, fill);
+  }
+}
+
+function renderCarList(ui, fill) {
   const waiting = cars.pendientes.length;
   const going = cars.autos.reduce((n, a) => n + a.gente.length, 0);
   const free = cars.autos.reduce((n, a) => n + a.asientos - a.gente.length, 0);
-  if (!cars.pendientes.includes(carPick)) carPick = null;
+  const card = a => {
+    const left = a.asientos - a.gente.length;
+    const open = el('button', {type:'button', class:'ccard', 'data-f':'open-' + a.id, onclick:() => openCar(a.id)},
+      carPic(a.modelo),
+      el('span', {}, el('strong', {}, a.nombre),
+        a.chofer !== a.nombre ? el('small', {}, `Maneja ${a.chofer}`) : null,
+        el('small', {}, seatWord(a.asientos)),
+        el('span', {class:left ? 'cbadge' : 'cbadge full'}, left === 0 ? 'Lleno' : left === 1 ? 'Queda 1' : `Quedan ${left}`)),
+      icon('right'));
+    if (!carPick) return open;
+    const put = carButton('primary', 'put-' + a.id, left ? `Poner aquí a ${carPick}` : 'Lleno', () => seatRider(a.id, carPick));
+    put.disabled = !left;
+    return el('div', {class:'cpage'}, open, put);
+  };
+  const addCar = () => carData();
+  fill(ui.head, ...(cars.autos.length ? [
+    ...cars.autos.map(card),
+    carButton('cadd', 'addcar', '+ Agregar auto', addCar),
+    el('div', {class:'acard cfuel'}, el('div', {}, el('strong', {}, 'Precio combustible'), el('span', {}, 'Para todo el viaje')),
+      el('b', {}, chf(cars.autos.reduce((n, a) => n + Math.round(a.gasolina * 100), 0) / 100)))
+  ] : [
+    el('div', {class:'acard cempty'}, carPic('sedan'), el('h2', {}, 'Agrega los autos'), el('p', {}, 'Con su chofer y sus asientos'),
+      carButton('primary', 'addcar', 'Agregar auto', addCar))
+  ]));
+
   const stat = (n, text) => el('div', {}, el('b', {}, String(n)), el('span', {}, text));
   const missing = waiting - free;
   const help = carPick ? `Ahora toca «Poner aquí» en el auto donde va ${carPick}.`
     : missing > 0 ? `${missing === 1 ? 'Falta 1 asiento' : `Faltan ${missing} asientos`}: agrega un auto.`
     : waiting ? `Alcanzan los asientos.${missing ? ` ${missing === -1 ? 'Sobra 1' : `Sobran ${-missing}`}.` : ''}`
     : free ? `Todos tienen auto. ${free === 1 ? 'Sobra 1 asiento' : `Sobran ${free} asientos`}.`
-    : going ? 'Todos tienen auto.' : 'Agrega los autos y los nombres.';
-  const button = (cls, f, text, fn, label) => el('button', {type:'button', class:cls, 'data-f':f, onclick:fn, ...(label ? {'aria-label':label} : {})}, text);
-  const pending = waiting ? el('div', {class:'card wait'}, el('h2', {}, 'Faltan por ubicar (toca un nombre)'),
-    el('div', {class:'names'}, ...cars.pendientes.map(name => el('button', {type:'button', class:'name-b', 'data-f':'wait-' + name,
-      'aria-pressed':String(name === carPick), onclick:() => { carPick = carPick === name ? null : name; render(); }}, name))),
-    carPick ? el('div', {class:'cbtns'}, button('danger', 'drop', 'Eliminar este nombre', () => {
+    : going ? 'Todos tienen auto.' : '';
+  fill(ui.waiting,
+    el('div', {class:'csum'}, stat(going, 'ya tienen auto'), stat(waiting, 'sin auto'), stat(free, 'asientos libres')),
+    el('p', {class:'chelp', role:'status'}, help),
+    waiting ? el('h2', {}, 'Faltan por ubicar (toca un nombre)') : null,
+    waiting ? el('div', {class:'names'}, ...cars.pendientes.map(name => el('button', {type:'button', class:'name-b', 'data-f':'wait-' + name,
+      'aria-pressed':String(name === carPick), onclick:() => { carPick = carPick === name ? null : name; render(); }}, name))) : null,
+    carPick ? carButton('danger', 'drop', 'Eliminar este nombre', () => {
       const name = carPick;
       confirmCars('Eliminar nombre', `¿Eliminar a ${name} de la lista del viaje? Se borra del todo.`, 'Sí, eliminar',
         c => { if (!c.pendientes.includes(name)) return false; c.pendientes.splice(c.pendientes.indexOf(name), 1); });
-    })) : null) : null;
-  const car = a => {
-    const left = a.asientos - a.gente.length;
-    const put = button('primary', 'put-' + a.id, left ? 'Poner aquí' : 'Lleno', () => {
-      const name = carPick;
-      if (!name) return toast('Primero toca un nombre de «Faltan por ubicar».');
-      carPick = null;
-      changeCars(c => {
-        const x = c.autos.find(y => y.id === a.id), i = c.pendientes.indexOf(name);
-        if (!x || i < 0 || x.gente.length >= x.asientos) return false;
-        c.pendientes.splice(i, 1); x.gente.push(name);
-      });
-    });
-    put.disabled = !left;
-    return el('section', {class:'card car'},
-      el('div', {class:'minihead'}, el('h2', {}, `Auto de ${a.chofer}`),
-        el('span', {class:left ? 'cbadge' : 'cbadge full'}, left === 0 ? 'Lleno' : left === 1 ? 'Queda 1' : `Quedan ${left}`)),
-      el('div', {class:'seats', role:'img', 'aria-label':`${a.gente.length} de ${seatWord(a.asientos)} ocupados`},
-        ...Array.from({length:a.asientos}, (_, i) => el('i', {class:i < a.gente.length ? 'on' : ''}))),
-      a.gente.length ? el('div', {class:'names'}, ...a.gente.map(name => button('name-b', `in-${a.id}-${name}`, `${name} ×`, () => changeCars(c => {
-        const x = c.autos.find(y => y.id === a.id), i = x ? x.gente.indexOf(name) : -1;
-        if (i < 0 || c.pendientes.length >= 200) return false;
-        x.gente.splice(i, 1); c.pendientes.push(name);
-      }), `Bajar a ${name} de este auto`))) : null,
-      el('div', {class:'cbtns'}, put,
-        button('secondary', 'seats-' + a.id, 'Asientos', () => editSeats(a), `Cambiar los asientos del auto de ${a.chofer}`),
-        button('danger', 'del-' + a.id, 'Quitar auto', () => confirmCars('Quitar auto',
-          `¿Quitar el auto de ${a.chofer}?${a.gente.length ? ' Quienes van en él vuelven a «Faltan por ubicar».' : ''}`, 'Sí, quitar', c => {
-            const x = c.autos.find(y => y.id === a.id);
-            if (!x) return false;
-            c.autos.splice(c.autos.indexOf(x), 1);
-            c.pendientes = [...c.pendientes, ...x.gente].slice(0,200);
-          }))));
+    }) : null);
+  fill(ui.foot, cars.viaje || cars.autos.length || waiting ? carButton('danger', 'empty', 'Vaciar para un viaje nuevo', () => confirmCars('Vaciar para un viaje nuevo',
+    'Se borran el lugar del viaje, todos los autos y todos los nombres. No se puede deshacer.', 'Sí, vaciar todo',
+    c => { c.viaje = ''; c.autos = []; c.pendientes = []; carsUi?.reset(); })) : null);
+}
+
+function renderCarDetail(ui, a, fill) {
+  const left = a.asientos - a.gente.length;
+  fill(ui.dhead,
+    el('button', {type:'button', class:'cback', 'data-f':'car-back', onclick:closeCar}, icon('left'), 'Volver'),
+    el('div', {class:'acard'}, carPic(a.modelo),
+      el('div', {class:'arow'}, el('h2', {style:'flex:1;min-width:0'}, a.nombre),
+        el('span', {class:left ? 'cbadge' : 'cbadge full'}, left === 0 ? 'Lleno' : left === 1 ? 'Falta 1' : `Faltan ${left}`)),
+      a.chofer !== a.nombre ? el('p', {}, `Maneja ${a.chofer}`) : null,
+      el('p', {class:'cmuted'}, `${seatWord(a.asientos)} · Gasolina ${chf(a.gasolina)}`)));
+  // Visto desde arriba: el chofer delante a la izquierda y un asiento por cada plaza.
+  const seat = (_, i) => {
+    const name = a.gente[i], cls = i ? 'seat' : 'seat first';
+    if (name === undefined) return el('div', {class:cls}, 'Libre');
+    return el('button', {type:'button', class:cls + ' on', 'data-f':`in-${a.id}-${name}`, 'aria-label':`Bajar a ${name} de este auto`,
+      onclick:() => changeCars(c => {
+        const x = c.autos.find(y => y.id === a.id), j = x ? x.gente.indexOf(name) : -1;
+        if (j < 0 || c.pendientes.length >= 200) return false;
+        x.gente.splice(j, 1); c.pendientes.push(name);
+      })}, el('span', {}, name), el('small', {}, 'Bajar ×'));
   };
-  box.replaceChildren(...[
-    cars.viaje ? el('p', {class:'ctrip'}, cars.viaje) : null,
-    button('ghost', 'trip', cars.viaje ? 'Cambiar nombre del viaje' : 'Poner nombre al viaje', nameTrip),
-    el('div', {class:'csum'}, stat(going, 'ya tienen auto'), stat(waiting, 'sin auto'), stat(free, 'asientos libres')),
-    el('p', {class:'chelp', role:'status'}, help),
-    pending,
-    ...cars.autos.map(car),
-    el('div', {class:'two'}, button('cdash', 'addcar', '+ Agregar auto', addCar), button('cdash', 'addname', '+ Agregar nombre', addName)),
-    cars.viaje || cars.autos.length || waiting ? button('danger', 'empty', 'Vaciar para un viaje nuevo', () => confirmCars('Vaciar para un viaje nuevo',
-      'Se borran el nombre del viaje, todos los autos y todos los nombres. No se puede deshacer.', 'Sí, vaciar todo',
-      c => { c.viaje = ''; c.autos = []; c.pendientes = []; })) : null
-  ].filter(Boolean));
+  fill(ui.plan, el('div', {class:'cplan', role:'group', 'aria-label':`Asientos: ${a.gente.length} de ${a.asientos} ocupados`},
+    el('div', {class:'seat driver'}, el('small', {}, 'Chofer'), el('span', {}, a.chofer)),
+    ...Array.from({length:a.asientos}, seat)));
+  fill(ui.dwait, cars.pendientes.length ? el('div', {class:'acard'},
+    el('h2', {}, 'Faltan por ubicar'), el('p', {class:'cmuted'}, left ? 'Toca un nombre para ponerlo en este auto.' : 'Este auto está lleno.'),
+    el('div', {class:'names'}, ...cars.pendientes.map(name => {
+      const b = carButton('name-b', 'seat-' + name, name, () => seatRider(a.id, name));
+      b.disabled = !left;
+      return b;
+    }))) : null);
+  fill(ui.dend,
+    carButton('secondary', 'edit-' + a.id, 'Editar auto', () => carData(a)),
+    carButton('danger', 'del-' + a.id, 'Quitar auto', () => confirmCars('Quitar auto',
+      `¿Quitar el auto ${a.nombre}?${a.gente.length ? ' Quienes van en él vuelven a «Faltan por ubicar».' : ''}`, 'Sí, quitar', c => {
+        const x = c.autos.find(y => y.id === a.id);
+        if (!x) return false;
+        c.autos.splice(c.autos.indexOf(x), 1);
+        c.pendientes = [...c.pendientes, ...x.gente].slice(0,200);
+      })));
 }
 
 /* ---------- Compartir (todos los responsables) ---------- */
@@ -3293,11 +3499,19 @@ function move(dir) {
 }
 $('prev').append(icon('left'));
 $('next').append(icon('right'));
+function focusPassengers() {
+  if (!carsUi) return;
+  carOpen = null;
+  render();
+  const input = carsUi.firstPax();
+  input.scrollIntoView({block:'center'});
+  input.focus({preventScroll:true});
+}
 $('fab').append(icon('plus', 28));
 $('prev').addEventListener('click', () => move(-1));
 $('next').addEventListener('click', () => move(1));
 $('today').addEventListener('click', () => { selected = parse(todayKey); render(); });
-$('fab').addEventListener('click', () => view === 'mine' ? openMine(null, mineDay) : view === 'cars' ? addName() : openForm(null, CALVIEWS.includes(view) ? iso(selected) : todayKey));
+$('fab').addEventListener('click', () => view === 'mine' ? openMine(null, mineDay) : view === 'cars' ? focusPassengers() : openForm(null, CALVIEWS.includes(view) ? iso(selected) : todayKey));
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   // Al pasar a Lista se conserva el mes que mostraba la semana.
   if (view === 'cal' && (b.dataset.view === 'list' || b.dataset.view === 'month') && refMonth().getMonth() !== selected.getMonth()) selected = refMonth();
