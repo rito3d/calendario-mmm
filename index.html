@@ -509,6 +509,20 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
 .cplan .tyre{fill:#232838}
 .cplan .lamp{fill:#FFF3B0;stroke:#B99A2E;stroke-width:2}
 .cplan .tail{fill:#F0464E;stroke:#A51F2B;stroke-width:2}
+.cmid{scroll-margin-top:10px}
+.cdetail{padding-bottom:120px}
+.seatbar{position:fixed;z-index:11;left:0;right:0;margin:0 auto;bottom:calc(98px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:480px;display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-radius:20px;background:#0B0F2E;color:#fff;box-shadow:0 10px 26px rgba(11,15,46,.35)}
+.seatbar p{margin:0;font-size:15px;font-weight:700;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.seatacts{display:flex;gap:8px}
+.seatacts:empty{display:none}
+#carsview .seatacts button{flex:1;min-width:0;min-height:48px;padding:0 8px}
+#carsview .seatacts .secondary{background:#fff;color:#0B0F2E}
+body:has(.cdetail:not([hidden])) .toast{top:calc(12px + env(safe-area-inset-top));bottom:auto}
+@media (min-width:1000px) and (min-height:600px){ .seatbar{bottom:calc(16px + env(safe-area-inset-bottom))} }
+button.seat{width:100%;border:0;font-family:inherit}
+.seat.on.sel{background:#0A7CFF;color:#fff;outline:3px solid #0B0F2E;outline-offset:1px}
+.seat.sel small{color:#fff}
+.seat.goal{outline:2px dashed #0A7CFF;outline-offset:-3px}
 .crow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .crow+.crow::before,.crow+.crow::after{content:"";position:absolute;top:-8px;left:-6%;width:6%;height:6px;background:var(--line);border-radius:3px}
 .crow+.crow::after{left:auto;right:-6%}
@@ -519,7 +533,6 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
 .seat span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;overflow-wrap:anywhere}
 .seat small{font-size:11px;font-weight:600}
 .seat.on{background:#E5F1FF;color:var(--ink)}
-.seat.on small{color:#0064D2}
 .seat.driver{grid-column:1;background:#fff;color:var(--ink);border:2px solid #0B0F2E}
 .seat.driver small{padding:0 7px;border-radius:8px;background:#0B0F2E;color:#fff}
 .crow>.seat:nth-child(2):last-child{grid-column:3}
@@ -814,6 +827,7 @@ let purgeFailed = false;
 // Autos del viaje: autos/lista. Solo quien está en autos_role/{correo}; no da ningún permiso sobre el calendario.
 let hasCars = false, cars = null, carsState = 'loading', unsubCars = null;   // loading | ok | offline | denied | error
 let carPick = null;                  // nombre tocado, para «Poner aquí»
+let seatPick = null;                 // persona elegida en el plano: {name, i}; i = -1 si falta por ubicar
 let carOpen = null;                  // auto cuyo detalle está abierto
 let carsUi = null;                   // los campos de Autos se crean una vez: repintar no borra lo escrito
 const CAR_MODELS = [['sedan','Sedán'], ['suv','SUV'], ['van','Van'], ['hatch','Compacto']];
@@ -951,13 +965,15 @@ function closeMine() {
 }
 function cleanCars(d) {
   const names = (x, max) => (Array.isArray(x) ? x : []).filter(n => typeof n === 'string' && n).map(n => n.slice(0,60)).slice(0,max);
+  // En un auto la posición es el asiento; '' es un asiento libre en medio.
+  const places = (x, max) => trimSeats((Array.isArray(x) ? x : []).slice(0,max).map(n => typeof n === 'string' ? n.slice(0,60) : ''));
   return {
     viaje:str(d?.viaje).slice(0,80),
     autos:(Array.isArray(d?.autos) ? d.autos : []).slice(0,15).map(a => {
       const asientos = Math.min(60, Math.max(1, Math.trunc(+a?.asientos) || 1));
       const chofer = str(a?.chofer).slice(0,60) || '(Sin nombre)', gas = a?.gasolina;
       // Los autos anotados antes solo tienen chofer, asientos y gente.
-      return {id:str(a?.id).slice(0,40), chofer, asientos, gente:names(a?.gente, asientos),
+      return {id:str(a?.id).slice(0,40), chofer, asientos, gente:places(a?.gente, asientos),
         nombre:str(a?.nombre).slice(0,60) || chofer,
         modelo:CAR_MODELS.some(m => m[0] === a?.modelo) ? a.modelo : 'sedan',
         gasolina:typeof gas === 'number' && gas >= 0 && gas <= 10000 ? gas : 0};
@@ -965,9 +981,14 @@ function cleanCars(d) {
     pendientes:names(d?.pendientes, 200)
   };
 }
+// Los asientos libres del final no se guardan.
+function trimSeats(g) {
+  while (g.length && !g[g.length - 1]) g.pop();
+  return g;
+}
 function stopCars() {
   unsubCars?.(); unsubCars = null;
-  cars = null; carsState = 'loading'; carPick = null; carOpen = null; carsUi = null;
+  cars = null; carsState = 'loading'; carPick = null; seatPick = null; carOpen = null; carsUi = null;
   $('carsview').replaceChildren();
 }
 // Cierra las ventanas de autos sin dejar nombres escritos en la página.
@@ -2484,7 +2505,7 @@ function renderChrome() {
   $('profileview').hidden = view !== 'profile';
   $('mineview').hidden = view !== 'mine';
   $('carsview').hidden = view !== 'cars';
-  if (view !== 'cars') carPick = carOpen = null;
+  if (view !== 'cars') carPick = seatPick = carOpen = null;
   document.documentElement.classList.toggle('noche', view === 'mine');
   document.querySelector('meta[name=theme-color]').content = view === 'mine' ? '#1B2440' : '#EEEEFB';
   if (view !== 'mine') { mineDay = mineShown = todayKey; mineScroll = 0; }   // al volver, empieza en hoy
@@ -2492,7 +2513,7 @@ function renderChrome() {
   document.querySelectorAll('.ni').forEach(b => b.dataset.go === here ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }
 function go(where) {
-  carOpen = null;
+  carOpen = seatPick = null;
   setView(where === 'cal' ? calView : where);
   window.scrollTo(0, 0);
 }
@@ -2924,6 +2945,7 @@ async function changeCars(change) {
   if (!hasCars || !cars) return false;
   const next = structuredClone(cars);
   if (change(next) === false) { refresh(); return false; }
+  next.autos.forEach(a => trimSeats(a.gente));
   cars = next;
   refresh();
   try { await saveCars(next); return true; }
@@ -2944,6 +2966,12 @@ const textInput = (id, max, value = '') => {
   return n;
 };
 const field = (label, input) => el('div', {class:'field'}, el('label', {for:input.id}, label), input);
+const riders = a => a.gente.filter(Boolean);
+// Sienta a alguien en el primer asiento libre.
+function sit(a, name) {
+  const i = a.gente.indexOf('');
+  if (i < 0) a.gente.push(name); else a.gente[i] = name;
+}
 const seatsBad = (n, min = 1) => !Number.isInteger(n) || n < 1 || n > 60 ? 'Los asientos van de 1 a 60.'
   : n < min ? `Ya van ${min} personas en este auto. Baja a alguien primero.` : '';
 const nameTaken = name => [...cars.pendientes, ...cars.autos.flatMap(a => a.gente)].some(n => norm(n) === norm(name));
@@ -3003,7 +3031,7 @@ function carData(car) {
     if (car && !now) return fail('Este auto ya no está en la lista.', name);
     const nombre = name.value.trim(), asientos = Number(seats.value), price = gas.value.trim().replace(',', '.');
     if (!nombre) return fail('Escribe el nombre del auto.', name);
-    const bad = seatsBad(asientos, now?.gente.length || 1);
+    const bad = seatsBad(asientos, (now && riders(now).length) || 1);
     if (bad) return fail(bad, seats);
     if (price && !(/^\d{1,5}(\.\d{0,2})?$/.test(price) && Number(price) <= 10000)) return fail('La gasolina va de 0 a 10000 CHF, con dos decimales como mucho.', gas);
     const data = {chofer:driver.value.trim() || nombre, asientos, nombre, modelo, gasolina:Number(price)};
@@ -3015,7 +3043,10 @@ function carData(car) {
         return;
       }
       const x = c.autos.find(y => y.id === car.id);
-      if (!x || x.gente.length > asientos) return false;
+      if (!x || riders(x).length > asientos) return false;
+      // Con menos asientos, quien queda fuera pasa a un hueco.
+      const out = x.gente.splice(asientos).filter(Boolean);
+      for (let i = 0; out.length && i < asientos; i++) if (!x.gente[i]) x.gente[i] = out.shift();
       Object.assign(x, data);
     });
   });
@@ -3026,12 +3057,12 @@ function seatRider(id, name) {
   carPick = null;
   changeCars(c => {
     const x = c.autos.find(y => y.id === id), i = c.pendientes.indexOf(name);
-    if (!x || i < 0 || x.gente.length >= x.asientos) return false;
-    c.pendientes.splice(i, 1); x.gente.push(name);
+    if (!x || i < 0 || riders(x).length >= x.asientos) return false;
+    c.pendientes.splice(i, 1); sit(x, name);
   });
 }
 function openCar(id) {
-  carOpen = id; carPick = null;
+  carOpen = id; carPick = seatPick = null;
   carsUi.seatName.value = ''; carsUi.seatMsg.textContent = '';
   render();
   window.scrollTo(0, 0);
@@ -3039,7 +3070,7 @@ function openCar(id) {
 }
 function closeCar() {
   const id = carOpen;
-  carOpen = null;
+  carOpen = seatPick = null;
   render();
   $('carsview').querySelector(`[data-f="${CSS.escape('open-' + id)}"]`)?.focus();
 }
@@ -3108,19 +3139,22 @@ function buildCarsUi() {
     const bad = !name ? 'Escribe el nombre.'
       : cars.pendientes.some(n => norm(n) === norm(name)) ? 'Ese nombre está en «Faltan por ubicar»: tócalo arriba.'
       : nameTaken(name) ? 'Ese nombre ya está. Añade el apellido para distinguirlo.'
-      : a.gente.length >= a.asientos ? 'Este auto está lleno.' : '';
+      : riders(a).length >= a.asientos ? 'Este auto está lleno.' : '';
     ui.seatMsg.textContent = bad || `${name} ya va en este auto.`;
     if (bad) return;
     ui.seatName.value = '';
     ui.seatName.focus();
-    changeCars(c => { const x = c.autos.find(y => y.id === a.id); if (!x || x.gente.length >= x.asientos) return false; x.gente.push(name); });
+    changeCars(c => { const x = c.autos.find(y => y.id === a.id); if (!x || riders(x).length >= x.asientos) return false; sit(x, name); });
   });
 
   // Al vaciar todo, también se borra lo que estuviera a medio escribir.
   ui.reset = () => { ui.trip.value = ui.synced = ''; msg.textContent = ''; resetFields(); };
   ui.list = el('div', {class:'cpage'}, tripForm, ui.head,
     el('section', {class:'acard'}, el('h2', {}, 'Agregar pasajeros'), ui.waiting, paxForm), ui.foot);
-  ui.detail = el('div', {class:'cpage'}, ui.dhead, ui.plan, ui.dwait, seatForm, ui.dend);
+  // Aviso fijo abajo: dice el siguiente paso mientras se acomoda a la gente.
+  ui.hint = el('p', {role:'status'});
+  ui.acts = el('div', {class:'seatacts'});
+  ui.detail = el('div', {class:'cpage cdetail'}, ui.dhead, ui.plan, ui.dwait, seatForm, ui.dend, el('div', {class:'seatbar'}, ui.hint, ui.acts));
   ui.root = el('div', {class:'cslot'}, ui.list, ui.detail);
   return ui;
 }
@@ -3139,6 +3173,13 @@ function renderCars() {
   if (!cars.pendientes.includes(carPick)) carPick = null;
   const open = cars.autos.find(a => a.id === carOpen);
   if (!open) carOpen = null;
+  // La elección se anula si esa persona ya no está donde se eligió; si solo cambió de asiento, se sigue.
+  if (seatPick) {
+    const {name, i} = seatPick;
+    if (!open) seatPick = null;
+    else if (i < 0) { if (!cars.pendientes.includes(name)) seatPick = null; }
+    else if (open.gente[i] !== name) seatPick = open.gente.includes(name) ? {name, i:open.gente.indexOf(name)} : null;
+  }
   ui.list.hidden = !!open;
   ui.detail.hidden = !open;
   if (ui.trip.value === ui.synced && ui.synced !== cars.viaje) ui.trip.value = cars.viaje;
@@ -3155,10 +3196,10 @@ function renderCars() {
 
 function renderCarList(ui, fill) {
   const waiting = cars.pendientes.length;
-  const going = cars.autos.reduce((n, a) => n + a.gente.length, 0);
-  const free = cars.autos.reduce((n, a) => n + a.asientos - a.gente.length, 0);
+  const going = cars.autos.reduce((n, a) => n + riders(a).length, 0);
+  const free = cars.autos.reduce((n, a) => n + a.asientos - riders(a).length, 0);
   const card = a => {
-    const left = a.asientos - a.gente.length;
+    const left = a.asientos - riders(a).length;
     const open = el('button', {type:'button', class:'ccard', 'data-f':'open-' + a.id, onclick:() => openCar(a.id)},
       carPic(a.modelo),
       el('span', {}, el('strong', {}, a.nombre),
@@ -3272,8 +3313,32 @@ function carParts(modelo) {
   return {front, middle, rear};
 }
 
+// Sienta a la persona elegida en el asiento j. Quien estaba ahí pasa a su sitio, o vuelve a pendientes.
+function moveTo(id, {name, i}, j) {
+  changeCars(c => {
+    const x = c.autos.find(y => y.id === id);
+    if (!x || j >= x.asientos) return false;
+    const g = x.gente, there = g[j] || '';
+    const k = i < 0 ? c.pendientes.indexOf(name) : g[i] === name ? i : g.indexOf(name);
+    if (k < 0) return false;
+    while (g.length <= j) g.push('');
+    g[j] = name;
+    if (i < 0) c.pendientes.splice(k, 1, ...(there ? [there] : []));
+    else g[k] = there;
+  });
+}
 function renderCarDetail(ui, a, fill) {
-  const left = a.asientos - a.gente.length;
+  const going = riders(a).length, left = a.asientos - going;
+  const pick = seatPick;
+  const focusSeat = i => ui.plan.querySelector(`[data-f="${CSS.escape(`asiento-${a.id}-${i}`)}"]`)?.focus({preventScroll:true});
+  const choose = next => { seatPick = next; render(); };
+  const tapSeat = i => {
+    const name = a.gente[i];
+    if (!pick) return name ? choose({name, i}) : toast('Primero toca el nombre de una persona y después el asiento.');
+    if (pick.i === i) return choose(null);
+    seatPick = null;
+    moveTo(a.id, pick, i);
+  };
   fill(ui.dhead,
     el('button', {type:'button', class:'cback', 'data-f':'car-back', onclick:closeCar}, icon('left'), 'Volver'),
     el('div', {class:'acard'}, carPic(a.modelo),
@@ -3283,39 +3348,61 @@ function renderCarDetail(ui, a, fill) {
       el('p', {class:'cmuted'}, `${seatWord(a.asientos)} · Gasolina ${chf(a.gasolina)}`)));
   // Visto desde arriba: el chofer delante a la izquierda y un asiento por cada plaza.
   const seat = i => {
-    const name = a.gente[i];
-    if (name === undefined) return el('div', {class:'seat'}, personIcon(), el('span', {}, 'Libre'));
-    return el('button', {type:'button', class:'seat on', 'data-f':`in-${a.id}-${name}`, 'aria-label':`Bajar a ${name} de este auto`,
-      onclick:() => changeCars(c => {
-        const x = c.autos.find(y => y.id === a.id), j = x ? x.gente.indexOf(name) : -1;
-        if (j < 0 || c.pendientes.length >= 200) return false;
-        x.gente.splice(j, 1); c.pendientes.push(name);
-      })}, personIcon(), el('span', {}, name), el('small', {}, 'Bajar ×'));
+    const name = a.gente[i] || '', on = !!pick && pick.i === i;
+    const place = i ? `Asiento ${i + 1}` : 'Asiento 1, delante';
+    const label = on ? `${place}: ${name}, elegido. Tocar para cancelar`
+      : pick ? (name ? `${place}: ${name}. Poner aquí a ${pick.name}` : `${place} libre. Sentar aquí a ${pick.name}`)
+      : name ? `${place}: ${name}. Tocar para cambiar de sitio o bajar` : `${place} libre`;
+    return el('button', {type:'button', class:'seat' + (name ? ' on' : '') + (on ? ' sel' : '') + (pick && !on && !name ? ' goal' : ''),
+      'data-f':`asiento-${a.id}-${i}`, 'aria-label':label, ...(name ? {'aria-pressed':String(on)} : {}), onclick:() => tapSeat(i)},
+      personIcon(), el('span', {}, name || 'Libre'), on ? el('small', {}, 'Elegido') : null);
   };
   const row = (...seats) => el('div', {class:'crow'}, ...seats);
   const car = carParts(a.modelo);
   let next = 1;
-  fill(ui.plan, el('div', {class:'cplan car-' + (a.modelo || 'sedan'), role:'group', 'aria-label':`Asientos: ${a.gente.length} de ${a.asientos} ocupados`},
+  fill(ui.plan, el('div', {class:'cplan car-' + (a.modelo || 'sedan'), role:'group', 'aria-label':`Asientos: ${going} de ${a.asientos} ocupados`},
     el('div', {class:'cbody'}, car.front,
       el('div', {class:'cmid'}, car.middle,
         row(el('div', {class:'seat driver'}, personIcon(), el('span', {}, a.chofer), el('small', {}, 'Chofer')), seat(0)),
         ...seatRows(a.modelo, a.asientos).map(n => row(...Array.from({length:n}, () => seat(next++))))),
       car.rear)));
   fill(ui.dwait, cars.pendientes.length ? el('div', {class:'acard'},
-    el('h2', {}, 'Faltan por ubicar'), el('p', {class:'cmuted'}, left ? 'Toca un nombre para ponerlo en este auto.' : 'Este auto está lleno.'),
+    el('h2', {}, 'Faltan por ubicar'), el('p', {class:'cmuted'}, 'Toca un nombre y después un asiento del auto.'),
     el('div', {class:'names'}, ...cars.pendientes.map(name => {
-      const b = carButton('name-b', 'seat-' + name, name, () => seatRider(a.id, name));
-      b.disabled = !left;
+      const on = !!pick && pick.i < 0 && pick.name === name;
+      const b = carButton('name-b', 'seat-' + name, name, () => {
+        choose(on ? null : {name, i:-1});
+        // El plano queda arriba: se lleva la vista hasta los asientos.
+        if (!on) ui.plan.querySelector('.cmid').scrollIntoView({block:'start'});
+      });
+      b.setAttribute('aria-pressed', String(on));
       return b;
     }))) : null);
+  ui.hint.textContent = !pick
+    ? (going ? 'Para mover o bajar a alguien, tócalo en el auto.' : cars.pendientes.length ? 'Toca un nombre de «Faltan por ubicar» y después un asiento.' : 'Escribe un nombre abajo para subirlo al auto.')
+    : pick.i < 0 ? `Toca el asiento donde va ${pick.name}.${left ? '' : ' El auto está lleno: quien esté ahí vuelve a «Faltan por ubicar».'}`
+    : `Toca el nuevo asiento de ${pick.name}.`;
+  fill(ui.acts,
+    pick && pick.i >= 0 ? carButton('danger solid', 'bajar', 'Bajar del auto', () => {
+      if (cars.pendientes.length >= 200) return toast('La lista de espera está llena.');
+      seatPick = null;
+      changeCars(c => {
+        const x = c.autos.find(y => y.id === a.id), j = x ? x.gente.indexOf(pick.name) : -1;
+        if (j < 0) return false;
+        x.gente[j] = ''; c.pendientes.push(pick.name);
+      });
+      focusSeat(pick.i);
+    }) : null,
+    pick ? carButton('secondary', 'cancelar', 'Cancelar', () => { choose(null); if (pick.i >= 0) focusSeat(pick.i); }) : null);
+  ui.hint.parentNode.classList.toggle('picking', !!pick);
   fill(ui.dend,
     carButton('secondary', 'edit-' + a.id, 'Editar auto', () => carData(a)),
     carButton('danger', 'del-' + a.id, 'Quitar auto', () => confirmCars('Quitar auto',
-      `¿Quitar el auto ${a.nombre}?${a.gente.length ? ' Quienes van en él vuelven a «Faltan por ubicar».' : ''}`, 'Sí, quitar', c => {
+      `¿Quitar el auto ${a.nombre}?${riders(a).length ? ' Quienes van en él vuelven a «Faltan por ubicar».' : ''}`, 'Sí, quitar', c => {
         const x = c.autos.find(y => y.id === a.id);
         if (!x) return false;
         c.autos.splice(c.autos.indexOf(x), 1);
-        c.pendientes = [...c.pendientes, ...x.gente].slice(0,200);
+        c.pendientes = [...c.pendientes, ...riders(x)].slice(0,200);
       })));
 }
 
@@ -3604,7 +3691,7 @@ $('prev').append(icon('left'));
 $('next').append(icon('right'));
 function focusPassengers() {
   if (!carsUi) return;
-  carOpen = null;
+  carOpen = seatPick = null;
   render();
   const input = carsUi.firstPax();
   input.scrollIntoView({block:'center'});
