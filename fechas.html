@@ -106,7 +106,7 @@ function el(tag, attrs, ...kids) {
 }
 
 // Color de cada actividad (igual que en el calendario).
-const COLORS = {no:'#2E2E31', cena:'#35CB97', vig:'#567BFA', mis:'#E2628B', dom:'#8B5CD6', culto:'#2FA0D8', cus:'#EC9A3C', '':'#8E8EA6'};
+const COLORS = {no:'#2E2E31', cena:'#35CB97', vig:'#567BFA', mis:'#E2628B', dom:'#8B5CD6', culto:'#2FA0D8', '':'#8E8EA6'};
 
 /* ---------- Fechas (hora de Ginebra) ---------- */
 const zfmt = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Zurich', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
@@ -211,10 +211,13 @@ function inkOn(hex) {
   const ratio = (a, b) => (Math.max(lum(a), lum(b)) + .05) / (Math.min(lum(a), lum(b)) + .05);
   return ['#141414', '#FFFFFF'].find(c => ratio(hex, c) >= 4.5) || '#000000';
 }
-function tag(text, kind) {
+// Tipos propios: el color sale del nombre, con el mismo cálculo que en el calendario.
+const OWN = ['#EC9A3C', '#9CBB2E', '#D9B412', '#C2452D', '#A23E6C', '#52708A'];
+const ownHue = name => [...name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()].reduce((h, c) => (h * 35 + c.codePointAt(0)) % 1009, 0) % 6;
+function tag(text, hex) {
   const node = el('span', {class:'tag'}, text);
-  node.style.background = COLORS[kind];
-  node.style.color = inkOn(COLORS[kind]);
+  node.style.background = hex;
+  node.style.color = inkOn(hex);
   return node;
 }
 
@@ -229,7 +232,8 @@ function card(e, key) {
     el('small', {'aria-hidden':'true'}, `${weekday.slice(0,3)} ${+key.slice(8)}`),
     el('span', {class:'sr'}, `${weekday} ${dayMonth(key)}`),
     key === today ? el('small', {class:'now'}, 'Hoy') : null);
-  const tags = [kind === 'cus' ? tag(e.type, kind) : null, e.society ? tag(e.society, kind) : null].filter(Boolean);
+  const hex = kind === 'cus' ? OWN[ownHue(e.type)] : COLORS[kind];
+  const tags = [kind === 'cus' ? tag(e.type, hex) : null, e.society ? tag(e.society, hex) : null].filter(Boolean);
   const meta = [!multi && !e.allDay && !off ? `Hasta las ${e.end}` : '', off ? '' : e.place].filter(Boolean).join(' · ');
   return el('li', {class:`ev ${kind}${key === today ? ' today' : ''}`, 'data-date':key, tabindex:'-1'}, when,
     el('div', {class:'box'},

@@ -96,6 +96,12 @@ i{font-style:normal}
 .k-mis{--card:#35B27C;--tint:#DFF4EA}
 .k-otro{--card:#9094B4;--tint:#E9EAF3}
 .k-cus{--card:#EC9A3C;--tint:#FDEEDB}
+/* Tipos propios: el color sale del nombre (ver ownHue). */
+.k-cus.p1{--card:#9CBB2E;--tint:#EFF5D9}
+.k-cus.p2{--card:#D9B412;--tint:#FAF2D0}
+.k-cus.p3{--card:#C2452D;--tint:#F7E1DD}
+.k-cus.p4{--card:#A23E6C;--tint:#F3E0E9}
+.k-cus.p5{--card:#52708A;--tint:#E2E9EF}
 .k-altar{--card:#1F9E95;--tint:#9FE3DD}
 
 /* Inicio */
@@ -212,6 +218,14 @@ background:radial-gradient(180px 140px at 100% 100%,rgba(184,130,246,.9),transpa
 .subtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .subtab{flex:1 1 90px;min-height:44px;padding:0 12px;border-radius:22px;background:var(--glass);border:1px solid #fff;box-shadow:var(--shadow);font-size:14px;font-weight:600}
 .subtab[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff}
+.subtab .dot{width:10px;height:10px;margin-right:6px}
+.subtab[aria-pressed=true] .dot{box-shadow:0 0 0 2px #fff}
+.subtab.newtab{background:none;border:2px dashed #8F89E8;box-shadow:none;color:var(--violet);font-weight:700}
+.newtype{margin:-4px 0 14px}
+.newtype input{width:100%}
+.newtype .ideas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.newtype .ideas button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600}
+.newtype .two{margin-top:0}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .socbox{background:var(--glass);border:1px solid #fff;box-shadow:var(--shadow);border-radius:24px;padding:14px 16px}
 .socbox h3{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:6px}
@@ -242,6 +256,11 @@ background:radial-gradient(180px 140px at 100% 100%,rgba(184,130,246,.9),transpa
 .t-oracion{--fill:#9094B4}
 .t-otros{--fill:#9094B4}
 .t-propio{--fill:#EC9A3C}
+.t-propio.p1{--fill:#9CBB2E}
+.t-propio.p2{--fill:#D9B412}
+.t-propio.p3{--fill:#C2452D}
+.t-propio.p4{--fill:#A23E6C}
+.t-propio.p5{--fill:#52708A}
 .chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 12px;border-radius:14px;background:var(--soft);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .avs{display:flex;flex:none}
@@ -370,9 +389,17 @@ a.secondary{display:grid;place-items:center;text-decoration:none;color:var(--ink
 /* Barra de abajo */
 .bnav{position:fixed;z-index:10;left:0;right:0;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:480px;height:72px;padding:0 6px;border-radius:32px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center;
 background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #fff;box-shadow:0 12px 30px rgba(91,96,180,.22),inset 0 1px 0 #fff}
-.ni{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:60px;min-width:0;border-radius:24px;color:#66698C;font-size:11px;font-weight:700}
-.ni[aria-current=page]{color:var(--violet);background:rgba(122,118,245,.14)}
+.ni{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:60px;min-width:0;border-radius:24px;color:#66698C;font-size:12px;font-weight:700;white-space:nowrap}
+.ni svg{width:28px;height:28px;flex:none}
+.ni[aria-current],.ni[aria-expanded=true]{color:var(--violet);background:rgba(122,118,245,.14)}
 .ni[aria-current=page][data-go=home] svg{fill:currentColor}
+.mas{position:relative;min-width:0}
+/* Panel de «Más»: sale encima de la barra. */
+.morepanel{position:absolute;right:0;bottom:calc(100% + 16px);width:230px;display:grid;gap:4px;padding:8px;border-radius:26px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 36px rgba(91,96,180,.32)}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:0 16px;border-radius:20px;text-align:left;color:var(--ink);font-size:17px;font-weight:700}
+.mrow svg{width:28px;height:28px;flex:none;color:#66698C}
+.mrow[aria-current=page]{color:var(--violet);background:rgba(122,118,245,.14)}
+.mrow[aria-current=page] svg{color:var(--violet)}
 .fabw{position:relative;height:72px}
 .fab{position:absolute;left:50%;top:-12px;margin-left:-31px;width:62px;height:62px;border-radius:50%;color:#fff;background:var(--grad);display:grid;place-items:center;box-shadow:0 12px 22px rgba(96,86,232,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 /* Limpieza del altar, categorías propias y casillas del programa */
@@ -444,12 +471,6 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
 .miohead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 6px;margin-bottom:-6px}
 .miohead h2{display:flex;align-items:center;gap:8px;font-size:18px}
 .mio p{margin:0;padding:0 6px;color:var(--muted)}
-/* Con sesión hay un botón más en la barra: en móviles estrechos se aprieta un poco. */
-@media (max-width:419px){
-  .bnav.six{width:calc(100% - 16px);padding:0 3px}
-  .bnav.six .ni{font-size:10px;white-space:nowrap}
-  .bnav.six .fab{width:54px;height:54px;margin-left:-27px}
-}
 
 /* Autos del viaje: solo los encargados */
 /* Autos y sus ventanas van en blanco y azul; el resto de la app no cambia. */
@@ -545,13 +566,6 @@ button.seat{width:100%;border:0;font-family:inherit}
 .thumbs input:checked+span{border-color:#0A7CFF;background:#E5F1FF}
 .thumbs input:focus-visible+span{outline:3px solid #0A7CFF;outline-offset:2px}
 @media (max-width:359px){ .thumbs{gap:4px} .thumbs span{font-size:10.5px;padding:2px} }
-@media (max-width:359px){ .bnav.six .ni{font-size:9px;letter-spacing:-.1px} }
-/* Siete botones (encargado que además se da los autos). */
-@media (max-width:479px){
-  .bnav.seven{width:calc(100% - 8px);padding:0 1px}
-  .bnav.seven .ni{font-size:8.5px;letter-spacing:-.2px;white-space:nowrap}
-  .bnav.seven .fab{width:44px;height:44px;margin-left:-22px;top:0}
-}
 
 @keyframes pop{from{transform:scale(.96)}}
 @keyframes sheet{from{transform:translateY(100%)}}
@@ -565,8 +579,8 @@ button.seat{width:100%;border:0;font-family:inherit}
   .avatar{width:80px;height:80px}
   .hero{padding-left:16px;padding-right:16px}
   .hero strong{font-size:20px}
-  .bnav{width:calc(100% - 12px);padding:0 2px}
-  .ni{font-size:10.5px}
+  .bnav{width:calc(100% - 8px);padding:0 1px}
+  .ni{letter-spacing:-.25px}
   .more{margin-left:-12px;margin-right:-12px}
   .grid7{margin:0 -16px}
 }
@@ -594,7 +608,8 @@ button.seat{width:100%;border:0;font-family:inherit}
 @media (min-width:1000px) and (min-height:600px){
   .app{max-width:1060px;padding-left:112px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
   .bnav{left:calc(14px + env(safe-area-inset-left));right:auto;top:50%;bottom:auto;transform:translateY(-50%);margin:0;width:96px;height:auto;padding:10px 8px;grid-auto-flow:row;grid-auto-columns:auto;gap:6px}
-  .ni{height:72px;font-size:12px}
+  .ni{height:72px}
+  .morepanel{right:auto;left:calc(100% + 18px);bottom:0}
   .fab{top:5px}
   .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 
@@ -670,7 +685,7 @@ button.seat{width:100%;border:0;font-family:inherit}
     </section>
     <section id="monthview" aria-label="Calendario del mes" hidden></section>
     <section id="listview" aria-label="Lista de eventos" hidden></section>
-    <section id="turnsview" aria-label="Turnos por sociedad" hidden></section>
+    <section id="turnsview" aria-label="Turnos por sociedad" hidden><div id="turntabs"></div><div class="adder newtype" id="newtype" role="group" aria-label="Nuevo culto" hidden></div><div id="turnbody"></div></section>
     <section id="mineview" aria-label="Mis cosas" hidden></section>
     <section id="carsview" aria-label="Autos" hidden></section>
     <section id="profileview" aria-label="Perfil" hidden>
@@ -689,10 +704,16 @@ button.seat{width:100%;border:0;font-family:inherit}
   <button type="button" class="ni" data-go="home" data-icon="home" aria-current="page"><span>Inicio</span></button>
   <button type="button" class="ni" data-go="cal" data-icon="cal"><span>Calendario</span></button>
   <div class="fabw" id="fabw" hidden><button type="button" class="fab" id="fab" aria-label="Añadir evento" hidden></button></div>
-  <button type="button" class="ni" data-go="mine" data-icon="lock" hidden><span>Mis cosas</span></button>
-  <button type="button" class="ni" data-go="cars" data-icon="car" hidden><span>Autos</span></button>
   <button type="button" class="ni" data-go="turns" data-icon="people"><span>Turnos</span></button>
   <button type="button" class="ni" data-go="profile" data-icon="user"><span>Perfil</span></button>
+  <div class="mas" id="mas" hidden>
+    <button type="button" class="ni" id="morebtn" data-icon="more" aria-expanded="false" aria-controls="morepanel"><span>Más</span></button>
+    <div class="morepanel" id="morepanel" role="group" aria-label="Más secciones" hidden>
+      <button type="button" class="mrow" data-go="mine" data-icon="lock" hidden><span>Mis cosas</span></button>
+      <button type="button" class="mrow" data-go="cars" data-icon="car" hidden><span>Autos</span></button>
+      <button type="button" class="mrow" data-go="profile" data-icon="user"><span>Perfil</span></button>
+    </div>
+  </div>
 </nav>
 
 <dialog id="dlg" aria-labelledby="dlgtitle"><div class="sheet" id="sheet"></div></dialog>
@@ -728,6 +749,7 @@ const ICONS = {
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/>',
   people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.8c2.1.6 3.5 2.4 3.5 5.2"/>',
+  more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   car:'<path d="M4 17v-5l2-5a2 2 0 0 1 2-1.3h8A2 2 0 0 1 18 7l2 5v5zM4 12h16M6 17v2.5M18 17v2.5M7.5 14.5h1M15.5 14.5h1"/>'
@@ -1490,11 +1512,13 @@ function render() {
   $('fab').hidden = $('fabw').hidden = !canEdit;
   // En «Mis cosas», el + añade algo personal: así nada privado acaba en el calendario de todos.
   $('fab').setAttribute('aria-label', view === 'mine' ? 'Añadir algo mío' : view === 'cars' ? 'Agregar pasajeros' : 'Añadir evento');
-  document.querySelector('.ni[data-go=mine]').hidden = !canMine();
-  document.querySelector('.ni[data-go=cars]').hidden = !hasCars;
-  const buttons = 4 + [canEdit, canMine(), hasCars].filter(Boolean).length;
-  document.querySelector('.bnav').classList.toggle('six', buttons === 6);
-  document.querySelector('.bnav').classList.toggle('seven', buttons === 7);
+  // Máximo 5 sitios: Mis cosas, Autos y Perfil van dentro de «Más»; si solo queda Perfil, va en la barra.
+  const more = canMine() || hasCars;
+  document.querySelector('.mrow[data-go=mine]').hidden = !canMine();
+  document.querySelector('.mrow[data-go=cars]').hidden = !hasCars;
+  document.querySelector('.ni[data-go=profile]').hidden = more;
+  $('mas').hidden = !more;
+  if (!more) closeMore();
   $('filterbar').hidden = !filter || !CALVIEWS.includes(view);
   renderChrome();
   $('filterbar').replaceChildren(...(filter ? [el('span', {}, `Mostrando: ${filter.v}`), el('button', {type:'button', class:'ghost', onclick:() => { filter = null; render(); }}, 'Ver todo')] : []));
@@ -1509,7 +1533,7 @@ function render() {
   $('turnsview').hidden = view !== 'turns';
   const a = document.activeElement, key = a?.closest?.('main, aside') ? a.getAttribute('data-f') : null;
   // Las vistas ocultas se vacían: al salir no queda en la página nada calculado de un programa privado.
-  ['home','weekcards','strip','dayevents','monthview','listview','turnsview','mineview'].forEach(i => $(i).replaceChildren());
+  ['home','weekcards','strip','dayevents','monthview','listview','turntabs','turnbody','mineview'].forEach(i => $(i).replaceChildren());
   // Autos se repinta por partes, para no borrar lo que se está escribiendo.
   if (view !== 'cars') $('carsview').replaceChildren();
   if (view === 'home') renderHome();
@@ -1615,15 +1639,18 @@ const kind = e => /no\s+hay\s+culto/.test(norm(e.title)) ? 'k-no'
   : e.type === 'Santa Cena' ? 'k-cena' : e.type === 'Vigilia' ? 'k-vig' : e.type === 'Culto misionero' ? 'k-mis'
   : !TYPES.includes(e.type) ? 'k-cus'
   : e.type === 'Culto' ? (dow(parse(e.date)) === 6 ? 'k-dom' : 'k-culto') : 'k-otro';
+// Mismo cálculo en fechas.html: no se guarda nada, el nombre siempre da el mismo color.
+const ownHue = name => [...name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()].reduce((h, c) => (h * 35 + c.codePointAt(0)) % 1009, 0) % 6;
+const paint = e => kind(e) === 'k-cus' ? `k-cus p${ownHue(e.type)}` : kind(e);
 const KINDS = [['k-cena','Santa Cena'],['k-vig','Vigilia'],['k-no','No hay culto'],['k-dom','Culto domingo'],['k-culto','Culto'],['k-mis','Misionero'],['k-cus','Propias'],['k-otro','Oración y otros']];
 // Con varias actividades en un día gana la primera especial; después, un culto.
 const RANK = k => ['k-cena','k-vig','k-no','k-mis','k-cus'].includes(k) ? 0 : k === 'k-otro' ? 2 : 1;
-const dayKind = list => list.map(kind).sort((a, b) => RANK(a) - RANK(b))[0] || '';
+const dayKind = list => { const e = [...list].sort((a, b) => RANK(kind(a)) - RANK(kind(b)))[0]; return e ? paint(e) : ''; };
 const fill = list => list.length ? ` has ${dayKind(list)}` : '';
 const extra = list => list.length > 1 ? el('em', {class:'extra', 'aria-hidden':'true'}, `+${list.length - 1}`) : null;
 const when = e => e.lastDay > e.date ? span(e) : e.allDay ? 'Todo el día' : `${e.start} a ${e.end}`;
 const dateTile = k => el('span', {class:'dtile', 'aria-hidden':'true'}, el('span', {}, cap(DAYS[dow(parse(k))].slice(0,3))), el('b', {}, String(parse(k).getDate())));
-const row = e => el('button', {type:'button', class:`row ${kind(e)}`, 'aria-label':spoken(e) + (filled(e) ? `, programa: ${filled(e)} de ${total(e)} anotados` : ''), 'data-f':e.id, onclick:() => openDetail(e.id)},
+const row = e => el('button', {type:'button', class:`row ${paint(e)}`, 'aria-label':spoken(e) + (filled(e) ? `, programa: ${filled(e)} de ${total(e)} anotados` : ''), 'data-f':e.id, onclick:() => openDetail(e.id)},
   dateTile(e.date),
   el('span', {class:'body'},
     el('span', {class:'line'},
@@ -1688,7 +1715,7 @@ function renderMonth() {
   const inGrid = visible().filter(e => overlaps(e, iso(start), end));
   const shown = new Set(inGrid.map(kind));
   // Las categorías propias se nombran una a una.
-  const names = KINDS.filter(([k]) => shown.has(k)).flatMap(([k, name]) => k === 'k-cus' ? [...new Set(inGrid.filter(e => kind(e) === k).map(e => e.type))].map(t => [k, t]) : [[k, name]]);
+  const names = KINDS.filter(([k]) => shown.has(k)).flatMap(([k, name]) => k === 'k-cus' ? [...new Set(inGrid.filter(e => kind(e) === k).map(e => e.type))].map(t => [`k-cus p${ownHue(t)}`, t]) : [[k, name]]);
   if (altarIn(iso(start), end).length) names.push(['k-altar', 'Limpieza del altar (solo responsables)']);
   const legend = names.length ? el('ul', {class:'key', 'aria-label':'Colores'}, ...names.map(([k, name]) => el('li', {class:k}, el('i'), name))) : null;
   // El día elegido se detalla si tiene algo, si se puede añadir o si no es hoy.
@@ -1755,10 +1782,16 @@ function renderTurns() {
   if (!list.some(t => t[0] === turn)) turn = 'Martes';
   const tabs = el('div', {class:'subtabs', role:'group', 'aria-label':'Elegir culto'}, ...list.map(([id, name]) =>
     el('button', {type:'button', class:'subtab', 'aria-pressed':String(id === turn), 'data-f':'turn-' + id,
-      onclick:() => { turn = id; render(); }}, name)));
-  if (!loaded) return $('turnsview').replaceChildren(tabs, el('p', {class:'empty'}, noData()));
+      onclick:() => { turn = id; render(); }}, id.startsWith('c:') ? el('i', {class:`dot t-${tkey(name)}`, 'aria-hidden':'true'}) : null, name)),
+    ...(canEdit ? [el('button', {type:'button', class:'subtab newtab', 'data-f':'turn-new', 'aria-expanded':String(!$('newtype').hidden), 'aria-controls':'newtype',
+      onclick:() => newType($('newtype').hidden)}, '+ Nuevo culto')] : []));
+  $('turntabs').replaceChildren(tabs);
+  // El formulario no se vuelve a crear al repintar: así no se borra lo que se está escribiendo.
+  if (!canEdit) newType(false);
+  else newTypeIdeas();
+  if (!loaded) return $('turnbody').replaceChildren(el('p', {class:'empty'}, noData()));
 
-  if (turn === 'altar') return $('turnsview').replaceChildren(tabs, ...altarTurns());
+  if (turn === 'altar') return $('turnbody').replaceChildren(...altarTurns());
 
   const z = zoned(new Date()), now = `${z.date}T${z.time}`;
   const done = e => e.allDay ? e.lastDay < todayKey : `${e.endDate}T${e.end}` <= now;
@@ -1793,7 +1826,7 @@ function renderTurns() {
       el('div', {class:'rows'}, ...list.filter(e => e.date.startsWith(m)).map(item))
     ]) : [el('p', {class:'empty'}, empty)])];
   };
-  $('turnsview').replaceChildren(tabs, summary, ...(hint ? [el('p', {class:'hint'}, hint)] : []),
+  $('turnbody').replaceChildren(summary, ...(hint ? [el('p', {class:'hint'}, hint)] : []),
     ...block('Próximos', coming, 'No hay fechas anotadas.'), ...block('Ya pasaron', past, 'Todavía no hay fechas pasadas.'));
 }
 
@@ -1914,12 +1947,81 @@ function programTools(inputs, boxes, getText) {
 }
 /* ---------- Categorías y grupos propios ---------- */
 const skey = s => SKEY[s] || 'grupo';
-const tkey = t => TKEY[t] || 'propio';
+const tkey = t => TKEY[t] || `propio p${ownHue(t)}`;
 const groups = () => [...SOCS, ...cats.grupos];
 const types = () => [...TYPES, ...cats.tipos];
 const isSpecial = e => !!TICON[e.type] || !TYPES.includes(e.type);
 const RESERVED = () => [...TYPES, ...SOCS, ...TURNS.map(t => t[0]), 'Ninguna', 'Automático', 'Limpieza', 'Limpieza del altar', 'Propias', 'No hay culto'];
 const ADD = '__add';
+
+// Comprobaciones de un nombre propio nuevo. «same»: ya existe (no hace falta guardarlo).
+function checkName(key, builtins, raw) {
+  const name = raw.trim().replace(/\s+/g, ' ');
+  const same = [...builtins, ...cats[key]].find(n => norm(n) === norm(name));
+  const bad = !name ? 'Escribe el nombre.'
+    : same ? ''
+    : name.length > 40 ? 'El nombre es demasiado largo (máximo 40 letras).'
+    : RESERVED().some(n => norm(n) === norm(name)) || name === ADD ? 'Ese nombre ya se usa. Elige otro.'
+    : cats[key].length >= 12 ? 'Ya hay 12, que es el máximo. Quita una primero.' : '';
+  return {name, same, bad};
+}
+async function addName(key, name) {
+  await saveCategory(key, name);
+  if (!cats[key].includes(name)) cats[key] = [...cats[key], name];
+}
+
+// «+ Nuevo culto» en Turnos.
+const IDEAS = ['Culto de alabanzas', 'Culto de niños', 'Campaña', 'Ayuno', 'Culto especial'];
+let typeForm = null;
+function buildTypeForm() {
+  const input = el('input', {id:'newtype-name', type:'text', maxlength:'40', autocomplete:'off', 'data-f':'newtype-name', 'aria-label':'Nombre del culto', placeholder:'Nombre del culto'});
+  const ideas = el('div', {class:'ideas', role:'group', 'aria-label':'Sugerencias'});
+  const error = el('p', {class:'error', role:'alert', hidden:''});
+  const fail = text => { error.hidden = false; error.textContent = text; };
+  const save = el('button', {type:'button', class:'secondary', onclick:async () => {
+    const {name, same, bad} = checkName('tipos', TYPES, input.value);
+    // Un tipo de siempre solo vale si tiene su propia pestaña.
+    const tab = same && turnList().find(t => t[1] === same || t[0] === 'c:' + same);
+    const problem = bad || (same && !tab ? 'Ese nombre ya se usa. Elige otro.' : '');
+    error.hidden = !problem; error.textContent = problem;
+    if (problem) return input.focus();
+    if (!same) {
+      save.disabled = true;
+      try { await addName('tipos', name); }
+      catch (err) { return fail(err?.userMessage || writeError(err)); }
+      finally { save.disabled = false; }
+    }
+    turn = tab ? tab[0] : 'c:' + name;
+    newType(false);
+    render();
+  }}, 'Guardar');
+  const cancel = el('button', {type:'button', class:'secondary', onclick:() => { newType(false); render(); document.querySelector('[data-f=turn-new]')?.focus(); }}, 'Cancelar');
+  input.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') { ev.preventDefault(); if (!save.disabled) save.click(); }
+    if (ev.key === 'Escape') cancel.click();
+  });
+  input.addEventListener('input', () => { error.hidden = true; });
+  $('newtype').replaceChildren(input, ideas, error, el('div', {class:'two'}, cancel, save));
+  return {input, ideas, error};
+}
+// Solo se sugieren los nombres que todavía no existen.
+function newTypeIdeas() {
+  if (!typeForm) return;
+  const free = IDEAS.filter(n => !types().some(t => norm(t) === norm(n)));
+  if (typeForm.ideas.dataset.names === free.join()) return;
+  typeForm.ideas.dataset.names = free.join();
+  typeForm.ideas.replaceChildren(...free.map(n => el('button', {type:'button', onclick:() => {
+    typeForm.input.value = n; typeForm.error.hidden = true; typeForm.input.focus();
+  }}, n)));
+}
+function newType(open) {
+  $('newtype').hidden = !open;
+  document.querySelector('[data-f=turn-new]')?.setAttribute('aria-expanded', String(open));
+  if (!open) { if (typeForm) { typeForm.input.value = ''; typeForm.error.hidden = true; } return; }
+  typeForm ||= buildTypeForm();
+  newTypeIdeas();
+  typeForm.input.focus();
+}
 
 // Lista desplegable con «Añadir otra…», que guarda el nombre para todos.
 function chooser(key, {id, first, builtins, value, addLabel, onChange}) {
@@ -1934,19 +2036,13 @@ function chooser(key, {id, first, builtins, value, addLabel, onChange}) {
   const input = el('input', {id:id + '-new', type:'text', maxlength:'40', autocomplete:'off', 'aria-label':addLabel, placeholder:addLabel});
   const error = el('p', {class:'error', role:'alert', hidden:''});
   const save = el('button', {type:'button', class:'secondary', onclick:async () => {
-    const name = input.value.trim().replace(/\s+/g, ' ');
-    const same = [...builtins, ...cats[key]].find(n => norm(n) === norm(name));
-    const bad = !name ? 'Escribe el nombre.'
-      : same ? ''
-      : RESERVED().some(n => norm(n) === norm(name)) || name === ADD ? 'Ese nombre ya se usa. Elige otro.'
-      : cats[key].length >= 12 ? 'Ya hay 12, que es el máximo. Quita una primero.' : '';
+    const {name, same, bad} = checkName(key, builtins, input.value);
     error.hidden = !bad; error.textContent = bad;
     if (bad) return input.focus();
     if (!same) {
       save.disabled = true;
       try {
-        await saveCategory(key, name);
-        if (!cats[key].includes(name)) cats[key] = [...cats[key], name];
+        await addName(key, name);
       } catch (err) {
         error.hidden = false; error.textContent = err?.userMessage || writeError(err);
         return;
@@ -2391,7 +2487,7 @@ const emptyHero = text => el('div', {class:'hero empty-hero'}, template(DECO), e
 const chevron = () => el('span', {class:'chev', 'aria-hidden':'true'}, icon('right', 18));
 function liteRow(e) {
   const k = kind(e), full = k === 'k-cena' || k === 'k-vig';
-  return el('button', {type:'button', class:`hrow ${k}`, 'data-f':'home-' + e.id, 'aria-label':spoken(e), onclick:() => openDetail(e.id)},
+  return el('button', {type:'button', class:`hrow ${paint(e)}`, 'data-f':'home-' + e.id, 'aria-label':spoken(e), onclick:() => openDetail(e.id)},
     el('span', {class:full ? 'ind full' : 'ind', 'aria-hidden':'true'}, full ? icon(kindIcon(e), 18) : el('i')),
     el('span', {class:'txt'}, el('strong', {}, e.title),
       el('small', {}, [dayShort(e.date), e.lastDay > e.date ? span(e) : e.allDay ? (k === 'k-no' ? '' : 'Todo el día') : e.start].filter(Boolean).join(' · '))),
@@ -2510,16 +2606,31 @@ function renderChrome() {
   document.querySelector('meta[name=theme-color]').content = view === 'mine' ? '#1B2440' : '#EEEEFB';
   if (view !== 'mine') { mineDay = mineShown = todayKey; mineScroll = 0; }   // al volver, empieza en hoy
   const here = inCal ? 'cal' : view;
-  document.querySelectorAll('.ni').forEach(b => b.dataset.go === here ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  document.querySelectorAll('[data-go]').forEach(b => b.dataset.go === here ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  // «Más» queda marcado cuando se está en una de las pantallas de dentro.
+  ['mine', 'cars', 'profile'].includes(here) ? $('morebtn').setAttribute('aria-current', 'true') : $('morebtn').removeAttribute('aria-current');
 }
+function openMore(open) {
+  $('morepanel').hidden = !open;
+  $('morebtn').setAttribute('aria-expanded', String(open));
+}
+function closeMore() { openMore(false); }
 function go(where) {
   carOpen = seatPick = null;
   setView(where === 'cal' ? calView : where);
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('.ni').forEach(b => {
-  b.prepend(icon(b.dataset.icon, 23));
-  b.addEventListener('click', () => go(b.dataset.go));
+document.querySelectorAll('.bnav [data-icon]').forEach(b => b.prepend(icon(b.dataset.icon, 28)));
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { closeMore(); go(b.dataset.go); }));
+$('morebtn').addEventListener('click', () => openMore($('morepanel').hidden));
+// Tocar fuera solo cierra el panel (no abre lo que haya debajo); los botones de la barra sí responden.
+document.addEventListener('click', ev => {
+  if ($('morepanel').hidden || $('mas').contains(ev.target)) return;
+  closeMore();
+  if (!ev.target.closest('.bnav')) { ev.preventDefault(); ev.stopPropagation(); }
+}, true);
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && !$('morepanel').hidden) { closeMore(); $('morebtn').focus(); }
 });
 $('back').append(icon('left'));
 $('back').addEventListener('click', () => go('home'));
@@ -2755,7 +2866,7 @@ function openDetail(id) {
   const fact = (name, text) => el('p', {class:'fact'}, icon(name, 20), el('span', {}, text));
   openSheet(e.title,
     el('div', {class:'facts'},
-      el('div', {class:'chips'}, el('span', {class:`chip kchip ${kind(e)}`}, TICON[e.type] ? icon(TICON[e.type], 13) : null, kind(e) === 'k-no' ? 'No hay culto' : e.type),
+      el('div', {class:'chips'}, el('span', {class:`chip kchip ${paint(e)}`}, TICON[e.type] ? icon(TICON[e.type], 13) : null, kind(e) === 'k-no' ? 'No hay culto' : e.type),
         e.society ? el('span', {class:`chip s-${skey(e.society)}`}, `A cargo: ${e.society}`) : null),
       fact('cal', longDate(parse(e.date)) + ' de ' + e.date.slice(0,4)),
       fact('clock', span(e)), e.place ? fact('pin', e.place) : null,
