@@ -53,7 +53,7 @@ i{font-style:normal}
 .now span{display:inline-block}
 .word{border-radius:24px;padding:14px 18px 15px;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.64));border:1px solid #fff;box-shadow:var(--shadow);overflow-wrap:anywhere}
 .word .vh{display:flex;align-items:center;gap:10px}
-.word i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#8079f7,#6258e8)}
+.word img{flex:none;width:52px;height:52px}
 .word .vh>div{min-width:0}
 .word h2{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.3px;line-height:1.35;color:#4a43d6}
 .word .vh p{margin:2px 0 0;font-size:12.5px;color:#585c80}
@@ -108,7 +108,7 @@ i{font-style:normal}
 #home{display:flex;flex-direction:column;gap:14px}
 .hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .hstat{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;padding:13px 14px;border-radius:24px;background:var(--glass);border:1px solid #fff;box-shadow:var(--shadow)}
-.hstat i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.hstat img{width:54px;height:54px}
 .v{background:linear-gradient(145deg,#c3a7fb,#9a7cf0)}
 .b{background:linear-gradient(145deg,#8fb4ff,#5a7ff0)}
 .c{background:linear-gradient(145deg,#ffbcae,#fb8f86)}
@@ -659,7 +659,7 @@ button.seat{width:100%;border:0;font-family:inherit}
     <header class="top">
       <div class="hello" id="hello"><div class="htitle"><h1>MMM GINEBRA</h1><p class="now" id="now"></p></div><svg class="avatar" aria-hidden="true" viewBox="0 0 120 120"><defs><linearGradient id="chbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c9d4ff"/><stop offset=".55" stop-color="#8f9bf7"/><stop offset="1" stop-color="#b58cf6"/></linearGradient><clipPath id="chclip"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#chclip)"><rect width="120" height="120" fill="url(#chbg)"/><circle cx="92" cy="30" r="9" fill="#fff" opacity=".55"/><path d="M14 38q4-8 12-4 6-5 11 4z" fill="#fff" opacity=".55"/><path d="M-5 104q35-18 70-6t60-4v30H-5z" fill="#6f74e6" opacity=".55"/><path d="M22 76l20-11v37H22zM98 76 78 65v37h20z" fill="#e4e7ff"/><path d="M19 77l23-14v7L22 82zM101 77 78 63v7l20 12z" fill="#6357d8"/><path d="M40 102V58l20-17 20 17v44z" fill="#fff"/><path d="M36 60 60 39l24 21-3 4-21-18-21 18z" fill="#5446cc"/><path d="M53 42V30l7-9 7 9v12l-7-5z" fill="#fff"/><path d="M51 31 60 19l9 12-2.500 2-6.500-9-6.500 9z" fill="#5446cc"/><path d="M60 8v12M55.500 12h9" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><circle cx="60" cy="62" r="6" fill="#8f9bf7"/><path d="M60 56v12M54 62h12" stroke="#fff" stroke-width="1.600"/><path d="M51 102V85a9 9 0 0 1 18 0v17z" fill="#5446cc"/><path d="M27 86a3.500 3.500 0 0 1 7 0v9h-7zM86 86a3.500 3.500 0 0 1 7 0v9h-7z" fill="#8f9bf7"/><path d="M-5 108q40-12 70-6t60-2v25H-5z" fill="#eef0ff"/><path d="M54 102h12l9 20H45z" fill="#cfd4fb"/></g></svg></div>
       <section class="word" id="word" aria-label="Versículo de hoy">
-        <div class="vh"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.5-.2 8.5 1.5 2-1.7 5-2 8.5-1.5V5C17 4.5 14 4.8 12 6.5zM12 6.5V20"/></svg></i>
+        <div class="vh"><img src="icons/3d-culto.webp" alt="" width="52" height="52">
           <div><h2 id="greet">Buen día</h2><p>Este texto bíblico es para ti.</p></div></div>
         <p class="vtext" id="vtext" hidden></p><p class="vref" id="vref" hidden></p>
       </section>
@@ -2490,11 +2490,13 @@ const dayShort = k => `${cap(DAYS[dow(parse(k))])} ${shortDate(k)}`;
 const hours = e => e.lastDay > e.date ? span(e) : e.allDay ? 'Todo el día' : `${e.start}–${e.end}`;
 const kindIcon = e => kind(e) === 'k-cena' ? 'cup' : kind(e) === 'k-vig' ? 'moon' : kind(e) === 'k-mis' ? 'globe' : 'church';
 
+// Imagen 3D decorativa de Inicio.
+const img3d = (e, size) => el('img', {src:`icons/3d-${kind(e) === 'k-cena' ? 'cena' : kind(e) === 'k-vig' ? 'vigilia' : 'culto'}.webp`, alt:'', width:size, height:size});
 // Tarjeta grande de un culto. Toda ella abre el detalle.
-function hero(e, {tag, title, sub, bar}) {
+function hero(e, {tag, title, sub, bar, img}) {
   return el('button', {type:'button', class:'hero', 'data-f':'hero', 'aria-label':`${title}. ${spoken(e)}. Ver detalle`, onclick:() => openDetail(e.id)},
     template(DECO),
-    el('span', {class:'tag'}, el('i', {}, icon(kindIcon(e), 15)), el('span', {}, tag)),
+    el('span', {class:'tag'}, img ? img3d(e, 40) : el('i', {}, icon(kindIcon(e), 15)), el('span', {}, tag)),
     el('span', {class:'htext'}, el('span', {class:'hmain'}, el('strong', {}, title), el('span', {class:'hsub'}, sub)),
       el('span', {class:'go', 'aria-hidden':'true'}, icon('right', 20))),
     bar ? el('span', {class:'hbar'}, el('span', {class:'track'}, el('i', {style:`width:${bar.pct}%`})), el('b', {}, bar.text)) : null);
@@ -2560,19 +2562,19 @@ tick();
 
 function renderHome() {
   const list = upcoming(), services = list.filter(isService), next = services[0];
-  const stat = (cls, ic, e, value, unit, label) => {
-    const inside = [el('i', {class:cls}, icon(ic, 18)), el('b', {}, value, unit ? el('small', {}, ' ' + unit) : null), el('span', {}, label)];
+  const stat = (cls, pic, e, value, unit, label) => {
+    const inside = [el('img', {src:`icons/3d-${pic}.webp`, alt:'', width:54, height:54}), el('b', {}, value, unit ? el('small', {}, ' ' + unit) : null), el('span', {}, label)];
     return e ? el('button', {type:'button', class:'hstat', 'data-f':'stat-' + cls, 'aria-label':`${label}: ${longDate(parse(e.date))}. Ver detalle`, onclick:() => openDetail(e.id)}, ...inside)
       : el('div', {class:'hstat'}, ...inside);
   };
-  const until = (cls, ic, type, label) => {
+  const until = (cls, pic, type, label) => {
     const e = list.find(x => x.type === type && kind(x) !== 'k-no');
     const d = e ? daysTo(e) : 0;
-    return !e ? stat(cls, ic, null, loaded ? '—' : '…', '', label) : d === 0 ? stat(cls, ic, e, 'Hoy', '', label) : stat(cls, ic, e, String(d), d === 1 ? 'día' : 'días', label);
+    return !e ? stat(cls, pic, null, loaded ? '—' : '…', '', label) : d === 0 ? stat(cls, pic, e, 'Hoy', '', label) : stat(cls, pic, e, String(d), d === 1 ? 'día' : 'días', label);
   };
   const cards = el('div', {class:'hstats'},
-    until('v', 'cup', 'Santa Cena', 'Santa Cena'), until('b', 'moon', 'Vigilia', 'Vigilia'),
-    next ? stat('c', 'church', next, String(parse(next.date < todayKey ? todayKey : next.date).getDate()), '', 'Próximo culto') : stat('c', 'church', null, loaded ? '—' : '…', '', 'Próximo culto'));
+    until('v', 'cena', 'Santa Cena', 'Santa Cena'), until('b', 'vigilia', 'Vigilia', 'Vigilia'),
+    next ? stat('c', 'culto', next, String(parse(next.date < todayKey ? todayKey : next.date).getDate()), '', 'Próximo culto') : stat('c', 'culto', null, loaded ? '—' : '…', '', 'Próximo culto'));
 
   let big;
   if (!next) big = emptyHero(!loaded ? noData() : 'No hay cultos anotados por ahora.');
@@ -2582,7 +2584,7 @@ function renderHome() {
     const total = before ? daysBetween(before, next.date) : 7;
     const pct = Math.round(100 * Math.min(1, Math.max(.08, 1 - daysTo(next) / Math.max(1, total))));
     big = hero(next, {tag:`Hoy, ${longDate(parse(todayKey)).toLowerCase()}`, title:`Próximo: ${next.title}`,
-      sub:`${dayShort(next.date)} · ${hours(next)}`, bar:{pct, text:countdown(next)}});
+      sub:`${dayShort(next.date)} · ${hours(next)}`, img:true, bar:{pct, text:countdown(next)}});
   }
 
   const clean = canEdit ? altarAhead().slice(0,1) : [];
