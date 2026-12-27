@@ -206,7 +206,6 @@ nav{position:fixed;bottom:0;left:0;right:0;height:calc(68px + env(safe-area-inse
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .volvercal{display:inline-flex;align-items:center;align-self:flex-start;min-height:48px;margin:10px 20px 0;padding:0 18px;border-radius:24px;background:#fff;border:1px solid var(--line);color:var(--acc);font-weight:700;font-size:15px;text-decoration:none}
 .cerrado header,.cerrado nav{display:none}
-.copiar{display:flex;flex-direction:column;gap:8px;grid-column:1/-1}
 @media (min-width:768px) and (min-height:500px){.cerrado .app{margin:0 auto;max-width:560px}.volvercal{margin-left:26px}}
 </style>
 </head>
@@ -233,15 +232,6 @@ import {firebaseConfig} from './firebase-config.js';
 /* Misma base, sesión y versión que el calendario. Datos: doctrina/{curso}/(temas|alumnos|sesiones). */
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/';
 const CURSO='discipulado-2026';
-/* App anterior (proyecto aparte). Solo se usa para LEER y copiar sus datos. */
-const ANTERIOR={
-  apiKey: "AIzaSyBBadBw9ISyXhrArD9D5Kua1AZtKvHgT4c",
-  authDomain: "antioquia-9b5a7.firebaseapp.com",
-  projectId: "antioquia-9b5a7",
-  storageBucket: "antioquia-9b5a7.firebasestorage.app",
-  messagingSenderId: "215703881297",
-  appId: "1:215703881297:web:932bcc23831f1ffd1ada70"
-};
 let App,A,F,fbApp,auth,fbDb;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -393,7 +383,7 @@ function vInicio(){
   </div>
   <section class="secc solo-m"><div class="sech"><h2>Por recuperar</h2><span class="sub">${pend.length} alumno${pend.length===1?'':'s'}</span></div>${porRec||'<div class="vacio">Nadie tiene clases por recuperar.</div>'}</section>
   <section class="secc panel-w"><div class="sech"><h2>Alumnos</h2><button class="link" data-tab="alumnos">Ver todos</button></div>${todos||'<div class="vacio">No hay alumnos aquí todavía.</div>'}</section>
-  ${vCopiar()}</div>`;
+  </div>`;
 }
 
 function tarjeta({a,s}){
@@ -586,7 +576,6 @@ document.addEventListener('click',e=>{
     if(!lista.profesor){toast('Escribe quién da la clase');document.getElementById('s-prof').focus();return}
     lista.fecha=document.getElementById('s-fecha').value||hoy();lista.nota=document.getElementById('s-nota').value;
     S.sesion(lista);lista=null;clear('s-prof','s-fecha');tab='alumnos';render();toast('Asistencia guardada'+(ns>1?' · '+ns+' subtemas':''));return}
-  if(d.act==='copiar'){copiar();return}
 });
 document.addEventListener('change',e=>{
   if(!acceso)return;
@@ -614,7 +603,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='f-tema'){const n=v('n-tema');if(!n){toast('Primero escribe el nombre del tema');document.getElementById('n-tema').focus();return}clear('n-tema');S.addTema(n);render();toast('Tema añadido')}
 });
 /* ---------- quién puede entrar ---------- */
-let acceso=false,esAdmin=false,usuario=null,paradas=[],datos=[],vuelta=0,copiaTxt='',copiando=false;
+let acceso=false,esAdmin=false,usuario=null,paradas=[],datos=[],vuelta=0;
 const llegado=new Set();
 const cargado=()=>llegado.size===4;
 const readJson=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
@@ -624,7 +613,7 @@ const openDb=()=>{try{return F.initializeFirestore(fbApp,{localCache:F.persisten
 /* Quita de la pantalla y de la memoria todo lo de los alumnos y muestra el aviso. */
 function cerrar(mensaje){
   datos.forEach(f=>f());datos=[];llegado.clear();
-  acceso=false;db=vacia();ref=null;fs=null;lista=null;detalle=null;recup=null;abierto=null;editNom=false;editTit=false;busca='';copiaTxt='';
+  acceso=false;db=vacia();ref=null;fs=null;lista=null;detalle=null;recup=null;abierto=null;editNom=false;editTit=false;busca='';
   for(const k in draft)delete draft[k];
   document.body.classList.add('cerrado');
   document.getElementById('head').innerHTML='';document.getElementById('marca').textContent='';
@@ -689,52 +678,6 @@ async function onUser(u){
     hay[c]=snap.exists();decidir();
   },()=>{hay[c]=false;decidir()}));
 }
-
-/* ---------- copiar desde la app anterior (solo el encargado) ---------- */
-function vCopiar(){
-  if(!esAdmin)return '';
-  return `<div class="copiar"><button class="btn ghost" data-act="copiar" ${copiando?'disabled':''}>Copiar datos de la app anterior</button>${copiaTxt?`<p class="note" role="status">${esc(copiaTxt)}</p>`:''}</div>`;
-}
-async function copiar(){
-  if(copiando||!esAdmin)return;
-  if(!navigator.onLine){copiaTxt='Para copiar necesitas internet.';render();return}
-  copiando=true;copiaTxt='Copiando…';render();
-  let vieja=null,escritos=0;
-  try{
-    vieja=App.initializeApp(ANTERIOR,'anterior');
-    const a2=A.initializeAuth(vieja,{persistence:A.inMemoryPersistence});
-    try{await A.signInAnonymously(a2)}catch(e){console.warn('Sin acceso anónimo',e)}
-    const origen=F.getFirestore(vieja);   // solo lectura
-    const de=F.doc(origen,'doctrina',CURSO),a=F.doc(fbDb,'doctrina',CURSO);
-    const nombres=['temas','alumnos','sesiones'],cuenta={temas:0,alumnos:0,sesiones:0};
-    /* Primero se lee todo, antiguo y nuevo, siempre del servidor. */
-    const [ajViejo,ajNuevo,viejos,nuevos]=await conLimite(Promise.all([F.getDocFromServer(de),F.getDocFromServer(a),
-      Promise.all(nombres.map(n=>F.getDocsFromServer(F.collection(de,n)))),
-      Promise.all(nombres.map(n=>F.getDocsFromServer(F.collection(a,n))))]));
-    const faltan=[];let estaban=0;
-    if(ajViejo.exists()&&!ajNuevo.exists())faltan.push([a,ajViejo.data()]);
-    nombres.forEach((n,i)=>{
-      const ya=new Set(nuevos[i].docs.map(d=>d.id));
-      viejos[i].docs.forEach(d=>{if(ya.has(d.id))estaban++;else{faltan.push([F.doc(a,n,d.id),d.data(),n])}});
-    });
-    for(let k=0;k<faltan.length;k+=400){
-      const parte=faltan.slice(k,k+400),b=F.writeBatch(fbDb);
-      parte.forEach(([r,x])=>b.set(r,x));
-      await conLimite(b.commit());
-      parte.forEach(([,,n])=>{if(n){cuenta[n]++;escritos++}});
-    }
-    const hallados=viejos.reduce((t,q)=>t+q.size,0);
-    copiaTxt=!hallados?'La app anterior no tiene datos que copiar.'
-      :`Copiados: ${cuenta.temas} temas, ${cuenta.alumnos} alumnos y ${cuenta.sesiones} clases. Ya estaban (no se tocaron): ${estaban}.`;
-  }catch(e){
-    console.warn(e);
-    copiaTxt=`No se pudo copiar todo (${e.code||e.message}). Copiados antes del fallo: ${escritos}. Puedes repetirlo.`;
-  }finally{
-    if(vieja)App.deleteApp(vieja).catch(()=>{});
-    copiando=false;render();
-  }
-}
-const conLimite=p=>{let h;return Promise.race([p,new Promise((_,no)=>{h=setTimeout(()=>no(new Error('la red tarda demasiado')),20000)})]).finally(()=>clearTimeout(h))};
 
 addEventListener('online',()=>render());
 addEventListener('offline',()=>{estado='Sin internet · se sincroniza al volver';render()});
