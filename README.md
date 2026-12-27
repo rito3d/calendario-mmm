@@ -93,6 +93,12 @@ En **Personas**, cada persona tiene una de estas opciones:
 
 El encargado **tampoco lo ve** hasta que lo elija en **Personas → Tu permiso**.
 
+### Doctrina (curso de discipulado)
+La página `doctrina.html` se abre desde **Más → Doctrina**. La ven y la cambian solo el encargado y quienes él marque en
+**Personas → ¿Quién puede dar clases de doctrina?**. Para esto hay que publicar las reglas nuevas.
+La primera vez, el encargado abre **Doctrina** y toca **Copiar datos de la app anterior** (antes de cargar temas a mano,
+para que no salgan repetidos). La app anterior no se modifica.
+
 ### El saludo de Inicio
 Quien entra ve su nombre sobre el versículo del día: «Buen miércoles, hermana Rosy». El encargado elige en **Personas** el título
 de cada uno (Hermano, Hermana, Pastor o Pastora). Para esto hay que publicar las reglas nuevas.

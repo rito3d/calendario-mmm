@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EEEEFB">
+<title>Doctrina · Agenda MMM Ginebra</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Agenda MMM">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jakarta-400.woff2) format('woff2')}
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/jakarta-500.woff2) format('woff2')}
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/jakarta-600.woff2) format('woff2')}
+@font-face{font-family:'Jakarta';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/jakarta-700.woff2) format('woff2')}
+:root{color-scheme:light;
+--bg:#F6F6FE;--card:#fff;--ink:#0B0F2E;--mute:#585C7E;--line:#DEDFF2;--acc:#4A43D6;
+--navy:#5B52E0;--side:#5B52E0;--btn:#5B52E0;--pale:#E9E8FC;--pale2:#DAD8F8;--soft:#fff;--panel:#fff;
+--ok:#1f6b3a;--okbg:#ddf1e3;--bad:#8a3a0b;--badbg:#fce9dc;--track:#CFCDF3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Jakarta',system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:5}
+button,input,select,textarea{font-family:'Jakarta',system-ui,sans-serif}
+.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(120px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+header{padding:18px 20px 0;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:26px;line-height:1.15;color:var(--acc);overflow-wrap:anywhere}
+h2{margin:0;font-size:19px}
+header .sub{font-size:15px}
+.w{display:none}
+.tophead{display:flex;align-items:flex-start;gap:8px}
+.tophead .grow{gap:4px}
+.ico{width:44px;height:44px;flex:none;border-radius:22px;border:0;background:var(--pale);color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.busca{position:relative}
+.busca svg{position:absolute;left:16px;top:14px;width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2;pointer-events:none}
+.busca input{height:48px;border:0;border-radius:14px;background:var(--soft);padding-left:46px}
+.hero{background:var(--navy);color:#fff;border-radius:26px;padding:14px 16px 20px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.hero h1{color:#fff;font-size:23px}
+.hero small{font-size:14px;color:#E1DFFB}
+.hero .heroh{align-self:stretch;display:flex;justify-content:space-between}
+.hero .ico{background:transparent;color:#fff}
+.hero .av{width:88px;height:88px;border-radius:44px;font-size:30px;margin-top:-24px;background:#E1DFFB;color:#5B52E0;margin-bottom:6px}
+.hero .stats{align-self:stretch;margin-top:12px}
+.hero .stat{background:none;color:#fff;padding:0;text-align:center}.hero .stat span{color:#E1DFFB;font-size:14px}
+main{padding:14px 20px;display:flex;flex-direction:column;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--pale);color:var(--acc);border-radius:16px;padding:10px 12px}
+.stat b{display:block;font-size:24px}.stat span{font-size:12px}
+.stats .solo-w{display:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;font-size:13px;cursor:pointer}
+.chip.on{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
+.card{background:var(--pale);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;border:0;color:inherit;font:inherit;text-align:left;width:100%;cursor:pointer}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.av{width:46px;height:46px;border-radius:50%;background:var(--pale);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.card .av{background:var(--card)}
+.grow{flex:1;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.name{font-weight:700;font-size:15px;color:var(--acc)}.sub{font-size:13px;color:var(--mute)}.sub.ok{color:var(--ok)}
+.tag{font-size:12px;font-weight:700;padding:6px 12px;border-radius:20px;white-space:nowrap;background:var(--badbg);color:var(--bad)}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.hot{background:#a8430c;color:#fff}
+.bar{display:block;flex:1;height:8px;border-radius:4px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.num{font-size:12px;color:var(--mute);white-space:nowrap}
+.list{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.li.pend{background:var(--badbg)}
+.dot{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700}
+.dot.ok{background:#1f6b3a}.dot.no{background:#a8430c}.dot.next{border:2px solid var(--acc);background:var(--pale)}.dot.later{border:2px solid var(--line)}.dot.half{border:2px solid var(--ok);background:linear-gradient(90deg,var(--ok) 50%,transparent 50%)}
+.li.subli{padding:8px 14px 8px 62px;gap:10px;flex-wrap:wrap}.li.subli>.grow{flex:1 1 140px}.li.subli>.btn,.li.subli>.row{margin-left:auto}.dot.sm{width:20px;height:20px;font-size:11px}
+.pick{width:100%;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:52px}
+.pick.on{background:var(--pale)}
+.box{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px}
+.pick.on .box{background:var(--btn);border-color:var(--btn)}
+.li.hecho{opacity:.65}.pick:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--btn);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.btn.sm{padding:0 12px;font-size:13px}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+.btn.big{min-height:54px;border-radius:27px;font-weight:700;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.link{border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;min-height:44px;padding:0 4px;cursor:pointer}
+.alert{background:var(--badbg);color:var(--bad);border-radius:16px;padding:12px 14px;font-size:14px}
+.alert b{display:block}
+textarea{width:100%;min-height:96px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;line-height:1.4;padding:12px 14px;resize:vertical}
+.quedo{background:var(--pale);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.quedo b{font-size:13px;color:var(--acc)}.quedo q{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+input,select{width:100%;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;padding:0 14px}
+.form{display:flex;gap:8px}.form input{flex:1}
+.toggle{display:flex;gap:8px;flex:none}.toggle button{width:48px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.toggle .p.on{background:#1f6b3a;border-color:#1f6b3a;color:#fff}.toggle .f.on{background:#a8430c;border-color:#a8430c;color:#fff}
+.cuenta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:13px;font-weight:700;align-items:center}
+.cuenta b{padding:4px 10px;border-radius:10px;white-space:nowrap}
+.col{display:flex;flex-direction:column;gap:12px}
+.clase{background:var(--navy);color:#fff;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.clase small{font-size:12px;color:#E1DFFB}.clase b{font-size:19px}.clase>span{font-size:14px}
+.alumnos-lista .list{border:0;border-radius:0}.alumnos-lista .li{padding:8px 0;border:0;gap:10px}
+/* inicio */
+.proxima{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:22px;padding:14px 12px 14px 20px;background:var(--card);color:var(--ink);font:inherit;text-align:left;width:100%;cursor:pointer}
+.proxima .grow{gap:6px}.proxima b{font-size:20px;color:var(--acc);line-height:1.2}.proxima .t{font-size:14px;line-height:1.4}
+.proxima svg{width:126px;max-width:40%;height:auto;flex:none}
+.proxima .cta{display:none}
+.secc{display:flex;flex-direction:column;gap:8px}
+.sech{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
+.curso{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tc{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;border:0;background:var(--pale);color:var(--acc);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.tc small{font-size:12px}.tc b{font-size:15px;line-height:1.25;flex:1}
+.tc.navy,.tema.navy{background:var(--navy);color:#fff}
+.navy .bar{background:#ffffff33}.navy .bar i{background:#fff}
+.persona{display:flex;align-items:center;gap:14px;border:0;background:none;padding:4px 0;color:var(--ink);font:inherit;text-align:left;width:100%;cursor:pointer;min-height:56px}
+.persona .pct{font-size:14px;font-weight:700;white-space:nowrap}
+.panel-w{display:none}
+.home{display:flex;flex-direction:column;gap:14px}
+.izq{display:flex;flex-direction:column;gap:14px}
+/* temas */
+.temas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.tema{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--pale);overflow-wrap:anywhere}
+.tema.nodado{background:var(--soft)}
+.tema h3{margin:0;font-size:15px;line-height:1.25;color:var(--acc);flex:1}
+.tema .sub{font-size:12px}
+.tema .cab{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+.tema .dot{width:22px;height:22px;font-size:12px}
+.tema>.btn{background:var(--card);color:var(--acc);border:0;padding:0 8px}
+.tema.navy h3,.tema.navy .sub,.tema.navy .cab{color:#fff}
+.tema.navy>.btn{background:#ffffff26;color:#fff}
+.tema.navy .dot.half{border-color:#fff;background:linear-gradient(90deg,#fff 50%,transparent 50%)}
+.tema.open{grid-column:1/-1;background:var(--card);border:1px solid var(--line)}
+.tema .edit{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.temas>.empty{grid-column:1/-1}
+/* alumno */
+.det{display:flex;flex-direction:column;gap:12px}
+.det>div{display:flex;flex-direction:column;gap:10px}
+.det .d-temas .list{border:0;border-radius:0}.det .d-temas .li{padding-left:0;padding-right:0}.det .d-temas .li.pend,.det .d-temas form.li{padding-left:10px;padding-right:10px;border-radius:14px}.det .d-temas .li.subli{padding-left:48px}
+.porrec{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--pale)}
+/* barra inferior */
+nav{position:fixed;bottom:0;left:0;right:0;height:calc(68px + env(safe-area-inset-bottom));z-index:6}
+.marca{display:none}
+.nbg{position:absolute;inset:0;display:flex;filter:drop-shadow(0 -3px 8px rgba(91,82,224,.14));pointer-events:none}
+.nbg i{flex:1;background:var(--card)}
+.nbg .hueco{flex:none;width:110px;display:flex;flex-direction:column;margin:0 -.5px}
+.nbg svg{display:block;width:111px;height:40px;fill:var(--card);flex:none}
+.tabs{position:relative;max-width:560px;height:68px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs button{border:0;background:none;color:var(--mute);font-weight:600;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0;white-space:nowrap}
+.tabs button.on{color:var(--acc);font-weight:700}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs #t-lista{position:relative;justify-content:flex-end;padding-bottom:9px}
+.tabs #t-lista .bola{position:absolute;top:-40px;left:50%;margin-left:-32px;width:64px;height:64px;border-radius:50%;background:var(--btn);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(91,82,224,.35)}
+.tabs #t-lista .bola svg{width:30px;height:30px;stroke-width:2.2}
+.tabs #t-lista.on .bola{outline:3px solid var(--pale2)}
+.empty{text-align:center;color:var(--mute);padding:28px 10px;font-size:14px}
+.vacio{color:var(--mute);font-size:14px;padding:4px 0}
+.note{font-size:12px;color:var(--mute);text-align:center}
+.estado{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}.estado::before{content:"";width:8px;height:8px;border-radius:4px;background:#9aa3c7;flex:none}.estado.on::before{background:#2fae62}
+.edit-tit{display:flex;flex-direction:column;gap:8px}.edit-tit label{font-size:13px;color:var(--mute)}
+.oculto{position:absolute;left:-9999px}
+.toast{position:fixed;left:50%;bottom:calc(124px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--btn);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8}
+.toast.show{opacity:1}
+/* iPad: menú lateral y columnas */
+@media (min-width:768px) and (min-height:500px){
+  nav{top:0;bottom:0;right:auto;width:calc(184px + env(safe-area-inset-left));height:auto;background:var(--side);padding:calc(28px + env(safe-area-inset-top)) 12px 20px calc(12px + env(safe-area-inset-left));overflow-y:auto}
+  .nbg{display:none}
+  .marca{display:block;color:#fff;font-size:19px;font-weight:700;line-height:1.3;padding:0 10px 22px;overflow-wrap:anywhere}
+  .tabs{display:flex;flex-direction:column;gap:6px;height:auto}
+  .tabs button,.tabs #t-lista{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;border-radius:14px;color:#E1DFFB;font-size:15px}
+  .tabs button.on,.tabs #t-lista.on{background:#fff;color:#5B52E0}
+  .tabs svg{width:22px;height:22px;flex:none}
+  .tabs #t-lista .bola{position:static;margin:0;width:22px;height:22px;background:none;color:inherit;box-shadow:none;outline:0}
+  .tabs #t-lista .bola svg{width:22px;height:22px;stroke-width:2}
+  .app{max-width:none;margin:0 0 0 calc(184px + env(safe-area-inset-left));padding-left:0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  header{padding:26px 26px 0}
+  header,main{width:100%;max-width:1200px}
+  main{padding:18px 26px}
+  h1{font-size:28px}
+  .m{display:none}.w{display:inline}
+  header .ico.volver{display:none}
+  .toast{bottom:24px;left:calc(50% + 92px)}
+  .inicio-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:start}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .stats .solo-w{display:block;background:var(--badbg);color:var(--bad)}
+  .stat{padding:16px 18px;border-radius:18px}.stat b{font-size:30px}.stat span{font-size:14px}
+  .stats .stat:first-child{background:var(--navy);color:#fff}
+  .hero .stats{grid-template-columns:repeat(3,minmax(0,1fr));max-width:520px;align-self:center;width:100%}
+  .hero .stat,.hero .stats .stat:first-child{background:none;padding:0}.hero .stat b{font-size:24px}
+  .home{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+  .home>.stats,.home>.note{grid-column:1/-1}
+  .solo-m{display:none}
+  .panel-w{display:flex;background:var(--panel);border-radius:22px;padding:18px}
+  .izq .proxima{order:2;padding:22px 24px}
+  .proxima .cta{display:inline-flex;align-self:flex-start;align-items:center;min-height:48px;padding:0 22px;border-radius:24px;background:var(--btn);color:#fff;font-weight:700;font-size:15px}
+  .proxima svg{width:150px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+  .temas{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .lista{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:22px;align-items:start}
+}
+/* antes del bloque ancho para que allí se pueda mostrar la palabra completa */
+.toggle .largo{display:none}
+@media (min-width:1000px) and (min-height:500px){
+  .toggle button.p{width:108px}.toggle button.f{width:92px}
+  .toggle .largo{display:inline}
+  .det{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"pend temas" "datos temas";gap:18px 26px;align-items:start}
+  .d-pend{grid-area:pend}.d-temas{grid-area:temas}.d-datos{grid-area:datos}
+  .alumnos-lista .li{background:var(--pale);border-radius:18px;padding:10px 14px;margin-bottom:10px}
+  .alumnos-lista .av{background:var(--card)}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.volvercal{display:inline-flex;align-items:center;align-self:flex-start;min-height:48px;margin:10px 20px 0;padding:0 18px;border-radius:24px;background:#fff;border:1px solid var(--line);color:var(--acc);font-weight:700;font-size:15px;text-decoration:none}
+.cerrado header,.cerrado nav{display:none}
+.copiar{display:flex;flex-direction:column;gap:8px;grid-column:1/-1}
+@media (min-width:768px) and (min-height:500px){.cerrado .app{margin:0 auto;max-width:560px}.volvercal{margin-left:26px}}
+</style>
+</head>
+<body class="cerrado">
+<div class="app">
+  <a class="volvercal" href="./">‹ Calendario</a>
+  <header id="head"></header>
+  <main id="main"><div class="empty" role="status">Cargando…</div></main>
+</div>
+<nav aria-label="Secciones">
+  <div class="nbg" aria-hidden="true"><i></i><span class="hueco"><svg viewBox="0 0 111 40" preserveAspectRatio="none"><path d="M0 0C20 0 18 36 55.5 36S91 0 111 0V40H0Z"/></svg><i></i></span><i></i></div>
+  <div class="marca" id="marca"></div>
+  <div class="tabs">
+  <button id="t-inicio" data-tab="inicio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Inicio</button>
+  <button id="t-alumnos" data-tab="alumnos"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>Alumnos</button>
+  <button id="t-lista" data-tab="lista"><span class="bola" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM15 5h4v16H5V5h4M9 14l2.5 2.5L16 12"/></svg></span>Pasar lista</button>
+  <button id="t-temas" data-tab="temas"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg>Temas</button>
+  <button id="t-pend" data-tab="pend"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Pendientes</button>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+<script type="module">
+import {firebaseConfig} from './firebase-config.js';
+/* Misma base, sesión y versión que el calendario. Datos: doctrina/{curso}/(temas|alumnos|sesiones). */
+const SDK='https://www.gstatic.com/firebasejs/13.5.1/';
+const CURSO='discipulado-2026';
+/* App anterior (proyecto aparte). Solo se usa para LEER y copiar sus datos. */
+const ANTERIOR={
+  apiKey: "AIzaSyBBadBw9ISyXhrArD9D5Kua1AZtKvHgT4c",
+  authDomain: "antioquia-9b5a7.firebaseapp.com",
+  projectId: "antioquia-9b5a7",
+  storageBucket: "antioquia-9b5a7.firebasestorage.app",
+  messagingSenderId: "215703881297",
+  appId: "1:215703881297:web:932bcc23831f1ffd1ada70"
+};
+let App,A,F,fbApp,auth,fbDb;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const hoy=()=>new Date().toISOString().slice(0,10);
+const fmt=d=>{if(!d)return'';const [y,m,dd]=d.split('-');return `${+dd} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][m-1]}`};
+const AJ={titulo:'Curso de Discipulado',subtitulo:'Doctrina Bíblica 2026'};
+const TEMAS_BASE=['La Biblia, Palabra de Dios','Dios y la Trinidad','Jesucristo','El Espíritu Santo','El pecado y la salvación','La Gracia','La fe y el arrepentimiento','El bautismo','La Iglesia','La oración','El servicio','La segunda venida'];
+
+let editSub=null,editNom=false,tab='inicio',busca='',filtro='todos',detalle=null,lista=null,recup=null,abierto=null,editTit=false;
+const draft={};
+/* ---------- capa de datos (Firestore) ---------- */
+const vacia=()=>({ajustes:{...AJ},temas:[],alumnos:[],sesiones:[]});
+let db=vacia(),estado='';
+let fs=null,ref=null;
+const wDoc=d=>({_d:d,collection:n=>wCol(F.collection(d,n)),set:(x,o)=>F.setDoc(d,x,o||{}),update:x=>F.updateDoc(d,x),delete:()=>F.deleteDoc(d)});
+const wCol=c=>({doc:id=>wDoc(id?F.doc(c,id):F.doc(c)),add:x=>F.addDoc(c,x)});
+const fallo=e=>toast('No se pudo guardar: '+(e.code||e.message));
+const FV=()=>({arrayUnion:F.arrayUnion,arrayRemove:F.arrayRemove});
+
+const S={
+  ajustes(a){return ref.set(a,{merge:true}).catch(fallo)},
+  addTema(nombre){const orden=Date.now();return ref.collection('temas').add({nombre,subs:[],orden}).catch(fallo)},
+  addSub(tid,s){return ref.collection('temas').doc(tid).update({subs:FV().arrayUnion(s)}).catch(fallo)},
+  renTema(id,nombre){return ref.collection('temas').doc(id).update({nombre}).catch(fallo)},
+  ordenTemas(ids){const b=fs.batch();ids.forEach((id,i)=>b.update(ref.collection('temas').doc(id),{orden:i}));return b.commit().catch(fallo)},
+  /* v13: corregir el nombre de un subtema; también se cambia en las clases y recuperaciones ya guardadas */
+  renSub(tid,k,nuevo){const t=tema(tid),viejo=t.subs[k];if(!t||viejo===undefined||viejo===nuevo)return;
+    const subs=t.subs.map((x,i)=>i===k?nuevo:x),cambia=x=>x===viejo?nuevo:x;
+    const ses=db.sesiones.filter(x=>x.temaId===tid&&(x.sub===viejo||(Array.isArray(x.subs)&&x.subs.includes(viejo))));
+    const als=db.alumnos.filter(a=>(a.recuperados||[]).some(r=>r.temaId===tid&&r.sub===viejo));
+    const fixR=a=>(a.recuperados||[]).map(r=>r.temaId===tid&&r.sub===viejo?{...r,sub:nuevo}:r);
+    const b=fs.batch();b.update(ref.collection('temas').doc(tid),{subs});
+    ses.forEach(x=>{const u={};if(x.sub===viejo)u.sub=nuevo;if(Array.isArray(x.subs))u.subs=x.subs.map(cambia);b.update(ref.collection('sesiones').doc(x.id),u)});
+    als.forEach(a=>b.update(ref.collection('alumnos').doc(a.id),{recuperados:fixR(a)}));
+    return b.commit().catch(fallo)},
+  delSub(tid,s){return ref.collection('temas').doc(tid).update({subs:FV().arrayRemove(s)}).catch(fallo)},
+  addAlumno(nombre){return ref.collection('alumnos').add({nombre,recuperados:[]}).catch(fallo)},
+  renAlumno(id,nombre){return ref.collection('alumnos').doc(id).update({nombre}).catch(fallo)},
+  delAlumno(id){return ref.collection('alumnos').doc(id).delete().catch(fallo)},
+  sesion(s){const subs=s.subs&&s.subs.length?s.subs:[null],sub=subs[0];
+    const id=s.exId||(subs.length>1?s.temaId+'~m~'+uid():sid(s.temaId,sub));
+    const data={temaId:s.temaId,sub,fecha:s.fecha,profesor:s.profesor,asis:s.asis,nota:(s.nota||'').trim(),creado:Date.now()};if(subs.length>1)data.subs=subs;
+    return ref.collection('sesiones').doc(id).set(data,{merge:true}).catch(fallo)},
+  /* v14: poner o cambiar la asistencia de un alumno en una clase ya guardada (p. ej. una alumna nueva que hoy estuvo) */
+  asis(sesId,aid,v){return ref.collection('sesiones').doc(sesId).update({['asis.'+aid]:v}).catch(fallo)},
+  recup(aid,r){return ref.collection('alumnos').doc(aid).update({recuperados:FV().arrayUnion(r)}).catch(fallo)},
+  temasBase(){const b=fs.batch();TEMAS_BASE.forEach((n,i)=>b.set(ref.collection('temas').doc(),{nombre:n,subs:[],orden:i}));return b.commit().catch(fallo)}
+};
+
+/* ---------- cálculos ---------- */
+const tema=id=>db.temas.find(t=>t.id===id);
+const nTema=id=>db.temas.indexOf(tema(id))+1;
+const ini=n=>String(n).split(/\s+/).map(p=>p[0]||'').slice(0,2).join('').toUpperCase();
+/* Cada tema se da por subtemas, una clase por semana. Un tema sin subtemas es una sola clase.
+   Las clases guardadas antes de la v10 (sin subtema) cuentan como la del primer subtema. */
+const unidades=t=>(t.subs&&t.subs.length)?t.subs:[null];
+const subDe=(tid,x)=>{if(x==='*')return '*';if(x)return x;const t=tema(tid);return t&&t.subs&&t.subs.length?t.subs[0]:null};
+/* v11: una misma clase puede cubrir varios subtemas (campo subs). Las clases antiguas tienen solo sub. */
+const subsDe=s=>Array.isArray(s.subs)&&s.subs.length?s.subs:[subDe(s.temaId,s.sub)];
+const valida=s=>{const t=tema(s.temaId);if(!t)return false;const us=unidades(t);return subsDe(s).some(e=>e==='*'||us.includes(e))};
+const sesUni=(t,u)=>{const ss=db.sesiones.filter(s=>s.temaId===t.id&&valida(s));return ss.find(s=>subsDe(s).includes(u))||ss.find(s=>subsDe(s).includes('*'))};
+const temaDado=t=>unidades(t).every(u=>sesUni(t,u));
+const temaEmpezado=t=>unidades(t).some(u=>sesUni(t,u));
+const sigSub=t=>{const u=unidades(t).find(u=>!sesUni(t,u));return u===undefined?unidades(t)[0]:u};
+const sid=(tid,u)=>u?tid+'~'+encodeURIComponent(u).replace(/\./g,'%2E'):tid;
+const dados=()=>db.temas.filter(temaDado).length;
+function estUni(a,t,u){
+  const s=sesUni(t,u);if(!s)return {e:'nodado'};
+  if(!(a.id in (s.asis||{})))return {e:'antes',s};
+  if(s.asis[a.id])return {e:'ok',s};
+  const r=(a.recuperados||[]).find(r=>{if(r.temaId!==t.id)return false;const x=subDe(t.id,r.sub);return x===u||x==='*'});
+  return r?{e:'rec',s,r}:{e:'falta',s};
+}
+const nomPend=p=>'Tema '+nTema(p.temaId)+' · '+esc(p.sub||tema(p.temaId).nombre);
+const profesores=()=>[...new Set([...db.sesiones.map(s=>s.profesor),...db.alumnos.flatMap(a=>a.recuperados||[]).map(r=>r.profesor)].filter(Boolean))];
+/* v12: nota «dónde nos quedamos» de la última clase que la tenga */
+const conNota=ss=>ss.filter(s=>s.nota&&tema(s.temaId)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0))[0];
+const subsTxt=s=>subsDe(s).filter(x=>x&&x!=='*').map(esc).join(', ');
+const porQuien=(f,p)=>[fmt(f),p?'Prof. '+esc(p):''].filter(Boolean).join(' · ');
+function stats(a){
+  const ses=db.sesiones.filter(s=>valida(s)&&a.id in (s.asis||{}));
+  const pres=ses.filter(s=>s.asis[a.id]).length;
+  const pend=[];let comp=0;
+  db.temas.forEach(t=>{const us=unidades(t).map(u=>({u,...estUni(a,t,u)}));
+    us.filter(x=>x.e==='falta').forEach(x=>pend.push({temaId:t.id,sub:x.u}));
+    if(us.every(x=>x.e==='ok'||x.e==='rec'))comp++});
+  return {total:ses.length,pres,faltas:ses.length-pres,pct:ses.length?Math.round(pres/ses.length*100):0,pend,comp};
+}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2200)}
+
+/* ---------- vistas ---------- */
+const svg=p=>`<svg aria-hidden="true" viewBox="0 0 24 24">${p}</svg>`;
+const LAPIZ=svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'),ATRAS=svg('<path d="M15 5l-7 7 7 7"/>'),LUPA=svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>');
+/* Biblia abierta dibujada (tarjeta «Próxima clase») */
+const BIBLIA='<svg viewBox="0 0 126 96" aria-hidden="true"><ellipse cx="63" cy="80" rx="56" ry="11" fill="#ECEBFD"/><path d="M63 30C48 18 28 18 14 24v50c14-6 34-6 49 6z" fill="#ffffff" stroke="#5B52E0" stroke-width="3" stroke-linejoin="round"/><path d="M63 30c15-12 35-12 49-6v50c-14-6-34-6-49 6z" fill="#E1DFFB" stroke="#5B52E0" stroke-width="3" stroke-linejoin="round"/><path d="M23 36c10-3 20-2 30 3M23 47c10-3 20-2 30 3M23 58c10-3 20-2 30 3M73 39c10-5 20-6 30-3M73 50c10-5 20-6 30-3" stroke="#A7A2EC" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M88 22v30l7-6 7 6V21z" fill="#e8734a"/><path d="M63 2v16M55 8h16" stroke="#f2b233" stroke-width="4" stroke-linecap="round"/></svg>';
+const nFaltas=n=>`${n} falta${n===1?'':'s'}`;
+function header(){
+  const H=document.getElementById('head');
+  document.getElementById('marca').textContent=db.ajustes.titulo;
+  const st=`<span class="estado ${estado==='En la nube'?'on':''}">${esc(estado)}</span>`;
+  if(detalle){
+    const a=db.alumnos.find(x=>x.id===detalle);if(!a){detalle=null;return header()}
+    const s=stats(a);
+    H.innerHTML=`<div class="hero"><div class="heroh"><button class="ico" data-act="volver" aria-label="Volver">${ATRAS}</button><button class="ico" data-act="editar-nom" aria-label="Corregir el nombre">${LAPIZ}</button></div>
+    <div class="av">${esc(ini(a.nombre))}</div><h1>${esc(a.nombre)}</h1><small>${s.comp} de ${db.temas.length} temas completados</small>
+    <div class="stats"><div class="stat"><b>${s.pct}%</b><span>Asistencia</span></div><div class="stat"><b>${s.pres}</b><span>Presentes</span></div><div class="stat"><b>${s.faltas}</b><span>Faltas</span></div></div></div>`;
+    return;
+  }
+  if(tab!=='inicio'){
+    const nombre={alumnos:'Alumnos',lista:'<span class="m">Pasar lista</span><span class="w">La clase de hoy</span>',temas:'Temas del curso',pend:'Pendientes'}[tab];
+    H.innerHTML=`<div class="tophead">${tab==='lista'||tab==='temas'?`<button class="ico volver" data-tab="inicio" aria-label="Volver al inicio">${ATRAS}</button>`:''}<div class="grow"><h1>${nombre}</h1>${st}</div></div>`;
+    return;
+  }
+  const tit=editTit?`<form id="f-tit" class="edit-tit"><label for="i-tit">Nombre del curso</label><input id="i-tit" value="${esc(db.ajustes.titulo)}"><label for="i-sub">Debajo</label><input id="i-sub" value="${esc(db.ajustes.subtitulo)}"><div class="row"><button class="btn" style="flex:1">Guardar</button><button type="button" class="btn ghost" data-act="cancelar-tit">Cancelar</button></div></form>${st}`
+  :`<div class="tophead"><div class="grow"><h1><span class="m">${esc(db.ajustes.titulo)}</span><span class="w">Inicio</span></h1><span class="sub">${esc(db.ajustes.subtitulo)}</span>${st}</div><button class="ico" data-act="editar-tit" aria-label="Cambiar el nombre del curso">${LAPIZ}</button></div>`;
+  H.innerHTML=`<div class="inicio-top">${tit}<div class="busca">${LUPA}<label for="q" class="oculto">Buscar alumno o tema</label><input type="search" id="q" placeholder="Buscar alumno o tema" value="${esc(busca)}" autocomplete="off"></div></div>`;
+}
+
+/* sin tildes ni mayúsculas, para buscar */
+const plano=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const persona=(a,detalleTxt,mal,der)=>`<button class="persona" data-alumno="${esc(a.id)}"><span class="av">${esc(ini(a.nombre))}</span><span class="grow"><span class="name">${esc(a.nombre)}</span><span class="sub" ${mal?'style="color:var(--bad)"':''}>${detalleTxt}</span></span>${der||''}</button>`;
+const avance=t=>{const us=unidades(t),d=us.filter(u=>sesUni(t,u)).length;return {d,n:us.length,pct:Math.round(d/us.length*100)}};
+
+function vBusqueda(){
+  const q=plano(busca);
+  const als=db.alumnos.filter(a=>plano(a.nombre).includes(q));
+  const ts=db.temas.map((t,i)=>({t,i,sub:(t.subs||[]).find(x=>plano(x).includes(q))})).filter(x=>x.sub||plano(x.t.nombre).includes(q));
+  if(!als.length&&!ts.length)return '<div class="empty">No se encontró nada con ese nombre.</div>';
+  return (als.length?`<h2>Alumnos</h2><div class="secc">${als.map(a=>{const s=stats(a);return persona(a,s.total?nFaltas(s.faltas)+' · '+s.pct+'%':'Aún sin clases',s.faltas>0)}).join('')}</div>`:'')
+    +(ts.length?`<h2>Temas</h2><div class="cards">${ts.map(({t,i,sub})=>`<button class="card" data-ira="${esc(t.id)}"><span class="name">Tema ${i+1} · ${esc(t.nombre)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:''}</button>`).join('')}</div>`:'');
+}
+
+function vInicio(){
+  if(plano(busca))return vBusqueda();
+  const al=db.alumnos.map(a=>({a,s:stats(a)}));
+  const con=al.filter(x=>x.s.total),prom=con.length?Math.round(con.reduce((t,x)=>t+x.s.pct,0)/con.length):0;
+  const pend=al.filter(x=>x.s.pend.length);
+  const sig=db.temas.find(t=>!temaDado(t));
+  const sigTxt=sig?`Tema ${nTema(sig.id)} · ${esc(sig.nombre)}${sigSub(sig)?`<br><span class="sub">${esc(sigSub(sig))}</span>`:''}`:db.temas.length?'Todos los temas ya se dieron':'Aún no hay temas';
+  const curso=db.temas.filter(t=>temaEmpezado(t)&&!temaDado(t));
+  const tarjetas=curso.map((t,i)=>{const v=avance(t);return `<button class="tc ${i===0?'navy':''}" data-ira="${esc(t.id)}"><small>Tema ${nTema(t.id)}</small><b>${esc(t.nombre)}</b><span class="bar" style="flex:none"><i style="width:${v.pct}%"></i></span><small>${v.d} de ${v.n} subtemas · ${v.pct}%</small></button>`}).join('');
+  const porRec=pend.map(({a,s})=>persona(a,'Le falta: '+(s.pend.length===1?esc(s.pend[0].sub||tema(s.pend[0].temaId).nombre):s.pend.length+' clases'),false,`<span class="tag">${nFaltas(s.faltas)}</span>`)).join('');
+  const todos=al.map(({a,s})=>persona(a,!s.total?'Aún sin clases':s.faltas?nFaltas(s.faltas):s.pend.length?'Con temas pendientes':'Al día',s.faltas>0,s.total?`<span class="pct" style="color:var(${s.faltas?'--bad':'--ok'})">${s.pct}%</span>`:'')).join('');
+  return `<div class="home">
+  <div class="stats"><div class="stat"><b>${db.alumnos.length}</b><span>Alumnos</span></div><div class="stat"><b>${prom}%</b><span>Asistencia</span></div><div class="stat"><b>${dados()}/${db.temas.length}</b><span>Temas dados</span></div><div class="stat solo-w"><b>${pend.length}</b><span>Por recuperar</span></div></div>
+  <div class="izq">
+    <button class="proxima" data-tab="lista"><span class="grow"><b>Próxima clase</b><span class="t">${sigTxt}</span><span class="cta">Pasar lista</span></span>${BIBLIA}</button>
+    <section class="secc"><div class="sech"><h2>Temas en curso</h2><button class="link" data-tab="temas">Ver todos</button></div>${tarjetas?`<div class="curso">${tarjetas}</div>`:'<div class="vacio">No hay temas a medias ahora.</div>'}</section>
+  </div>
+  <section class="secc solo-m"><div class="sech"><h2>Por recuperar</h2><span class="sub">${pend.length} alumno${pend.length===1?'':'s'}</span></div>${porRec||'<div class="vacio">Nadie tiene clases por recuperar.</div>'}</section>
+  <section class="secc panel-w"><div class="sech"><h2>Alumnos</h2><button class="link" data-tab="alumnos">Ver todos</button></div>${todos||'<div class="vacio">No hay alumnos aquí todavía.</div>'}</section>
+  ${vCopiar()}</div>`;
+}
+
+function tarjeta({a,s}){
+  const N=db.temas.length||1;
+  const falta=s.pend.length?`Le falta recuperar: ${s.pend.length===1?nomPend(s.pend[0]):s.pend.length+' clases (tema '+[...new Set(s.pend.map(p=>nTema(p.temaId)))].join(', ')+')'}`:'';
+  const tag=s.faltas===0?'<span class="tag ok">0 faltas</span>':`<span class="tag ${s.faltas>=3?'hot':''}">${nFaltas(s.faltas)}</span>`;
+  return `<button class="card" data-alumno="${esc(a.id)}"><div class="row"><div class="av">${esc(ini(a.nombre))}</div>
+  <div class="grow"><span class="name">${esc(a.nombre)}</span>${falta?`<span class="sub">${falta}</span>`:`<span class="sub ok">${s.total?'Al día con todos los temas':'Aún sin clases'}</span>`}</div>${tag}</div>
+  <div class="row"><div class="bar"><i style="width:${s.comp/N*100}%"></i></div><span class="num">${s.comp}/${db.temas.length} temas · ${s.pct}%</span></div></button>`;
+}
+const conPend=x=>x.s.pend.length;
+
+function vAlumnos(){
+  let al=db.alumnos.map(a=>({a,s:stats(a)}));
+  if(filtro==='pend')al=al.filter(conPend);
+  if(filtro==='faltas')al=al.filter(x=>x.s.faltas>=3);
+  const chips=[['todos','Todos'],['pend','Con temas pendientes'],['faltas','3+ faltas']].map(([k,t])=>`<button class="chip ${filtro===k?'on':''}" data-filtro="${k}">${t}</button>`).join('');
+  const cards=al.map(tarjeta).join('');
+  return `<div class="chips">${chips}</div>
+  <form class="form" id="f-alumno"><label for="n-alumno" class="oculto">Nombre del alumno</label><input id="n-alumno" placeholder="Nombre del nuevo alumno" autocomplete="off"><button class="btn">Añadir</button></form>
+  ${cards?`<div class="cards">${cards}</div>`:'<div class="empty">No hay alumnos aquí todavía.</div>'}`;
+}
+
+function vPend(){
+  const cards=db.alumnos.map(a=>({a,s:stats(a)})).filter(conPend).map(tarjeta).join('');
+  return cards?`<div class="cards">${cards}</div>`:'<div class="empty">Nadie tiene clases por recuperar.</div>';
+}
+
+function vDetalle(){
+  const a=db.alumnos.find(x=>x.id===detalle),s=stats(a);
+  let proximo=true;
+  const dl=`<datalist id="dl-prof">${profesores().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`;
+  const fRec=`<form class="li pend" id="f-recup" style="flex-direction:column;align-items:stretch;gap:8px"><label for="r-prof" class="sub">¿Quién le dio la clase de recuperación?</label><input id="r-prof" list="dl-prof" placeholder="Ej. Hna. Carmen" autocomplete="off"><input type="date" id="r-fecha" value="${hoy()}" aria-label="Fecha de recuperación"><div class="row"><button class="btn" style="flex:1">Guardar</button><button type="button" class="btn ghost" data-act="cancelar">Cancelar</button></div></form>`;
+  /* estado de una clase (tema sin subtemas o un subtema) */
+  const clase=(t,x,k)=>{let dot,txt,cls='',extra='',form='';const key=t.id+'|'+k;
+    if(x.e==='ok'){dot='ok';txt=`Completado · ${porQuien(x.s.fecha,x.s.profesor)}`}
+    else if(x.e==='rec'){dot='ok';txt=`Recuperado${x.r.fecha||x.r.profesor?' · '+porQuien(x.r.fecha,x.r.profesor):''}`}
+    else if(x.e==='falta'){dot='no';txt=`Faltó el ${fmt(x.s.fecha)} · pendiente`;cls='pend';
+      if(recup===key)form=fRec;else extra=`<button class="btn sm" data-recuperar="${esc(key)}">Recuperar</button>`}
+    else if(x.e==='antes'){dot='later';txt=`Se dio el ${fmt(x.s.fecha)}, antes de inscribirse`;
+      extra=`<span class="row" style="gap:4px;flex:none"><button class="btn sm" data-asis="${esc(x.s.id)}" data-v="1" aria-label="Estuvo en esta clase">✓ Estuvo</button><button class="btn ghost sm" style="background:none;color:var(--mute)" data-asis="${esc(x.s.id)}" data-v="0" aria-label="Faltó a esta clase">Faltó</button></span>`}
+    else if(proximo){proximo=false;dot='next';txt='Próxima clase'}
+    else{dot='later';txt='Por venir'}
+    return {dot,txt,cls,extra,form}};
+  const items=db.temas.map((t,i)=>{
+    const us=unidades(t).map(u=>({u,...estUni(a,t,u)})),tit=`${i+1} · ${esc(t.nombre)}`;
+    if(us[0].u===null){const c=clase(t,us[0],-1);
+      return `<div class="li ${c.cls}"><div class="dot ${c.dot}">${c.dot==='ok'?'✓':c.dot==='no'?'✕':''}</div><div class="grow"><span style="font-size:14px;font-weight:${c.cls?600:500}">${tit}</span><span class="sub" style="font-size:12px;${c.cls?'color:var(--bad)':''}">${c.txt}</span></div>${c.extra}</div>${c.form}`}
+    const N=us.length,hechos=us.filter(x=>x.e==='ok'||x.e==='rec').length,falt=us.filter(x=>x.e==='falta').length,dadas=us.filter(x=>x.e!=='nodado').length;
+    let dot,txt,cls='',filas='';
+    if(hechos===N){dot='<div class="dot ok">✓</div>';txt=`Completado · ${N} de ${N} subtemas`}
+    else if(dadas===0){const sig=us[0].u;
+      if(proximo){proximo=false;dot='<div class="dot next"></div>';txt='Próxima clase · '+esc(sig)}else{dot='<div class="dot later"></div>';txt=`Por venir · ${N} subtemas`}}
+    else{
+      if(falt){dot='<div class="dot no">✕</div>';cls='pend';txt=`${hechos} de ${N} subtemas · ${falt} por recuperar`}
+      else if(hechos===0&&dadas===N){dot='<div class="dot later"></div>';txt='Dado antes de que se inscribiera · si estuvo, toca «✓ Estuvo»'}
+      else{dot='<div class="dot half"></div>';txt=`En curso · ${hechos} de ${N} subtemas`}
+      filas=us.map((x,k)=>{const c=clase(t,x,k);
+        return `<div class="li subli ${c.cls}"><div class="dot sm ${c.dot}">${c.dot==='ok'?'✓':c.dot==='no'?'✕':''}</div><div class="grow"><span style="font-size:13px;font-weight:500">${esc(x.u)}</span><span class="sub" style="font-size:12px;${c.cls?'color:var(--bad)':''}">${c.txt}</span></div>${c.extra}</div>${c.form}`}).join('')}
+    return `<div class="li ${cls}" style="${filas?'border-bottom:0':''}">${dot}<div class="grow"><span style="font-size:14px;font-weight:${cls?600:500}">${tit}</span><span class="sub" style="font-size:12px;${cls?'color:var(--bad)':''}">${txt}</span></div></div>${filas}`}).join('')+dl;
+  const porRec=s.pend.map(p=>{const t=tema(p.temaId),k=p.sub===null?-1:t.subs.indexOf(p.sub),q=sesUni(t,p.sub);
+    return `<div class="porrec"><div class="grow"><span class="name">${nomPend(p)}</span><span class="sub" style="font-size:12px">Faltó el ${fmt(q.fecha)}</span></div><button class="btn sm" data-recuperar="${esc(t.id+'|'+k)}">Recuperar</button></div>`}).join('');
+  const alerta=s.pend.length?`<h2>Por recuperar</h2><div class="alert"><b>Tiene ${s.pend.length} clase${s.pend.length>1?'s':''} por recuperar</b></div>${porRec}`:'';
+  return `<div class="det"><div class="d-pend">${alerta}</div>
+  <div class="d-temas"><div class="row" style="justify-content:space-between"><h2>Temas del curso</h2><span class="num">${s.comp} de ${db.temas.length}</span></div>
+  <div class="bar" style="flex:none"><i style="width:${s.comp/(db.temas.length||1)*100}%"></i></div><div class="list">${items}</div></div>
+  <div class="d-datos"><h2>Datos del alumno</h2>
+  ${editNom?`<form class="form" id="f-nombre"><label for="e-nombre" class="oculto">Nombre corregido</label><input id="e-nombre" value="${esc(a.nombre)}" autocomplete="off"><button class="btn">Guardar</button></form><button class="btn ghost" data-act="cancelar-nom">Cancelar</button>`
+  :`<button class="btn ghost" data-act="editar-nom">✏️ Corregir nombre</button>`}
+  <button class="btn ghost" data-borrar="${esc(a.id)}">🗑 Quitar alumno (ya no asiste)</button></div></div>`;
+}
+
+/* Subtemas que aún no se han dado, en su orden */
+const pendSubs=t=>(t.subs||[]).filter(x=>!sesUni(t,x));
+/* Al elegir un tema: si tiene subtemas, se marca el siguiente pendiente; si no, se carga la clase ya dada (para corregirla) */
+function elegirTema(t){lista.temaId=t.id;lista.exId=null;lista.asis={};lista.nota='';lista.espera=[];
+  if((t.subs||[]).length){const p=pendSubs(t);lista.subs=p.length?[p[0]]:[];return}
+  lista.subs=[null];const ex=sesUni(t,null);
+  if(ex){lista.exId=ex.id;lista.fecha=ex.fecha;lista.profesor=ex.profesor||lista.profesor;lista.asis={...ex.asis};lista.nota=ex.nota||''}}
+const daClase=()=>lista&&lista.profesor?'Da la clase: '+esc(lista.profesor):'Falta escribir quién da la clase';
+function vLista(){
+  if(!db.temas.length)return '<div class="empty">Primero añade los temas en la pestaña Temas.</div>';
+  if(!db.alumnos.length)return '<div class="empty">Primero añade alumnos.</div>';
+  if(!lista||!tema(lista.temaId)){const t=db.temas.find(t=>!temaDado(t))||db.temas[0];lista={fecha:hoy(),profesor:''};elegirTema(t)}
+  const t=tema(lista.temaId),ts=t.subs||[];
+  if(ts.length){if((lista.subs||[]).includes(null))elegirTema(t);
+    lista.subs=(lista.subs||[]).filter(x=>(ts.includes(x)&&!sesUni(t,x))||(lista.espera||[]).includes(x))}   // nunca se vuelve a marcar uno ya dado
+  else if((lista.espera||[]).length){}
+  else if(!(lista.subs&&lista.subs.length===1&&lista.subs[0]===null))elegirTema(t);
+  db.alumnos.forEach(a=>{if(!(a.id in lista.asis))lista.asis[a.id]=true});
+  const opts=db.temas.map((x,i)=>`<option value="${esc(x.id)}" ${x.id===lista.temaId?'selected':''}>${i+1} · ${esc(x.nombre)}${temaDado(x)?' (ya dado)':temaEmpezado(x)?' (en curso)':''}</option>`).join('');
+  const pend=pendSubs(t),todos=pend.length>1&&pend.every(x=>lista.subs.includes(x));
+  const sopts=ts.map((x,k)=>{const q=sesUni(t,x);
+    if(q)return `<div class="li hecho"><div class="dot sm ok">✓</div><div class="grow"><span style="font-size:14px">${esc(x)}</span><span class="sub" style="font-size:12px">Ya dado · ${porQuien(q.fecha,q.profesor)}</span></div></div>`;
+    const on=lista.subs.includes(x);
+    return `<button class="li pick ${on?'on':''}" data-pick="${k}" aria-pressed="${on}"><span class="box">${on?'✓':''}</span><span class="grow" style="font-size:14px;font-weight:${on?600:500}">${esc(x)}</span></button>`}).join('');
+  const subsHtml=!ts.length?'':`<div class="row" style="justify-content:space-between"><span class="sub">Subtemas de hoy · toca los que se dan</span>${pend.length>1?`<button class="btn ghost sm" style="background:none;color:var(--acc)" data-act="todos-subs">${todos?'Quitar todos':'Marcar todos'}</button>`:''}</div>
+  <div class="list">${sopts}</div>${pend.length?'':'<div class="alert" style="background:var(--okbg);color:var(--ok)">Todos los subtemas de este tema ya se dieron. Elige otro tema o agrega una parte nueva abajo.</div>'}`;
+  /* v12: si el libro no tiene a, b, c, el profesor agrega aquí la parte que dio (ej. «Lección 1 · párrafos 1 al 4») */
+  const puedeAgregar=ts.length||!sesUni(t,null);
+  const agregar=!puedeAgregar?'':`<form class="form" id="f-sublista"><label for="n-sublista" class="oculto">Agregar la parte que se dio hoy</label><input id="n-sublista" placeholder="${ts.length?'¿Otra parte? Ej. Lección 1 · párrafos 1 al 4':'¿Se da en varias clases? Ej. Lección 1 · párrafos 1 al 4'}" autocomplete="off"><button class="btn sm">+ Agregar</button></form>`;
+  const ult=conNota(db.sesiones);
+  const quedo=ult?`<div class="quedo"><b>📌 La clase anterior se quedó aquí</b><q>${esc(ult.nota)}</q><span class="sub" style="font-size:12px">Tema ${nTema(ult.temaId)}${subsTxt(ult)?' · '+subsTxt(ult):''} · ${porQuien(ult.fecha,ult.profesor)}</span></div>`:'';
+  const nota=`<label for="s-nota" class="sub">¿Dónde se quedaron hoy? (opcional)</label><textarea id="s-nota" placeholder="Ej. Lección 1, nos quedamos en el párrafo que empieza «La iglesia fue fundada…»">${esc(lista.nota||'')}</textarea><span class="sub" style="font-size:12px;margin-top:-6px">Lo verá el siguiente hermano que dé la clase.</span>`;
+  const pres=db.alumnos.filter(a=>lista.asis[a.id]).length;
+  const rows=db.alumnos.map(a=>`<div class="li"><div class="av">${esc(ini(a.nombre))}</div><div class="grow"><span class="name">${esc(a.nombre)}</span></div>
+  <div class="toggle"><button class="p ${lista.asis[a.id]?'on':''}" data-marca="${esc(a.id)}" data-v="1" aria-label="Presente">P<span class="largo">resente</span></button><button class="f ${lista.asis[a.id]?'':'on'}" data-marca="${esc(a.id)}" data-v="0" aria-label="Falta">F<span class="largo">alta</span></button></div></div>`).join('');
+  const clase=`<div class="clase"><small>Tema ${nTema(t.id)} · <span id="c-fecha">${fmt(lista.fecha)}</span></small><b>${esc(t.nombre)}</b><span id="c-prof">${daClase()}</span></div>`;
+  return `<div class="lista"><div class="col">${clase}${quedo}<label for="s-tema" class="sub">Tema</label><select id="s-tema">${opts}</select>
+  ${subsHtml}${agregar}${nota}
+  <label for="s-prof" class="sub">Hermano o hermana que da la clase</label><input id="s-prof" list="dl-prof2" placeholder="Ej. Hno. Luis" value="${esc(lista.profesor)}" autocomplete="off">
+  <datalist id="dl-prof2">${profesores().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+  <label for="s-fecha" class="sub">Fecha</label><input type="date" id="s-fecha" value="${esc(lista.fecha)}">
+  </div><div class="col alumnos-lista"><div class="row" style="justify-content:space-between;margin-top:6px"><h2>Alumnos</h2><span class="cuenta"><b style="background:var(--okbg);color:var(--ok)">${pres} presentes</b> · <b style="background:var(--badbg);color:var(--bad)">${db.alumnos.length-pres} faltas</b></span></div>
+  <div class="list">${rows}</div><button class="btn big" data-act="guardar">Guardar asistencia</button></div></div>`;
+}
+
+function vTemas(){
+  const items=db.temas.map((t,i)=>{const open=abierto===t.id,ts=t.subs||[];
+    const us=unidades(t),dadas=us.filter(u=>sesUni(t,u)).length,s=sesUni(t,us[0]);
+    const p=s?Object.values(s.asis||{}).filter(Boolean).length:0,n=s?Object.keys(s.asis||{}).length:0;
+    const estado=!ts.length?(s?`Dado el ${porQuien(s.fecha,s.profesor)} · ${p} de ${n} presentes`:'Aún no se ha dado')
+      :dadas===us.length?`Completo · ${dadas} de ${us.length} subtemas dados`:dadas?`En curso · ${dadas} de ${us.length} subtemas dados`:'Aún no se ha dado';
+    const nt=conNota(db.sesiones.filter(x=>x.temaId===t.id));
+    const quedoT=nt&&(dadas<us.length||nt===conNota(db.sesiones))?`<span class="sub" style="font-size:12px;color:var(--acc)">📌 Se quedó en: ${esc(nt.nota)}</span>`:'';
+    const punto=dadas===us.length?'<div class="dot ok">✓</div>':dadas?'<div class="dot half"></div>':'<div class="dot later"></div>';
+    const ult=db.temas.length-1,mv=(k,t,dis)=>`<button class="btn ghost sm" style="flex:1;padding-left:4px;padding-right:4px;${dis?'opacity:.35':''}" data-mover="${k}" ${dis?'disabled':''}>${t}</button>`;
+    const edit=open?`<form class="form" id="f-rtema"><label for="e-tema" class="oculto">Nombre del tema</label><input id="e-tema" value="${esc(t.nombre)}" autocomplete="off"><button class="btn sm">Guardar</button></form>
+      <span class="sub" style="font-size:12px">Mover este tema (ahora es el ${i+1} de ${ult+1})</span>
+      <div class="row" style="gap:6px">${mv('primero','⤒ Primero',i===0)}${mv('subir','↑ Subir',i===0)}${mv('bajar','↓ Bajar',i===ult)}${mv('ultimo','⤓ Último',i===ult)}</div>
+      <span class="sub" style="font-size:12px;margin-top:6px">Subtemas</span>`:'';
+    const subs=open?`<div class="edit">
+      ${edit}${ts.map((x,k)=>editSub===k?`<form class="form" id="f-rsub" style="flex-wrap:wrap"><label for="e-sub" class="oculto">Corregir subtema</label><input id="e-sub" value="${esc(x)}" autocomplete="off" style="flex-basis:100%"><button class="btn sm" style="flex:1">Guardar</button><button type="button" class="btn ghost sm" style="flex:1" data-act="cancelar-sub">Cancelar</button></form>`
+        :`<div class="row" style="gap:4px"><span style="flex:1;font-size:14px">${(()=>{const q=sesUni(t,x);return q?`<span style="color:var(--ok)">✓</span> ${esc(x)} <span class="sub" style="font-size:12px;display:inline">· ${fmt(q.fecha)}</span>`:'• '+esc(x)})()}</span><button class="btn ghost sm" style="min-width:44px" data-editsub="${k}" aria-label="Corregir subtema">✏️</button><button class="btn ghost sm" style="min-width:44px;color:var(--mute)" data-delsub="${k}" aria-label="Quitar subtema">✕</button></div>`).join('')||'<span class="sub">Sin subtemas todavía.</span>'}
+      <form class="form" id="f-sub"><input id="n-sub" placeholder="Nuevo subtema" aria-label="Nuevo subtema" autocomplete="off"><button class="btn sm">Añadir</button></form></div>`:'';
+    const tono=open?'open':dadas===us.length?'':dadas?'navy':'nodado';
+    return `<div class="tema ${tono}" id="tema-${esc(t.id)}"><div class="cab"><span>Tema ${i+1}</span>${punto}</div><h3>${esc(t.nombre)}</h3>
+    <span class="bar" style="flex:none"><i style="width:${dadas/us.length*100}%"></i></span><span class="sub">${estado}</span>${quedoT}
+    <button class="btn ghost sm" data-abrir="${esc(t.id)}" aria-expanded="${open}" aria-label="Editar tema">✏️ ${ts.length} subtema${ts.length===1?'':'s'} ${open?'▴':'▾'}</button>${subs}</div>`}).join('');
+  return `<form class="form" id="f-tema"><label for="n-tema" class="oculto">Nombre del tema</label><input id="n-tema" placeholder="Nuevo tema" autocomplete="off"><button class="btn">Añadir</button></form>
+  <div class="temas">${items||'<div class="empty">Sin temas todavía.<br><br><button class="btn" data-act="base">Cargar los 12 temas base</button></div>'}</div>`;
+}
+
+const vista=()=>!cargado()?'<div class="empty" role="status">Cargando…</div>':detalle?vDetalle():({inicio:vInicio,alumnos:vAlumnos,lista:vLista,temas:vTemas,pend:vPend})[tab]();
+function render(){
+  if(!acceso)return;
+  const f=document.activeElement,fid=f&&f.id,sel=f&&f.selectionStart;
+  header();
+  document.getElementById('main').innerHTML=vista();
+  document.querySelectorAll('nav button').forEach(b=>{const on=!detalle&&b.dataset.tab===tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  for(const id in draft){const el=document.getElementById(id);if(el)el.value=draft[id]}
+  if(fid){const el=document.getElementById(fid);if(el){el.focus();try{el.setSelectionRange(sel,sel)}catch(e){}}}
+}
+const clear=(...ids)=>ids.forEach(i=>delete draft[i]);
+
+document.addEventListener('input',e=>{if(!acceso)return;if(e.target.id==='q'){busca=e.target.value;document.getElementById('main').innerHTML=vista();return}if(e.target.id==='s-nota'&&lista){lista.nota=e.target.value;return}if(e.target.id&&e.target.matches('input'))draft[e.target.id]=e.target.value;if(e.target.id==='s-prof'&&lista){lista.profesor=e.target.value;document.getElementById('c-prof').innerHTML=daClase()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!acceso||!cargado())return;
+  const d=b.dataset;
+  if(d.tab){tab=d.tab;detalle=null;recup=null;editNom=false;busca='';render();scrollTo(0,0);return}
+  if(d.ira){tab='temas';abierto=d.ira;editSub=null;busca='';clear('e-tema','e-sub');render();const el=document.getElementById('tema-'+d.ira);if(el)el.scrollIntoView({block:'start'});return}
+  if(d.filtro){filtro=d.filtro;render();return}
+  if(d.act==='editar-nom'){editNom=true;clear('e-nombre');render();const i=document.getElementById('e-nombre');if(i){i.scrollIntoView({block:'center'});i.focus();i.select()}return}
+  if(d.asis){const v=d.v==='1';S.asis(d.asis,detalle,v);toast(v?'Marcada como presente':'Marcada como falta');return}
+  if(d.act==='cancelar-nom'){editNom=false;clear('e-nombre');render();return}
+  if(d.alumno){editNom=false;clear('e-nombre');detalle=d.alumno;render();scrollTo(0,0);return}
+  if(d.act==='volver'){editNom=false;detalle=null;recup=null;render();return}
+  if(d.act==='editar-tit'){editTit=true;clear('i-tit','i-sub');render();document.getElementById('i-tit').focus();return}
+  if(d.act==='cancelar-tit'){editTit=false;clear('i-tit','i-sub');render();return}
+  if(d.recuperar){recup=d.recuperar;clear('r-prof');render();const i=document.getElementById('r-prof');if(i)i.focus();return}
+  if(d.act==='cancelar'){recup=null;render();return}
+  if(d.abrir){abierto=abierto===d.abrir?null:d.abrir;editSub=null;clear('e-tema','e-sub');render();return}
+  if(d.editsub){editSub=+d.editsub;clear('e-sub');render();const i=document.getElementById('e-sub');if(i){i.focus();i.select()}return}
+  if(d.act==='cancelar-sub'){editSub=null;clear('e-sub');render();return}
+  if(d.mover&&abierto){const ids=db.temas.map(t=>t.id),i=ids.indexOf(abierto);if(i<0)return;ids.splice(i,1);
+    const j=d.mover==='primero'?0:d.mover==='ultimo'?ids.length:d.mover==='subir'?Math.max(0,i-1):Math.min(ids.length,i+1);
+    ids.splice(j,0,abierto);S.ordenTemas(ids);toast('Ahora es el tema '+(j+1));return}
+  if(d.delsub){S.delSub(abierto,tema(abierto).subs[+d.delsub]);return}
+  if(d.act==='base'){S.temasBase();toast('Temas cargados');return}
+  if(d.borrar){if(b.dataset.ok){S.delAlumno(d.borrar);detalle=null;render();toast('Alumno quitado')}else{b.dataset.ok=1;b.textContent='Toca otra vez para confirmar'}return}
+  if(d.marca){lista.asis[d.marca]=d.v==='1';render();return}
+  if(d.pick){const ts=tema(lista.temaId).subs,x=ts[+d.pick];
+    const sel=lista.subs.includes(x)?lista.subs.filter(y=>y!==x):[...lista.subs,x];
+    lista.subs=ts.filter(y=>sel.includes(y));render();return}
+  if(d.act==='todos-subs'){const p=pendSubs(tema(lista.temaId));lista.subs=p.every(x=>lista.subs.includes(x))?[]:p;render();return}
+  if(d.act==='guardar'){
+    const ns=(tema(lista.temaId).subs||[]).length?lista.subs.length:0;
+    if((tema(lista.temaId).subs||[]).length&&!ns){toast('Toca al menos un subtema de hoy');return}
+    lista.profesor=document.getElementById('s-prof').value.trim();
+    if(!lista.profesor){toast('Escribe quién da la clase');document.getElementById('s-prof').focus();return}
+    lista.fecha=document.getElementById('s-fecha').value||hoy();lista.nota=document.getElementById('s-nota').value;
+    S.sesion(lista);lista=null;clear('s-prof','s-fecha');tab='alumnos';render();toast('Asistencia guardada'+(ns>1?' · '+ns+' subtemas':''));return}
+  if(d.act==='copiar'){copiar();return}
+});
+document.addEventListener('change',e=>{
+  if(!acceso)return;
+  if(e.target.id==='s-tema'){elegirTema(tema(e.target.value));clear('s-prof','s-fecha');render()}
+  if(e.target.id==='s-fecha'){lista.fecha=e.target.value;document.getElementById('c-fecha').textContent=fmt(lista.fecha)}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();if(!acceso||!cargado())return;const v=id=>document.getElementById(id).value.trim();
+  if(e.target.id==='f-tit'){const t=v('i-tit'),s=v('i-sub');if(!t)return;editTit=false;clear('i-tit','i-sub');S.ajustes({titulo:t,subtitulo:s});render();toast('Nombre del curso actualizado')}
+  if(e.target.id==='f-nombre'){const n=v('e-nombre');if(!n){toast('Escribe el nombre');return}editNom=false;clear('e-nombre');S.renAlumno(detalle,n);render();toast('Nombre corregido');return}
+  if(e.target.id==='f-alumno'){const n=v('n-alumno');if(!n){toast('Primero escribe el nombre del alumno');document.getElementById('n-alumno').focus();return}clear('n-alumno');S.addAlumno(n);render();toast('Alumno añadido')}
+  if(e.target.id==='f-recup'){const p=v('r-prof');if(!p){toast('Escribe quién dio la clase');return}
+    const [rt,rk]=recup.split('|'),r={temaId:rt,fecha:document.getElementById('r-fecha').value,profesor:p};if(+rk>=0)r.sub=tema(rt).subs[+rk];
+    S.recup(detalle,r);recup=null;clear('r-prof');render();toast('Tema marcado como recuperado')}
+  if(e.target.id==='f-rtema'){const n=v('e-tema');if(!n){toast('Escribe el nombre del tema');return}clear('e-tema');S.renTema(abierto,n);toast('Nombre del tema actualizado');return}
+  if(e.target.id==='f-rsub'){const n=v('e-sub');if(!n){toast('Escribe el subtema');return}const t=tema(abierto),k=editSub;
+    if(t.subs.some((x,i)=>x===n&&i!==k)){toast('Ya hay un subtema con ese nombre');return}
+    editSub=null;clear('e-sub');S.renSub(abierto,k,n);render();toast('Subtema corregido');return}
+  if(e.target.id==='f-sub'){const s=v('n-sub');if(!s){toast('Primero escribe el subtema');return}clear('n-sub');S.addSub(abierto,s);render();const i=document.getElementById('n-sub');if(i){i.value='';i.focus()}}
+  if(e.target.id==='f-sublista'&&lista){const s=v('n-sublista');if(!s){toast('Escribe la parte que se dio hoy');document.getElementById('n-sublista').focus();return}
+    const t=tema(lista.temaId);clear('n-sublista');
+    if((t.subs||[]).includes(s)){if(!sesUni(t,s)&&!lista.subs.includes(s))lista.subs=[...lista.subs,s];render();toast('Esa parte ya estaba; quedó marcada');return}
+    if(!(t.subs||[]).length)lista.subs=[];
+    lista.espera=[...(lista.espera||[]),s];lista.subs=[...lista.subs,s];S.addSub(t.id,s);render();toast('Parte agregada y marcada para hoy');return}
+  if(e.target.id==='f-tema'){const n=v('n-tema');if(!n){toast('Primero escribe el nombre del tema');document.getElementById('n-tema').focus();return}clear('n-tema');S.addTema(n);render();toast('Tema añadido')}
+});
+/* ---------- quién puede entrar ---------- */
+let acceso=false,esAdmin=false,usuario=null,paradas=[],datos=[],vuelta=0,copiaTxt='',copiando=false;
+const llegado=new Set();
+const cargado=()=>llegado.size===4;
+const readJson=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+const writeJson=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const openDb=()=>{try{return F.initializeFirestore(fbApp,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){return F.getFirestore(fbApp)}};
+
+/* Quita de la pantalla y de la memoria todo lo de los alumnos y muestra el aviso. */
+function cerrar(mensaje){
+  datos.forEach(f=>f());datos=[];llegado.clear();
+  acceso=false;db=vacia();ref=null;fs=null;lista=null;detalle=null;recup=null;abierto=null;editNom=false;editTit=false;busca='';copiaTxt='';
+  for(const k in draft)delete draft[k];
+  document.body.classList.add('cerrado');
+  document.getElementById('head').innerHTML='';document.getElementById('marca').textContent='';
+  document.getElementById('main').innerHTML=`<div class="empty" role="status">${mensaje}</div>`;
+}
+
+function abrir(){
+  if(acceso){render();return}
+  acceso=true;document.body.classList.remove('cerrado');
+  /* Se anota que este teléfono tiene datos de alumnos: el calendario los borra al salir. */
+  writeJson('agenda-privado',{...readJson('agenda-privado'),doctrina:true});
+  const curso=F.doc(fbDb,'doctrina',CURSO);
+  ref=wDoc(curso);
+  fs={batch:()=>{const b=F.writeBatch(fbDb);return {set:(r,x)=>b.set(r._d,x),update:(r,x)=>b.update(r._d,x),commit:()=>b.commit()}}};
+  estado='Conectando…';
+  const escucha=(nombre,fuente,poner)=>datos.push(F.onSnapshot(fuente,{includeMetadataChanges:true},snap=>{
+    const vacio=nombre==='ajustes'?!snap.exists():snap.empty;
+    if(snap.metadata.fromCache&&vacio&&navigator.onLine&&!llegado.has(nombre))return;
+    poner(snap);llegado.add(nombre);
+    estado=!navigator.onLine?'Sin internet · se sincroniza al volver':snap.metadata.fromCache?'Conectando…':'En la nube';
+    render();
+  },e=>{
+    if(e.code==='permission-denied')return cerrar(esAdmin?'Falta publicar las reglas nuevas en Firebase para usar la doctrina.':'Tu cuenta no tiene permiso para la doctrina.');
+    llegado.add(nombre);estado='Error de conexión: '+(e.code||e.message);render();
+  }));
+  const col=n=>F.collection(curso,n);
+  escucha('ajustes',curso,d=>{db.ajustes={...AJ,...(d.data()||{})}});
+  escucha('temas',F.query(col('temas'),F.orderBy('orden')),q=>{db.temas=q.docs.map(d=>({subs:[],...d.data(),id:d.id}))});
+  escucha('alumnos',F.query(col('alumnos'),F.orderBy('nombre')),q=>{db.alumnos=q.docs.map(d=>({recuperados:[],...d.data(),id:d.id}))});
+  escucha('sesiones',col('sesiones'),q=>{db.sesiones=q.docs.map(d=>({asis:{},...d.data(),id:d.id}))});
+  render();
+}
+
+/* Sin sesión: borra la copia del teléfono igual que el calendario al salir. */
+async function borrarCopia(){
+  if(!readJson('agenda-privado').doctrina)return;
+  try{await F.terminate(fbDb);await F.clearIndexedDbPersistence(fbDb);writeJson('agenda-privado',{});writeJson('agenda-cola',{})}
+  catch(e){/* otra pestaña la usa: el calendario lo vuelve a intentar */}
+  fbDb=openDb();
+}
+
+async function onUser(u){
+  const mia=++vuelta;
+  paradas.forEach(f=>f());paradas=[];
+  usuario=u;esAdmin=false;
+  cerrar('Cargando…');
+  if(!u){cerrar('Para ver la doctrina, entra con tu cuenta en el calendario (Perfil → Entrar).');await borrarCopia();return}
+  if(!u.emailVerified)return cerrar('Falta confirmar tu correo. Vuelve al calendario y confírmalo.');
+  try{if(!(await u.getIdTokenResult()).claims.email_verified)await u.getIdToken(true)}catch(e){}
+  if(mia!==vuelta)return;
+  const hay={};
+  const decidir=()=>{
+    esAdmin=hay.admins===true;
+    if(hay.admins===true||hay.doctrina_role===true)return abrir();
+    if(hay.admins===false&&hay.doctrina_role===false)cerrar('Tu cuenta no tiene permiso para la doctrina. Pide al encargado que te marque en «Personas».');
+  };
+  paradas=['admins','doctrina_role'].map(c=>F.onSnapshot(F.doc(fbDb,c,u.email.toLowerCase()),{includeMetadataChanges:true},snap=>{
+    if(snap.metadata.fromCache&&!snap.exists()){
+      if(!navigator.onLine&&!acceso)cerrar('Sin conexión. Abre la doctrina con internet una vez.');
+      return;
+    }
+    hay[c]=snap.exists();decidir();
+  },()=>{hay[c]=false;decidir()}));
+}
+
+/* ---------- copiar desde la app anterior (solo el encargado) ---------- */
+function vCopiar(){
+  if(!esAdmin)return '';
+  return `<div class="copiar"><button class="btn ghost" data-act="copiar" ${copiando?'disabled':''}>Copiar datos de la app anterior</button>${copiaTxt?`<p class="note" role="status">${esc(copiaTxt)}</p>`:''}</div>`;
+}
+async function copiar(){
+  if(copiando||!esAdmin)return;
+  if(!navigator.onLine){copiaTxt='Para copiar necesitas internet.';render();return}
+  copiando=true;copiaTxt='Copiando…';render();
+  let vieja=null,escritos=0;
+  try{
+    vieja=App.initializeApp(ANTERIOR,'anterior');
+    const a2=A.initializeAuth(vieja,{persistence:A.inMemoryPersistence});
+    try{await A.signInAnonymously(a2)}catch(e){console.warn('Sin acceso anónimo',e)}
+    const origen=F.getFirestore(vieja);   // solo lectura
+    const de=F.doc(origen,'doctrina',CURSO),a=F.doc(fbDb,'doctrina',CURSO);
+    const nombres=['temas','alumnos','sesiones'],cuenta={temas:0,alumnos:0,sesiones:0};
+    /* Primero se lee todo, antiguo y nuevo, siempre del servidor. */
+    const [ajViejo,ajNuevo,viejos,nuevos]=await conLimite(Promise.all([F.getDocFromServer(de),F.getDocFromServer(a),
+      Promise.all(nombres.map(n=>F.getDocsFromServer(F.collection(de,n)))),
+      Promise.all(nombres.map(n=>F.getDocsFromServer(F.collection(a,n))))]));
+    const faltan=[];let estaban=0;
+    if(ajViejo.exists()&&!ajNuevo.exists())faltan.push([a,ajViejo.data()]);
+    nombres.forEach((n,i)=>{
+      const ya=new Set(nuevos[i].docs.map(d=>d.id));
+      viejos[i].docs.forEach(d=>{if(ya.has(d.id))estaban++;else{faltan.push([F.doc(a,n,d.id),d.data(),n])}});
+    });
+    for(let k=0;k<faltan.length;k+=400){
+      const parte=faltan.slice(k,k+400),b=F.writeBatch(fbDb);
+      parte.forEach(([r,x])=>b.set(r,x));
+      await conLimite(b.commit());
+      parte.forEach(([,,n])=>{if(n){cuenta[n]++;escritos++}});
+    }
+    const hallados=viejos.reduce((t,q)=>t+q.size,0);
+    copiaTxt=!hallados?'La app anterior no tiene datos que copiar.'
+      :`Copiados: ${cuenta.temas} temas, ${cuenta.alumnos} alumnos y ${cuenta.sesiones} clases. Ya estaban (no se tocaron): ${estaban}.`;
+  }catch(e){
+    console.warn(e);
+    copiaTxt=`No se pudo copiar todo (${e.code||e.message}). Copiados antes del fallo: ${escritos}. Puedes repetirlo.`;
+  }finally{
+    if(vieja)App.deleteApp(vieja).catch(()=>{});
+    copiando=false;render();
+  }
+}
+const conLimite=p=>{let h;return Promise.race([p,new Promise((_,no)=>{h=setTimeout(()=>no(new Error('la red tarda demasiado')),20000)})]).finally(()=>clearTimeout(h))};
+
+addEventListener('online',()=>render());
+addEventListener('offline',()=>{estado='Sin internet · se sincroniza al volver';render()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./firebase-messaging-sw.js').catch(()=>{});
+try{
+  [App,A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(`${SDK}firebase-${n}.js`)));
+  fbApp=App.initializeApp(firebaseConfig);
+  fbDb=openDb();auth=A.getAuth(fbApp);
+  A.onAuthStateChanged(auth,onUser);
+}catch(e){console.warn(e);cerrar('No se pudo abrir. Revisa tu internet y vuelve a intentarlo.')}
+</script>
+</body>
+</html>

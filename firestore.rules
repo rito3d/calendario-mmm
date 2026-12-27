@@ -263,6 +263,25 @@ service cloud.firestore {
         && validRiders(request.resource.data.pendientes, 200);
     }
 
+    // Doctrina (curso de discipulado): datos de alumnos. Solo el encargado y los maestros.
+    // «doctrina_role» no hace responsable a nadie. Lo pone y lo quita el encargado desde «Personas».
+    function isTeacher() {
+      return verified() && exists(/databases/$(database)/documents/doctrina_role/$(myEmail()));
+    }
+    match /doctrina_role/{email} {
+      allow get: if (verified() && myEmail() == email) || isAdmin();
+      allow list, delete: if isAdmin();
+      allow create: if isAdmin() && email == email.lower()
+        && request.resource.data.keys().hasOnly(['name', 'addedAt'])
+        && request.resource.data.keys().hasAll(['name', 'addedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.addedAt == request.time;
+    }
+    match /doctrina/{document=**} {
+      allow read, write: if isAdmin() || isTeacher();
+    }
+
     // Lista de responsables: la maneja el encargado desde la página («Personas»).
     match /editors/{email} {
       allow get: if isMine(email) || isAdmin();

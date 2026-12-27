@@ -1,7 +1,7 @@
 // Trabaja en segundo plano: guarda la aplicación para usarla sin internet y muestra los avisos.
-const CACHE = 'agenda-v2';   // al cambiar el número se borran las copias anteriores
+const CACHE = 'agenda-v3';   // al cambiar el número se borran las copias anteriores
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
-const FILES = ['./', 'index.html', 'fechas.html', 'qr.html', 'qr.png', 'qr-fechas.png', 'avisos.js', 'firebase-config.js', 'versiculos.js',
+const FILES = ['./', 'index.html', 'fechas.html', 'doctrina.html', 'qr.html', 'qr.png', 'qr-fechas.png', 'avisos.js', 'firebase-config.js', 'versiculos.js',
   'manifest.webmanifest', 'fechas.webmanifest',
   ...['icon-192', 'icon-512', 'icon-maskable-512', 'apple-touch-icon'].map(n => `icons/${n}.png`),
   ...['sedan', 'suv', 'van', 'hatch'].map(n => `icons/autos/${n}.jpg`),

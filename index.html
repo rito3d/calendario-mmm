@@ -400,6 +400,10 @@ background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-fil
 .mrow svg{width:28px;height:28px;flex:none;color:#66698C}
 .mrow[aria-current=page]{color:var(--violet);background:rgba(122,118,245,.14)}
 .mrow[aria-current=page] svg{color:var(--violet)}
+a.mrow{text-decoration:none}
+.check.big{min-height:60px;gap:14px;font-size:17px;border-bottom:1px solid var(--line);margin:0;overflow-wrap:anywhere}
+.check.big input{width:30px;height:30px}
+.check.big span{min-width:0}.check.big small{display:block;font-size:13px;color:var(--muted)}
 .fabw{position:relative;height:72px}
 .fab{position:absolute;left:50%;top:-12px;margin-left:-31px;width:62px;height:62px;border-radius:50%;color:#fff;background:var(--grad);display:grid;place-items:center;box-shadow:0 12px 22px rgba(96,86,232,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 /* Limpieza del altar, categorías propias y casillas del programa */
@@ -711,6 +715,7 @@ button.seat{width:100%;border:0;font-family:inherit}
     <div class="morepanel" id="morepanel" role="group" aria-label="Más secciones" hidden>
       <button type="button" class="mrow" data-go="mine" data-icon="lock" hidden><span>Mis cosas</span></button>
       <button type="button" class="mrow" data-go="cars" data-icon="car" hidden><span>Autos</span></button>
+      <a class="mrow" id="mdoct" href="doctrina.html" data-icon="book" hidden><span>Doctrina</span></a>
       <button type="button" class="mrow" data-go="profile" data-icon="user"><span>Perfil</span></button>
     </div>
   </div>
@@ -752,6 +757,7 @@ const ICONS = {
   more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  book:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/>',
   car:'<path d="M4 17v-5l2-5a2 2 0 0 1 2-1.3h8A2 2 0 0 1 18 7l2 5v5zM4 12h16M6 17v2.5M18 17v2.5M7.5 14.5h1M15.5 14.5h1"/>'
 };
 const icon = (n, s = 20) => {
@@ -833,6 +839,8 @@ let progLevel = 'no';
 let canReadProg = false, canWriteProg = false;
 let lastError = null;
 let user = null, isEditor = false, isAdmin = false, notEditor = false, privReady = false;
+// Doctrina (doctrina.html): el encargado y quien esté en doctrina_role/{correo}.
+let hasDoctrine = false;
 let publicDocs = [], privates = new Map();
 let unsubEvents = null, unsubRoles = [], unsubPriv = null, slowTimer = null;
 let cats = {tipos:[], grupos:[]};      // categorías y grupos propios (config/categorias)
@@ -1114,11 +1122,11 @@ async function onUser(u) {
   unsubRoles.forEach(f => f()); unsubRoles = [];
   stopPrivate(); stopAltar(); stopMine(); stopCars();
   if (user?.uid !== u?.uid || !u?.emailVerified) { closeMine(); closeCars(); }
-  hasCars = false;
+  hasCars = false; hasDoctrine = false;
   user = u; isEditor = false; isAdmin = false; notEditor = false; progLevel = 'no';
   me = {name:'', trato:''}; adminName = '';
   build();
-  if (!u && (flag('equipo') || flag('prog') || flag('mio') || flag('autos'))) return purge(null);
+  if (!u && (flag('equipo') || flag('prog') || flag('mio') || flag('autos') || flag('doctrina'))) return purge(null);
   // Entra otra cuenta (o quedó pendiente de borrar): fuera lo personal de la anterior.
   const kept = readJson('agenda-privado');
   if (u && !purgeFailed && (kept.sucio || (kept.mio && kept.mio !== u.uid))) return purge(u);
@@ -1150,6 +1158,7 @@ async function onUser(u) {
     if (isEditor) { listenAltar(); listenFijo(); } else stopAltar();
     // «Mis cosas»: solo cuando se confirma que es el encargado; si deja de serlo, se quita.
     if (isAdmin) listenMine(); else if (found.admins === false) { stopMine(); closeMine(); }
+    hasDoctrine = isAdmin || found.doctrina === true;
     // Autos: va aparte de los demás permisos.
     hasCars = found.autos === true;
     if (hasCars) {
@@ -1161,7 +1170,8 @@ async function onUser(u) {
     build();
     // Quitado el permiso, se borra la copia guardada en el teléfono.
     if ((notEditor && (flag('equipo') || flag('prog'))) || (isEditor && progLevel === 'no' && flag('prog'))
-      || (found.autos === false && flag('autos'))) return purge(u);
+      || (found.autos === false && flag('autos'))
+      || (found.doctrina === false && found.admins === false && flag('doctrina'))) return purge(u);
     if (isEditor || hasCars) flush();
     // Antes de decir «falta el permiso» hay que saber si es quien lleva los autos.
     if (notEditor && found.autos === false && (announce || (dlg.open && dlg.dataset.mode === 'verify'))) { announce = false; openAccount(); }
@@ -1186,6 +1196,11 @@ async function onUser(u) {
     found.autos = snap.exists();
     apply();
   }, () => { found.autos = false; apply(); }));
+  unsubRoles.push(F.onSnapshot(F.doc(db, 'doctrina_role', u.email.toLowerCase()), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache && !snap.exists()) return;
+    found.doctrina = snap.exists();
+    apply();
+  }, () => { found.doctrina = false; apply(); }));
 }
 
 async function connect() {
@@ -1513,7 +1528,8 @@ function render() {
   // En «Mis cosas», el + añade algo personal: así nada privado acaba en el calendario de todos.
   $('fab').setAttribute('aria-label', view === 'mine' ? 'Añadir algo mío' : view === 'cars' ? 'Agregar pasajeros' : 'Añadir evento');
   // Máximo 5 sitios: Mis cosas, Autos y Perfil van dentro de «Más»; si solo queda Perfil, va en la barra.
-  const more = canMine() || hasCars;
+  const more = canMine() || hasCars || hasDoctrine;
+  $('mdoct').hidden = !hasDoctrine;
   document.querySelector('.mrow[data-go=mine]').hidden = !canMine();
   document.querySelector('.mrow[data-go=cars]').hidden = !hasCars;
   document.querySelector('.ni[data-go=profile]').hidden = more;
@@ -3584,7 +3600,7 @@ function openShare() {
 /* ---------- Personas (solo el encargado) ---------- */
 const PROG_LEVELS = [['no','No ve el programa'],['ver','Puede ver'],['escribir','Puede ver y escribir']];
 const levelOf = d => ['ver','escribir'].includes(d?.programa) ? d.programa : 'no';
-let unsubPeople = null, unsubKeeper = null;
+let unsubPeople = null, unsubKeeper = null, unsubTeachers = null;
 function openPeople() {
   if (!isAdmin) return;
   const {F, db} = fb;
@@ -3636,6 +3652,32 @@ function openPeople() {
     mineTitle.disabled = false;
   });
   const list = el('div', {class:'people'}, el('p', {class:'note'}, 'Cargando…'));
+  // Maestros de doctrina: doctrina_role/{correo}. Se marcan entre los responsables; el encargado siempre puede.
+  let teachers = null;         // Map correo → nombre; null mientras no responda el servidor
+  let teachersError = '';
+  const teacherList = el('div', {});
+  const teacherRow = (id, who, on, fixed) => {
+    const box = el('input', {type:'checkbox'});
+    box.checked = on; box.disabled = fixed;
+    box.addEventListener('change', async () => {
+      box.disabled = true;
+      const ref = F.doc(db, 'doctrina_role', id);
+      const ok = box.checked ? await write(b => b.set(ref, {name:who.slice(0,60), addedAt:F.serverTimestamp()}), 'Ya puede dar clases')
+        : await write(b => b.delete(ref), 'Ya no da clases');
+      if (!ok) box.checked = !box.checked;
+      box.disabled = false;
+    });
+    return el('label', {class:'check big'}, box, el('span', {}, who, el('small', {}, fixed ? 'Encargado: siempre puede' : id)));
+  };
+  const paintTeachers = () => {
+    if (teachersError) return teacherList.replaceChildren(el('p', {class:'error'}, teachersError));
+    if (!teachers) return teacherList.replaceChildren(el('p', {class:'note'}, navigator.onLine ? 'Cargando…' : 'Sin conexión. Para ver y cambiar los maestros necesitas internet.'));
+    // Los responsables, y quien ya tenga el permiso aunque no esté en la lista (para poder quitarlo).
+    const names = new Map([...teachers, ...[...people].map(([id, p]) => [id, p.name])]);
+    names.delete(me);
+    teacherList.replaceChildren(teacherRow(me, str(mine?.name).trim() || myName(), true, true),
+      ...[...names].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([id, who]) => teacherRow(id, who, teachers.has(id), false)));
+  };
   const write = async (change, done) => {
     error.textContent = '';
     if (!navigator.onLine) {
@@ -3676,7 +3718,10 @@ function openPeople() {
       call, pick);
     const ask = () => box.replaceChildren(
       el('p', {class:'error'}, `¿Quitar a ${who}? Ya no podrá hacer cambios.`),
-      el('button', {type:'button', class:'danger solid', onclick:() => write(b => b.delete(F.doc(db, 'editors', id)), 'Persona quitada')}, 'Sí, quitar'),
+      el('button', {type:'button', class:'danger solid', onclick:() => write(b => {
+        b.delete(F.doc(db, 'editors', id));
+        if (teachers?.has(id)) b.delete(F.doc(db, 'doctrina_role', id));
+      }, 'Persona quitada')}, 'Sí, quitar'),
       el('button', {type:'button', class:'secondary', onclick:normal}, 'No'));
     normal();
     return box;
@@ -3751,7 +3796,8 @@ function openPeople() {
       catch (_) { copied.textContent = 'No se pudo copiar. Mantén el dedo sobre el enlace para copiarlo.'; }
     }}, 'Copiar el enlace'), copied);
   dlg.dataset.mode = 'people';
-  openSheet('Personas', form, keeperBox,
+  paintTeachers();
+  openSheet('Personas', form, el('h3', {}, '¿Quién puede dar clases de doctrina?'), teacherList, keeperBox,
     el('h3', {}, 'Tu permiso'),
     el('div', {class:'field'}, el('label', {for:'f-mine-trato'}, 'Tu título'), mineTitle),
     el('div', {class:'field'}, el('label', {for:'f-mine'}, 'Programa del culto, para tu cuenta'), mineLevel),
@@ -3769,6 +3815,16 @@ function openPeople() {
     keepers = null;
     keeperRulesMissing = err?.code === 'permission-denied';
     kNow.replaceChildren(el('p', {class:'error'}, keeperRulesMissing ? RULES_MISSING : 'No se pudo leer quién tiene el encargo.'));
+  });
+  unsubTeachers?.();
+  unsubTeachers = F.onSnapshot(F.collection(db, 'doctrina_role'), {includeMetadataChanges:true}, snap => {
+    teachersError = '';
+    teachers = snap.metadata.fromCache ? null : new Map(snap.docs.map(d => [d.id, str(d.data().name) || d.id]));
+    paintTeachers();
+  }, err => {
+    teachers = null;
+    teachersError = err?.code === 'permission-denied' ? 'Falta publicar las reglas nuevas en Firebase para usar la doctrina.' : 'No se pudo leer quién da clases.';
+    paintTeachers();
   });
   unsubPeople?.();
   unsubPeople = F.onSnapshot(F.collection(db, 'editors'), {includeMetadataChanges:true}, snap => {
@@ -3788,6 +3844,7 @@ function openPeople() {
     mineTitle.disabled = false;
     list.replaceChildren(...(people.size ? [...people].sort((a, b) => a[1].name.localeCompare(b[1].name, 'es')).map(row)
       : [el('p', {class:'note'}, 'Todavía no has añadido a nadie.')]));
+    paintTeachers();
   }, () => list.replaceChildren(el('p', {class:'error'}, 'No se pudo leer la lista.')));
 }
 
@@ -3797,6 +3854,7 @@ dlg.addEventListener('close', () => {
   $('sheet').replaceChildren();
   unsubPeople?.(); unsubPeople = null;
   unsubKeeper?.(); unsubKeeper = null;
+  unsubTeachers?.(); unsubTeachers = null;
 });
 
 /* ---------- Controles ---------- */
