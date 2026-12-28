@@ -278,6 +278,21 @@ service cloud.firestore {
         && validRiders(request.resource.data.pendientes, 200);
     }
 
+    // Resumen de los autos SIN nombres, para que los hermanos lo vean sin cuenta. Solo lo escribe el encargado.
+    match /autos/resumen {
+      allow get: if true;
+      allow create, update: if isCarKeeper()
+        && request.resource.data.keys().hasOnly(['activo', 'viaje', 'autos', 'porLlenar', 'libres', 'sinAuto'])
+        && request.resource.data.keys().hasAll(['activo', 'viaje', 'autos', 'porLlenar', 'libres', 'sinAuto'])
+        && request.resource.data.activo is bool
+        && request.resource.data.viaje is string && request.resource.data.viaje.size() <= 80
+        && request.resource.data.autos is int && request.resource.data.autos >= 0 && request.resource.data.autos <= 15
+        && request.resource.data.porLlenar is int && request.resource.data.porLlenar >= 0 && request.resource.data.porLlenar <= 15
+        && request.resource.data.libres is int && request.resource.data.libres >= 0 && request.resource.data.libres <= 900
+        && request.resource.data.sinAuto is int && request.resource.data.sinAuto >= 0 && request.resource.data.sinAuto <= 200;
+      allow delete: if isCarKeeper();
+    }
+
     // Doctrina (curso de discipulado): datos de alumnos. Solo el encargado y los maestros.
     // «doctrina_role» no hace responsable a nadie. Lo pone y lo quita el encargado desde «Personas».
     function isTeacher() {

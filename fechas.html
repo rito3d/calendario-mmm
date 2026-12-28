@@ -61,6 +61,9 @@ ol{list-style:none;margin:0;padding:0}
 .verse h2{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
 .verse p{margin:4px 0 0;font-size:15px;line-height:1.4}
 .verse small{display:block;margin-top:4px;font-size:13px;font-weight:700}
+.trip{padding:14px;border-radius:22px;background:#fff;text-align:center}
+.trip h2,.trip p{margin:0;font-size:17px}
+.trip p{margin-top:6px;font-size:15px;font-weight:600}
 .state{padding:16px;border-radius:22px;background:#fff;text-align:center;font-size:17px}
 .state p{margin:0}
 .state button{margin-top:12px;min-height:48px;padding:0 24px;border:0;border-radius:24px;background:var(--ink);color:#fff;font:700 16px var(--sans);cursor:pointer}
@@ -71,7 +74,7 @@ ol{list-style:none;margin:0;padding:0}
 @media (min-width:768px) and (min-height:600px){.page{max-width:700px}}
 @media (min-width:1000px) and (min-height:600px){
   .page{max-width:1080px;padding-left:32px;padding-right:32px}
-  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:repeat(4,auto) 1fr;column-gap:28px;align-items:start}
+  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:28px;align-items:start}
   main>*{grid-column:1}
   #list{grid-column:2;grid-row:1/-1}
   section:first-child .month{margin-top:0}
@@ -87,6 +90,7 @@ ol{list-style:none;margin:0;padding:0}
 <main>
   <ol class="days" id="days" aria-label="Próximos días con actividades" hidden></ol>
   <div data-avisos="fechas" hidden></div>
+  <section class="trip" id="trip" aria-label="Autos para el viaje" hidden></section>
   <div class="state" id="state" role="status"><p>Cargando…</p></div>
   <div id="list"></div>
   <section class="verse" id="verse" hidden></section>
@@ -273,6 +277,18 @@ function render() {
   state(problem || (open.length ? '' : 'Por ahora no hay actividades anotadas.'), !!problem && !open.length);
 }
 
+// Resumen de los autos del viaje (sin nombres); solo si el encargado lo tiene encendido.
+function showTrip(d) {
+  const box = $('trip'), num = v => Number.isInteger(v) && v > 0 ? v : 0;
+  box.hidden = d?.activo !== true;
+  if (box.hidden) return box.replaceChildren();
+  const viaje = str(d.viaje).slice(0,80), autos = num(d.autos), fill = num(d.porLlenar), free = num(d.libres), none = num(d.sinAuto);
+  box.replaceChildren(...[el('h2', {}, viaje ? `Viaje a ${viaje}` : 'Autos para el viaje'),
+    el('p', {}, `${autos === 1 ? '1 auto' : `${autos} autos`} · ${fill} por llenar`),
+    el('p', {}, free === 1 ? '1 asiento libre' : `${free} asientos libres`),
+    none ? el('p', {}, none === 1 ? '1 persona sin auto' : `${none} personas sin auto`) : null].filter(Boolean));
+}
+
 const OFFLINE = 'Sin conexión. Revisa tu internet.';
 const STALE = 'Sin conexión. Se muestra lo último que se leyó.';
 async function connect() {
@@ -291,6 +307,7 @@ async function connect() {
     let db;
     try { db = F.initializeFirestore(app, {localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})}); }
     catch (_) { db = F.getFirestore(app); }
+    F.onSnapshot(F.doc(db, 'autos', 'resumen'), snap => showTrip(snap.exists() ? snap.data() : null), () => showTrip(null));
     F.onSnapshot(F.query(F.collection(db, 'events'), F.where('endDate', '>=', today)), {includeMetadataChanges:true}, snap => {
       const cached = snap.metadata.fromCache;
       // Antes de la primera respuesta del servidor no se puede decir que no haya nada.

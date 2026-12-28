@@ -107,6 +107,12 @@ i{font-style:normal}
 /* Inicio */
 #home{display:flex;flex-direction:column;gap:14px}
 .hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.trip{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:24px;background:#fff;overflow-wrap:anywhere;text-align:center}
+.trip h2,.trip p{margin:0;font-size:17px}
+.trip p{font-size:15px;font-weight:700}
+.tnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tnums b{display:block;font-size:24px;font-weight:800;color:#0064D2}
+.tnums span{display:block;font-size:12.5px}
 .hstat{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;padding:13px 14px;border-radius:24px;background:var(--glass);border:1px solid #fff;box-shadow:var(--shadow)}
 .hstat img{width:54px;height:54px}
 .v{background:linear-gradient(145deg,#c3a7fb,#9a7cf0)}
@@ -532,6 +538,9 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
 .csum b{display:block;font-size:24px;font-weight:800;line-height:1.2;color:#0064D2}
 .csum span{display:block;font-size:12.5px}
 .chelp{margin:0;font-weight:700}
+.cshow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:700}
+#carsview .cshow input{flex:none;width:28px;height:28px;min-height:0;accent-color:#0A7CFF}
+#carsview .primary:disabled{opacity:.45}
 .chelp:empty,.cmsg:empty{display:none}
 .cmsg{margin:0;font-weight:600}
 .names{display:flex;flex-wrap:wrap;gap:8px}
@@ -640,7 +649,7 @@ button.seat{width:100%;border:0;font-family:inherit}
   .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 
   /* Inicio: saludo, contadores y próximo culto | Próximas fechas */
-  .main[data-view=home]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,auto) 1fr;column-gap:24px;row-gap:0;align-items:start}
+  .main[data-view=home]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:24px;row-gap:0;align-items:start}
   .main[data-view=home] #home{display:contents}
   .main[data-view=home] .conn{grid-row:1;grid-column:1/-1;margin-bottom:14px}
   .main[data-view=home] .top{grid-row:2;grid-column:1;margin-bottom:14px}
@@ -649,7 +658,8 @@ button.seat{width:100%;border:0;font-family:inherit}
   .main[data-view=home] .sec{grid-row:2;grid-column:2;margin:0}
   .main[data-view=home] .hlist,.main[data-view=home] .empty{grid-row:2/-1;grid-column:2;margin-top:52px}
   .main[data-view=home] .hlist{gap:10px}
-  .main[data-view=home] .mio{grid-row:5;grid-column:1;margin-top:14px}
+  .main[data-view=home] .trip{grid-row:5;grid-column:1;margin-top:14px}
+  .main[data-view=home] .mio{grid-row:6;grid-column:1;margin-top:14px}
   #mineview{align-self:center;width:100%;max-width:640px}
   .main[data-view=home] .hrow{min-height:76px;padding:12px 18px}
   .main[data-view=home] .txt strong{font-size:16px}
@@ -884,6 +894,8 @@ let carPick = null;                  // nombre tocado, para «Poner aquí»
 let seatPick = null;                 // persona elegida en el plano: {name, i}; i = -1 si falta por ubicar
 let carOpen = null;                  // auto cuyo detalle está abierto
 let carsUi = null;                   // los campos de Autos se crean una vez: repintar no borra lo escrito
+// autos/resumen: lo único de Autos que ven los hermanos, sin nombres. null = no se sabe o no hay reglas.
+let summary = null, unsubSummary = null;
 const CAR_MODELS = [['sedan','Sedán'], ['suv','SUV'], ['van','Van'], ['hatch','Compacto']];
 
 const todayKey = zoned(new Date()).date;
@@ -1108,10 +1120,23 @@ function listenMeals() {
   }, () => { meals = new Map(); refresh(); drawMeal?.(); });   // sin las reglas nuevas: la agenda sigue igual, sin comidas
 }
 
+function listenSummary() {
+  const {F, db} = fb;
+  unsubSummary?.();
+  unsubSummary = F.onSnapshot(F.doc(db, 'autos', 'resumen'), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache && !snap.exists()) return;
+    const d = snap.exists() ? snap.data() : {}, num = v => Number.isInteger(v) && v > 0 ? v : 0;
+    summary = {activo:d.activo === true, viaje:str(d.viaje).slice(0,80), autos:num(d.autos),
+      porLlenar:num(d.porLlenar), libres:num(d.libres), sinAuto:num(d.sinAuto)};
+    refresh();
+  }, () => { summary = null; refresh(); });   // sin las reglas nuevas no se muestra nada
+}
+
 function listenEvents() {
   const {F, db} = fb;
   listenCats();
   listenMeals();
+  listenSummary();
   unsubEvents?.();
   clearTimeout(slowTimer);
   if (!loaded) { phase = 'loading'; refresh(); }
@@ -1283,7 +1308,7 @@ async function purge(next) {
   const {F, app} = fb;
   unsubRoles.forEach(f => f()); unsubRoles = [];
   stopPrivate(); stopAltar(); stopMine(); stopCars();
-  unsubEvents?.(); unsubEvents = null; unsubCats?.(); unsubCats = null; unsubMeals?.(); unsubMeals = null;
+  unsubEvents?.(); unsubEvents = null; unsubCats?.(); unsubCats = null; unsubMeals?.(); unsubMeals = null; unsubSummary?.(); unsubSummary = null; summary = null;
   if (Object.keys(outbox()).length) toast('Había cambios sin enviar y no se han podido guardar.');
   writeJson('agenda-cola', {});
   try {
@@ -1515,7 +1540,20 @@ async function saveCars(next) {
   const autos = next.autos.map(({nombre, modelo, gasolina, ...a}) =>
     ({...a, ...(nombre !== a.chofer && {nombre}), ...(modelo !== 'sedan' && {modelo}), ...(gasolina && {gasolina})}));
   batch.set(F.doc(db, 'autos', 'lista'), {...next, autos});
+  // El resumen va aparte: si fallara (reglas sin publicar), la lista se guarda igual.
+  if (summary?.activo) saveSummary(true, next).catch(err => toast(writeError(err)));
   await commit(batch, 'Autos');
+}
+function summarize(c) {
+  const free = c.autos.map(a => a.asientos - riders(a).length);
+  return {viaje:c.viaje, autos:c.autos.length, porLlenar:free.filter(n => n > 0).length,
+    libres:free.reduce((n, x) => n + Math.max(0, x), 0), sinAuto:c.pendientes.length};
+}
+async function saveSummary(activo, c) {
+  const batch = newBatch();
+  batch.set(fb.F.doc(fb.db, 'autos', 'resumen'),
+    {activo, ...(activo ? summarize(c) : {viaje:'', autos:0, porLlenar:0, libres:0, sinAuto:0})});
+  await commit(batch, 'Resumen para los hermanos');
 }
 /* ================= fin de la capa de datos ================= */
 
@@ -2791,8 +2829,8 @@ function renderHome() {
 
   const clean = canEdit ? altarAhead().slice(0,1) : [];
   const rows = [...list.slice(0,4), ...clean].sort((a, b) => a.date.localeCompare(b.date) || (b.altar ? 0 : 1) - (a.altar ? 0 : 1));
-  const own = homeMine();
-  $('home').replaceChildren(cards, big, ...(own ? [own] : []), section('Próximas fechas', loaded),
+  const own = homeMine(), trip = homeTrip();
+  $('home').replaceChildren(cards, big, ...(trip ? [trip] : []), ...(own ? [own] : []), section('Próximas fechas', loaded),
     rows.length ? el('div', {class:'hlist'}, ...rows.map(x => x.altar ? liteAltar(x) : liteRow(x)))
       : el('p', {class:'empty'}, !loaded ? noData() : 'No hay fechas anotadas.'));
 }
@@ -3504,7 +3542,8 @@ function buildCarsUi() {
 
   // Al vaciar todo, también se borra lo que estuviera a medio escribir.
   ui.reset = () => { ui.trip.value = ui.synced = ''; msg.textContent = ''; resetFields(); };
-  ui.list = el('div', {class:'cpage'}, tripForm, ui.head,
+  ui.share = slot();
+  ui.list = el('div', {class:'cpage'}, tripForm, ui.share, ui.head,
     el('section', {class:'acard'}, el('h2', {}, 'Agregar pasajeros'), ui.waiting, paxForm), ui.foot);
   // Aviso fijo abajo: dice el siguiente paso mientras se acomoda a la gente.
   ui.hint = el('p', {role:'status'});
@@ -3568,6 +3607,7 @@ function renderCarList(ui, fill) {
     return el('div', {class:'cpage'}, open, put);
   };
   const addCar = () => carData();
+  fill(ui.share, summary && shareCard());
   fill(ui.head, ...(cars.autos.length ? [
     ...cars.autos.map(card),
     carButton('cadd', 'addcar', '+ Agregar auto', addCar),
@@ -3599,6 +3639,45 @@ function renderCarList(ui, fill) {
   fill(ui.foot, cars.viaje || cars.autos.length || waiting ? carButton('danger', 'empty', 'Vaciar para un viaje nuevo', () => confirmCars('Vaciar para un viaje nuevo',
     'Se borran el lugar del viaje, todos los autos y todos los nombres. No se puede deshacer.', 'Sí, vaciar todo',
     c => { c.viaje = ''; c.autos = []; c.pendientes = []; carsUi?.reset(); })) : null);
+}
+
+// Interruptor «Mostrar a los hermanos» y botón para mandarles el enlace.
+function shareCard() {
+  const on = summary.activo;
+  const box = el('input', {type:'checkbox', role:'switch', 'data-f':'show-summary'});
+  box.checked = on;
+  box.addEventListener('change', async () => {
+    const want = box.checked;
+    summary = {...summary, ...summarize(cars), activo:want};
+    refresh();
+    try { await saveSummary(want, cars); }
+    catch (err) { summary &&= {...summary, activo:on}; refresh(); toast(writeError(err)); }
+  });
+  const share = carButton('primary', 'share-summary', 'Compartir a los hermanos', shareSummary);
+  share.disabled = !on;
+  return el('div', {class:'acard'},
+    el('label', {class:'cshow'}, el('span', {}, 'Mostrar a los hermanos'), box),
+    el('p', {class:'cmuted'}, on ? 'Los hermanos ven cuántos autos y asientos hay, sin ningún nombre.' : 'Apagado: los hermanos no ven nada de los autos.'),
+    share);
+}
+async function shareSummary() {
+  const {viaje, libres} = summarize(cars);
+  const text = `${viaje ? `Viaje a ${viaje}` : 'Viaje'}: ${libres === 0 ? 'no quedan asientos libres' : libres === 1 ? 'queda 1 asiento libre' : `quedan ${libres} asientos libres`}. ${new URL('fechas.html', location.href).href}`;
+  if (navigator.share) {
+    try { return await navigator.share({text}); }
+    catch (err) { if (err?.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); toast('Mensaje copiado. Pégalo en el chat.'); }
+  catch (_) { toast('No se pudo compartir.'); }
+}
+// En Inicio: lo ve cualquiera, con o sin cuenta.
+function homeTrip() {
+  if (!summary?.activo) return null;
+  const {viaje, autos, porLlenar, libres, sinAuto} = summary;
+  const stat = (n, text) => el('div', {}, el('b', {}, String(n)), el('span', {}, text));
+  return el('div', {class:'trip'}, el('h2', {}, viaje ? `Viaje a ${viaje}` : 'Autos para el viaje'),
+    el('div', {class:'tnums'}, stat(autos, autos === 1 ? 'auto' : 'autos'), stat(porLlenar, 'por llenar'), stat(libres, libres === 1 ? 'asiento libre' : 'asientos libres')),
+    sinAuto ? el('p', {}, sinAuto === 1 ? '1 persona sin auto' : `${sinAuto} personas sin auto`) : null);
 }
 
 // Asientos por fila detrás de la delantera (ahí van el chofer y el primer pasajero).
