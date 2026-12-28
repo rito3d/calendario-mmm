@@ -4,7 +4,7 @@ const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const FILES = ['./', 'index.html', 'fechas.html', 'doctrina.html', 'qr.html', 'qr.png', 'qr-fechas.png', 'avisos.js', 'firebase-config.js', 'versiculos.js',
   'manifest.webmanifest', 'fechas.webmanifest',
   ...['icon-192', 'icon-512', 'icon-maskable-512', 'apple-touch-icon'].map(n => `icons/${n}.png`),
-  ...['culto', 'cena', 'vigilia'].map(n => `icons/3d-${n}.webp`),
+  ...['culto', 'cena', 'vigilia', 'misionero', 'jovenes', 'damas', 'caballeros', 'aniversario', 'oracion', 'evento'].map(n => `icons/3d-${n}.webp`),
   ...['sedan', 'suv', 'van', 'hatch'].map(n => `icons/autos/${n}.jpg`),
   ...['urbanist-500', 'urbanist-600', 'urbanist-700', 'urbanist-800', 'jakarta-400', 'jakarta-500', 'jakarta-600', 'jakarta-700', 'jakarta-800'].map(n => `fonts/${n}.woff2`)];
 const LIBS = ['app', 'auth', 'firestore', 'messaging'].map(n => `${SDK}firebase-${n}.js`);

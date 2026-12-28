@@ -121,8 +121,8 @@ i{font-style:normal}
 .hstat b{margin-top:12px;font-size:23px;font-weight:800;letter-spacing:-.5px;line-height:1.2;white-space:nowrap}
 .hstat small{font-size:14px;font-weight:700;letter-spacing:0}
 .hstat>span{font-size:12px;color:var(--muted);line-height:1.3}
-.hstat>span.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;overflow-wrap:anywhere}
-.hstat .pic{width:54px;height:54px;display:grid;place-items:center;border-radius:18px;background:var(--tint);color:var(--card)}
+.hstat>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;overflow-wrap:anywhere}
+.hstat.none img{opacity:.4}
 .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;width:100%;text-align:left;color:#fff;padding:17px 20px 18px;border-radius:28px;
 background:radial-gradient(180px 140px at 100% 100%,rgba(184,130,246,.9),transparent),linear-gradient(105deg,#546FE8 0%,#696AE9 52%,#9674EE 100%);box-shadow:0 16px 30px rgba(100,100,230,.34),inset 0 1px 0 rgba(255,255,255,.35)}
 .deco{position:absolute;right:0;bottom:0;width:190px;height:130px;z-index:-1}
@@ -2808,8 +2808,15 @@ const dayShort = k => `${cap(DAYS[dow(parse(k))])} ${shortDate(k)}`;
 const hours = e => e.lastDay > e.date ? span(e) : e.allDay ? 'Todo el día' : `${e.start}–${e.end}`;
 const kindIcon = e => kind(e) === 'k-cena' ? 'cup' : kind(e) === 'k-vig' ? 'moon' : kind(e) === 'k-mis' ? 'globe' : 'church';
 
-// Imagen 3D decorativa de Inicio.
-const img3d = (e, size) => el('img', {src:`icons/3d-${kind(e) === 'k-cena' ? 'cena' : kind(e) === 'k-vig' ? 'vigilia' : 'culto'}.webp`, alt:'', width:size, height:size});
+// Imagen 3D de Inicio. Se elige por el título, la sociedad y el tipo; gana la primera regla que coincide.
+const PICS = [['cena', /santa cena|cena del senor/], ['vigilia', /\bvigilia/], ['misionero', /\bmisioner/], ['aniversario', /\baniversario/],
+  ['jovenes', /\b(joven|juven)/], ['damas', /\bdamas?\b/], ['caballeros', /\b(caballeros?|varon|varones)\b/],
+  ['oracion', /\b(oracion|oraciones|ayunos?)\b/], ['culto', /\bcultos?\b/]];
+const picName = e => { const t = norm([e.title, e.society, e.type].join(' | ')); return PICS.find(p => p[1].test(t))?.[0] || 'evento'; };
+// Si una imagen no está (o aún no se ha guardado sin internet), se ve la del culto y no un hueco roto.
+const pic3d = (name, size) => el('img', {src:`icons/3d-${name}.webp`, alt:'', width:size, height:size,
+  onerror:ev => { if (!ev.target.src.endsWith('3d-culto.webp')) ev.target.src = 'icons/3d-culto.webp'; }});
+const img3d = (e, size) => pic3d(picName(e), size);
 // Tarjeta grande de un culto. Toda ella abre el detalle.
 function hero(e, {tag, title, sub, bar, img}) {
   return el('button', {type:'button', class:'hero', 'data-f':'hero', 'aria-label':`${title}. ${spoken(e)}. Ver detalle`, onclick:() => openDetail(e.id)},
@@ -2880,31 +2887,15 @@ tick();
 
 function renderHome() {
   const list = upcoming(), services = list.filter(isService), next = services[0];
-  // «pic» es el nombre de la imagen 3D, o un mosaico ya hecho.
-  const stat = (cls, pic, e, value, unit, label, extra) => {
-    const inside = [typeof pic === 'string' ? el('img', {src:`icons/3d-${pic}.webp`, alt:'', width:54, height:54}) : pic, el('b', {}, value, unit ? el('small', {}, ' ' + unit) : null), el('span', extra ? {class:extra} : {}, label)];
-    return e ? el('button', {type:'button', class:'hstat', 'data-f':'stat-' + cls, 'aria-label':`${label}: ${longDate(parse(e.date))}. Ver detalle`, onclick:() => openDetail(e.id)}, ...inside)
-      : el('div', {class:'hstat'}, ...inside);
-  };
-  const real = type => list.find(x => x.type === type && kind(x) !== 'k-no');
-  const cena = real('Santa Cena'), vig = real('Vigilia');
-  const used = new Set([cena, vig, next].map(x => x?.id));
-  const until = (cls, pic, e, label) => {
-    let extra = '';
-    // Sin Santa Cena o Vigilia a la vista, la tarjeta enseña lo más cercano del calendario que no esté ya en otra.
-    if (!e && (e = list.find(x => kind(x) !== 'k-no' && !used.has(x.id)))) {
-      used.add(e.id);
-      const k = kind(e);
-      pic = k === 'k-cena' ? 'cena' : k === 'k-vig' ? 'vigilia' : k !== 'k-mis' && isService(e) ? 'culto'
-        : el('i', {class:`pic ${paint(e)}`, 'aria-hidden':'true'}, icon(k === 'k-mis' ? 'globe' : 'cal', 30));
-      label = e.title; extra = 'clamp';
-    }
-    const d = e ? daysTo(e) : 0;
-    return !e ? stat(cls, pic, null, loaded ? '—' : '…', '', label) : d === 0 ? stat(cls, pic, e, 'Hoy', '', label, extra) : stat(cls, pic, e, String(d), d === 1 ? 'día' : 'días', label, extra);
-  };
-  const cards = el('div', {class:'hstats'},
-    until('v', 'cena', cena, 'Santa Cena'), until('b', 'vigilia', vig, 'Vigilia'),
-    next ? stat('c', 'culto', next, String(parse(next.date < todayKey ? todayKey : next.date).getDate()), '', 'Próximo culto') : stat('c', 'culto', null, loaded ? '—' : '…', '', 'Próximo culto'));
+  // Las tres tarjetas: los tres próximos eventos por fecha, sin preferencia por tipo.
+  const soon = list.filter(e => kind(e) !== 'k-no').slice(0,3);
+  const cards = el('div', {class:'hstats'}, ...['v', 'b', 'c'].map((cls, i) => {
+    const e = soon[i];
+    if (!e) return el('div', {class:'hstat none'}, pic3d('evento', 54), el('b', {}, loaded ? '—' : '…'), el('span', {}, loaded ? 'Sin eventos' : 'Sin datos'));
+    const d = daysTo(e);
+    return el('button', {type:'button', class:'hstat', 'data-f':'stat-' + cls, 'aria-label':`${e.title}: ${longDate(parse(e.date))}. Ver detalle`, onclick:() => openDetail(e.id)},
+      img3d(e, 54), el('b', {}, d ? String(d) : 'Hoy', d ? el('small', {}, d === 1 ? ' día' : ' días') : null), el('span', {}, e.title));
+  }));
 
   let big;
   if (!next) big = emptyHero(!loaded ? noData() : 'No hay cultos anotados por ahora.');
