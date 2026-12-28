@@ -504,6 +504,15 @@ html.noche .main :focus-visible{outline-color:#CBE9A8}
 .miohead h2{display:flex;align-items:center;gap:8px;font-size:18px}
 .mio p{margin:0;padding:0 6px;color:var(--muted)}
 
+/* Deslizar para eliminar: solo lo personal. */
+.swipe{position:relative;display:flex;flex-direction:column;min-width:0;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.swipe>:first-child{flex:1;transition:transform .2s}
+.swipe.drag>:first-child{transition:none}
+.swipe>.del{position:absolute;top:0;bottom:0;right:0;overflow:hidden;white-space:nowrap;border-radius:21px;background:#C9302C;color:#fff;font-size:14px;font-weight:700}
+.swipe:has(.ftab)>.del{top:28px;border-radius:24px}
+.prox .swipe>.del{border-radius:24px}
+.slot .swipe{clip-path:inset(-4px)}   /* que la tarjeta no tape las horas */
+
 /* Autos del viaje: solo los encargados */
 /* Autos y sus ventanas van en blanco y azul; el resto de la app no cambia. */
 #carsview,#dlg[data-mode=cars]{--violet:#0A7CFF;--grad:#0A7CFF;--soft:#F4F5F8;--edge:#ECEEF3}
@@ -2563,6 +2572,70 @@ function toReminders(m) {
 const withReminder = (m, row) => !isIOS ? row : el('div', {class:'mcard'}, row,
   el('button', {type:'button', class:'ghost', 'data-f':'remind-' + m.id, 'aria-label':`A Recordatorios: ${m.title}`, onclick:() => toReminders(m)}, 'A Recordatorios'));
 
+// Deslizar a la izquierda descubre «Eliminar», como en el iPhone. Solo una fila abierta a la vez.
+const SWIPE = 96;
+let swiped = null;
+document.addEventListener('pointerdown', ev => { if (swiped && !swiped.box.contains(ev.target)) swiped.close(); }, true);
+document.addEventListener('scroll', () => swiped?.close(), {capture:true, passive:true});
+function swipeable(m, row) {
+  const del = el('button', {type:'button', class:'del', hidden:''}, 'Eliminar');
+  const box = el('div', {class:'swipe'}, row, del);
+  let start = null, x = 0, mute = false;   // mute: el toque que termina un gesto no abre la ficha
+  const move = v => {
+    x = v; row.style.transform = v ? `translateX(${v}px)` : '';
+    del.hidden = !v; del.style.width = `${Math.max(0, -v - 8)}px`;
+  };
+  const close = () => {
+    start = null; box.classList.remove('drag'); move(0);
+    del.textContent = 'Eliminar';
+    if (swiped?.box === box) swiped = null;
+  };
+  box.addEventListener('pointerdown', ev => {
+    if (!ev.isPrimary || ev.button || del.contains(ev.target)) return;
+    mute = !!x; start = {x:ev.clientX, y:ev.clientY, from:x, axis:false};
+  });
+  box.addEventListener('pointermove', ev => {
+    if (!start || !ev.isPrimary) return;
+    if (!ev.buttons) return close();
+    const dx = ev.clientX - start.x, dy = ev.clientY - start.y;
+    if (!start.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (Math.abs(dy) >= Math.abs(dx)) return close();   // es para bajar o subir la página
+      start.axis = mute = true;
+      box.setPointerCapture(ev.pointerId);
+      box.classList.add('drag');
+      swiped = {box, close};
+    }
+    move(Math.min(0, Math.max(-SWIPE, start.from + dx)));
+  });
+  // El gesto horizontal es nuestro: así el navegador no lo toma como impulso y el toque siguiente cuenta.
+  box.addEventListener('touchmove', ev => { if (start?.axis && ev.cancelable) ev.preventDefault(); }, {passive:false});
+  box.addEventListener('pointerup', ev => {
+    if (!start || !ev.isPrimary) return;
+    // Sin gesto, tocar una fila abierta solo la cierra.
+    if (!start.axis ? start.from : x > -SWIPE / 2) return close();
+    if (start.axis) { box.classList.remove('drag'); move(-SWIPE); }
+    start = null;
+  });
+  box.addEventListener('pointercancel', close);
+  box.addEventListener('click', ev => {
+    if (mute && ev.detail && !del.contains(ev.target)) { ev.preventDefault(); ev.stopPropagation(); }
+  }, true);
+  del.addEventListener('click', async () => {
+    if (del.textContent === 'Eliminar') { del.textContent = '¿Seguro?'; return; }
+    del.disabled = true;
+    try {
+      await removeMine(m);
+      toast('Eliminado');
+    } catch (err) {
+      toast(writeError(err));
+      del.disabled = false;
+      close();
+    }
+  });
+  return box;
+}
+
 // Tarjeta de «Mis cosas». Sin pestaña (tab) es la versión corta de «Próximos».
 const folder = (kindClass, props, iconName, tab, title, sub, warning) => el('button', {type:'button', class:`row ${kindClass}`, ...props},
   tab ? el('span', {class:'ftab'}, tab) : null,
@@ -2572,9 +2645,9 @@ const folder = (kindClass, props, iconName, tab, title, sub, warning) => el('but
 function mineRow(m, services, tab, sub) {
   const hit = clashes(m, services);
   const warning = hit.length ? `Coincide con ${listNames(hit.map(e => `«${e.title}» (${e.allDay ? 'todo el día' : e.start})`))}` : '';
-  return withReminder(m, folder('k-mio', {'data-f':'mine-' + m.id,
+  return swipeable(m, withReminder(m, folder('k-mio', {'data-f':'mine-' + m.id,
     'aria-label':`Mío: ${m.title}, ${longDate(parse(m.date))}, ${mineHours(m)}. ${warning ? warning + '. ' : ''}Editar`, onclick:() => openMine(m.id)},
-    'user', tab, m.title, sub, warning));
+    'user', tab, m.title, sub, warning)));
 }
 const churchRow = e => folder('k-igl', {'data-f':'igl-' + e.id, 'aria-label':`Iglesia: ${spoken(e)}`, onclick:() => openDetail(e.id)},
   'church', 'Iglesia', e.title, when(e));
@@ -2634,9 +2707,9 @@ function homeMine() {
   return el('div', {class:'mio'},
     el('div', {class:'miohead'}, el('h2', {}, icon('lock', 15), 'Lo mío'),
       el('button', {type:'button', class:'more-link', 'data-f':'mine-all', onclick:() => go('mine')}, 'Ver todo', icon('right', 14))),
-    ...(list.length ? list.map(m => el('button', {type:'button', class:'hrow k-mio', 'data-f':'home-mine-' + m.id, onclick:() => openMine(m.id)},
+    ...(list.length ? list.map(m => swipeable(m, el('button', {type:'button', class:'hrow k-mio', 'data-f':'home-mine-' + m.id, onclick:() => openMine(m.id)},
       el('span', {class:'ind', 'aria-hidden':'true'}, icon('user', 18)),
-      el('span', {class:'txt'}, el('strong', {}, m.title), el('small', {}, `${dayShort(m.date)} · ${mineHours(m)}`)), chevron()))
+      el('span', {class:'txt'}, el('strong', {}, m.title), el('small', {}, `${dayShort(m.date)} · ${mineHours(m)}`)), chevron())))
       : [el('p', {}, 'Nada anotado todavía.')]));
 }
 
