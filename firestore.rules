@@ -102,6 +102,21 @@ service cloud.firestore {
       allow delete: if isEditor();
     }
 
+    // Comida de una actividad (mismo id que el evento): foto JPEG pequeña y nombre del plato.
+    match /comidas/{eventId} {
+      allow read: if true;
+      allow delete: if isEditor();
+      allow create, update: if isEditor()
+        && request.resource.data.keys().hasOnly(['date', 'endDate', 'dish', 'photo'])
+        && request.resource.data.keys().hasAll(['date', 'endDate', 'dish', 'photo'])
+        && isDate(request.resource.data.date) && isDate(request.resource.data.endDate)
+        && request.resource.data.endDate >= request.resource.data.date
+        && request.resource.data.dish is string
+        && request.resource.data.dish.size() > 0 && request.resource.data.dish.size() <= 80
+        && request.resource.data.photo is string && request.resource.data.photo.size() <= 200000
+        && request.resource.data.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+');
+    }
+
     // Programas «Solo quienes tienen permiso».
     match /private_programs/{eventId} {
       allow read: if canSeeProgram();

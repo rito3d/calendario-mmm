@@ -144,6 +144,14 @@ Nadie debe confirmar un correo de cuenta que no haya creado.
 - **Añadir casilla** (quien escribe el programa): hasta 8 casillas más, con nombre y a quién le toca.
   Al **Pegar**, las líneas `Nombre: persona` que no sean de las de siempre crean casillas.
 
+## Comida de una actividad
+
+**Importante:** hay que volver a **copiar y publicar las reglas** (parte 2, C).
+
+Los responsables abren la actividad y tocan **Añadir comida**: eligen la foto (cámara o galería), la encuadran
+arrastrando y ampliando, escriben el nombre del plato y tocan **Guardar**. En el calendario sale una miniatura;
+al tocarla se ve grande. La ve todo el mundo.
+
 ## Pestaña «Turnos»
 
 La ve todo el mundo. Muestra por **Martes, Jueves, Viernes, Domingo, Santa Cena, Vigilia y Misionero**

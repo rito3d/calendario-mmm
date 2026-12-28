@@ -160,6 +160,28 @@ background:radial-gradient(180px 140px at 100% 100%,rgba(184,130,246,.9),transpa
 .row.k-altar small{color:var(--ink)}
 .soc{flex:none;font-size:12px;font-weight:600;background:var(--tint,#fff);border-radius:14px;padding:5px 11px}
 .prgbox{display:block;font-size:12px;color:var(--muted)}
+/* Comida: la tarjeta con comida lleva dos botones hermanos (abrir la actividad y ampliar la foto). */
+.row.hasmeal{flex-direction:column;align-items:stretch;gap:10px}
+.rowmain{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left}
+.meal{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:8px;border-radius:18px;background:#fff;text-align:left}
+.meal img{flex:none;width:96px;height:72px;border-radius:12px;object-fit:cover}
+.meal>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.meal i{display:block;font-size:11.5px;font-weight:700;color:var(--violet)}
+.mealbox{margin:14px 0}
+.mealbox:empty{display:none}
+.mealbox h3,.sheet .mealbox h3{margin:0 0 8px;overflow-wrap:anywhere}
+.mealbig{display:block;width:100%}
+.mealbig img,.crop canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:18px}
+.mealbox .secondary{margin-top:10px}
+.crop{margin-bottom:12px}
+.crop canvas{background:var(--soft);touch-action:none;cursor:move}
+.crop input{margin-top:6px;padding:0;background:none;accent-color:var(--violet)}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.picks label{position:relative;display:grid;place-items:center;min-height:52px;padding:6px 10px;border-radius:26px;background:var(--soft);font-weight:600;text-align:center;cursor:pointer}
+.picks label:focus-within{outline:3px solid var(--violet)}
+#photodlg{margin:auto;width:min(900px,calc(100vw - 16px));max-width:calc(100vw - 16px);border-radius:22px;padding:10px;animation:none}
+#photodlg img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:14px}
+#photodlg p{margin:10px 4px;font-weight:700;text-align:center;overflow-wrap:anywhere}
 .prg{display:flex;gap:4px;margin-bottom:5px}
 .prg i{height:5px;width:100%;max-width:30px;border-radius:3px;background:#D9DAEF}
 .prg i.on{background:var(--violet)}
@@ -722,6 +744,7 @@ button.seat{width:100%;border:0;font-family:inherit}
 </nav>
 
 <dialog id="dlg" aria-labelledby="dlgtitle"><div class="sheet" id="sheet"></div></dialog>
+<dialog id="photodlg" aria-label="Foto de la comida"></dialog>
 <div class="netnote" id="netnote" role="status" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <noscript><p style="padding:20px">Para ver el calendario hay que activar JavaScript.</p></noscript>
@@ -844,6 +867,7 @@ let hasDoctrine = false;
 let publicDocs = [], privates = new Map();
 let unsubEvents = null, unsubRoles = [], unsubPriv = null, slowTimer = null;
 let cats = {tipos:[], grupos:[]};      // categorías y grupos propios (config/categorias)
+let meals = new Map(), unsubMeals = null, drawMeal = null;   // comidas/{id del evento}: {date, endDate, dish, photo}
 let altar = [];                        // limpieza del altar: solo responsables, solo en memoria
 let altarDocs = [], unsubAltar = null, unsubCats = null;
 // Turnos fijos de limpieza: altar_fijo/{desde}. Los nombres solo están en la base de datos.
@@ -1072,9 +1096,22 @@ function listenCats() {
   }, () => {});   // sin reglas nuevas: solo quedan las categorías de siempre
 }
 
+const PHOTO = 'data:image/jpeg;base64,';
+function listenMeals() {
+  const {F, db} = fb;
+  unsubMeals?.();
+  unsubMeals = F.onSnapshot(F.query(F.collection(db, 'comidas'), F.where('endDate', '>=', SINCE)), snap => {
+    meals = new Map(snap.docs.map(d => [d.id, {dish:str(d.data().dish).slice(0,80), photo:str(d.data().photo)}])
+      .filter(([, m]) => m.dish && m.photo.startsWith(PHOTO)));
+    refresh();
+    drawMeal?.();
+  }, () => { meals = new Map(); refresh(); drawMeal?.(); });   // sin las reglas nuevas: la agenda sigue igual, sin comidas
+}
+
 function listenEvents() {
   const {F, db} = fb;
   listenCats();
+  listenMeals();
   unsubEvents?.();
   clearTimeout(slowTimer);
   if (!loaded) { phase = 'loading'; refresh(); }
@@ -1246,7 +1283,7 @@ async function purge(next) {
   const {F, app} = fb;
   unsubRoles.forEach(f => f()); unsubRoles = [];
   stopPrivate(); stopAltar(); stopMine(); stopCars();
-  unsubEvents?.(); unsubEvents = null; unsubCats?.(); unsubCats = null;
+  unsubEvents?.(); unsubEvents = null; unsubCats?.(); unsubCats = null; unsubMeals?.(); unsubMeals = null;
   if (Object.keys(outbox()).length) toast('Había cambios sin enviar y no se han podido guardar.');
   writeJson('agenda-cola', {});
   try {
@@ -1392,6 +1429,9 @@ async function saveEvent(prev, rec) {
     else if (prev) batch.delete(privateRef);
   }
   await commit(batch, data.title);
+  // La comida va aparte y sin esperar: si falla, el evento queda guardado igual.
+  if (prev && meals.has(prev.id) && (data.date !== prev.date || data.endDate !== prev.endDate))
+    F.updateDoc(F.doc(db, 'comidas', prev.id), {date:data.date, endDate:data.endDate}).catch(() => {});
   return true;
 }
 async function removeEvent(e) {
@@ -1400,6 +1440,18 @@ async function removeEvent(e) {
   batch.delete(F.doc(db, 'events', e.id));
   batch.delete(F.doc(db, 'private_programs', e.id));
   await commit(batch, e.title);
+  // Fuera del lote: sin las reglas de comidas publicadas, el evento se borra igual.
+  F.deleteDoc(F.doc(db, 'comidas', e.id)).catch(() => {});
+}
+// meal = {dish, photo}; null la quita.
+async function saveMeal(id, meal) {
+  const {F, db} = fb;
+  const e = events.find(x => x.id === id);
+  if (!e) throw {userMessage:'Este evento ya no existe en el calendario. Cierra y revisa la agenda.'};
+  const batch = newBatch();
+  if (meal) batch.set(F.doc(db, 'comidas', id), {date:e.date, endDate:e.endDate, dish:meal.dish, photo:meal.photo});
+  else batch.delete(F.doc(db, 'comidas', id));
+  await commit(batch, 'Comida');
 }
 // Añadir o quitar un nombre propio sin pisar los que añada otra persona.
 async function saveCategory(key, name, remove) {
@@ -1666,13 +1718,163 @@ const fill = list => list.length ? ` has ${dayKind(list)}` : '';
 const extra = list => list.length > 1 ? el('em', {class:'extra', 'aria-hidden':'true'}, `+${list.length - 1}`) : null;
 const when = e => e.lastDay > e.date ? span(e) : e.allDay ? 'Todo el día' : `${e.start} a ${e.end}`;
 const dateTile = k => el('span', {class:'dtile', 'aria-hidden':'true'}, el('span', {}, cap(DAYS[dow(parse(k))].slice(0,3))), el('b', {}, String(parse(k).getDate())));
-const row = e => el('button', {type:'button', class:`row ${paint(e)}`, 'aria-label':spoken(e) + (filled(e) ? `, programa: ${filled(e)} de ${total(e)} anotados` : ''), 'data-f':e.id, onclick:() => openDetail(e.id)},
-  dateTile(e.date),
-  el('span', {class:'body'},
-    el('span', {class:'line'},
-      el('span', {class:'info'}, el('strong', {}, e.title), el('small', {}, when(e))),
-      e.society ? el('span', {class:'soc'}, e.society) : null),
-    progress(e)));
+const mealOf = e => kind(e) === 'k-no' ? null : meals.get(e.id) || null;
+function row(e) {
+  const meal = mealOf(e);
+  const main = el('button', {type:'button', class:meal ? 'rowmain' : `row ${paint(e)}`, 'aria-label':spoken(e) + (filled(e) ? `, programa: ${filled(e)} de ${total(e)} anotados` : ''), 'data-f':e.id, onclick:() => openDetail(e.id)},
+    dateTile(e.date),
+    el('span', {class:'body'},
+      el('span', {class:'line'},
+        el('span', {class:'info'}, el('strong', {}, e.title), el('small', {}, when(e))),
+        e.society ? el('span', {class:'soc'}, e.society) : null),
+      progress(e)));
+  if (!meal) return main;
+  return el('div', {class:`row hasmeal ${paint(e)}`}, main,
+    el('button', {type:'button', class:'meal', 'data-f':'meal-' + e.id, 'aria-label':`Comida: ${meal.dish}. Ampliar la foto`, onclick:() => openPhoto(meal)},
+      el('img', {src:meal.photo, alt:'', width:'96', height:'72'}),
+      el('span', {}, el('i', {}, 'Comida'), el('strong', {}, meal.dish), el('small', {}, 'Toque para ampliar'))));
+}
+
+/* ---------- Comida: foto grande y recortador ---------- */
+const photoDlg = $('photodlg');
+function openPhoto(meal) {
+  photoDlg.replaceChildren(
+    el('img', {src:meal.photo, alt:`Foto de ${meal.dish}`}),
+    el('p', {}, meal.dish),
+    el('button', {type:'button', class:'secondary', onclick:() => photoDlg.close()}, 'Cerrar'));
+  photoDlg.showModal();
+}
+photoDlg.addEventListener('click', ev => { if (ev.target === photoDlg) photoDlg.close(); });
+
+// Marco 4:3: el lienzo es lo que se guarda. La foto siempre lo cubre entero.
+const CW = 900, CH = 675, MAXPHOTO = 200000;
+function cropper(onError) {
+  const canvas = el('canvas', {width:CW, height:CH, role:'img', 'aria-label':'Encuadre de la foto. Arrastra para moverla.'});
+  const zoom = el('input', {type:'range', min:'1', max:'4', step:'0.01', value:'1', 'aria-label':'Ampliar la foto'});
+  const node = el('div', {class:'crop', hidden:''}, canvas, zoom);
+  const ctx = canvas.getContext('2d');
+  let img = null, z = 1, x = 0, y = 0, run = 0;
+  const scale = () => Math.max(CW / img.naturalWidth, CH / img.naturalHeight) * z;
+  function draw() {
+    const w = img.naturalWidth * scale(), h = img.naturalHeight * scale();
+    x = Math.min(0, Math.max(CW - w, x)); y = Math.min(0, Math.max(CH - h, y));
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, CW, CH);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, x, y, w, h);
+  }
+  // Amplía dejando quieto el punto (px, py) del marco.
+  function zoomTo(next, px = CW/2, py = CH/2) {
+    if (!img) return;
+    const before = scale();
+    z = Math.min(4, Math.max(1, next));
+    const k = scale() / before;
+    x = px - (px - x) * k; y = py - (py - y) * k;
+    zoom.value = String(z);
+    draw();
+  }
+  zoom.addEventListener('input', () => zoomTo(+zoom.value));
+  const points = new Map();
+  const at = ev => { const r = canvas.getBoundingClientRect(); return {x:(ev.clientX - r.left) * CW / r.width, y:(ev.clientY - r.top) * CH / r.height}; };
+  const gesture = () => {
+    const [a, b = a] = [...points.values()];
+    return {x:(a.x + b.x) / 2, y:(a.y + b.y) / 2, d:Math.hypot(a.x - b.x, a.y - b.y)};
+  };
+  canvas.addEventListener('pointerdown', ev => { canvas.setPointerCapture(ev.pointerId); points.set(ev.pointerId, at(ev)); });
+  canvas.addEventListener('pointermove', ev => {
+    if (!img || !points.has(ev.pointerId)) return;
+    const before = gesture();
+    points.set(ev.pointerId, at(ev));
+    const now = gesture();
+    x += now.x - before.x; y += now.y - before.y;
+    if (before.d && now.d) zoomTo(z * now.d / before.d, now.x, now.y); else draw();
+  });
+  const up = ev => points.delete(ev.pointerId);
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  return {
+    node,
+    get ready() { return !!img; },
+    load(file) {
+      const mine = ++run, url = URL.createObjectURL(file), next = new Image();
+      next.onload = () => {
+        URL.revokeObjectURL(url);
+        if (mine !== run) return;
+        img = next; z = 1; zoom.value = '1';
+        x = (CW - img.naturalWidth * scale()) / 2; y = (CH - img.naturalHeight * scale()) / 2;
+        node.hidden = false; onError(''); draw();
+      };
+      next.onerror = () => { URL.revokeObjectURL(url); onError('No se pudo abrir esa foto. Prueba con otra (JPG o PNG).'); };
+      next.src = url;
+    },
+    // Se baja la calidad hasta que quepa; si no basta, también el tamaño (siempre 4:3).
+    result() {
+      let out = canvas;
+      for (;;) {
+        for (let q = .86; q > .4; q -= .08) {
+          const data = out.toDataURL('image/jpeg', q);
+          if (data.length <= MAXPHOTO) return data;
+        }
+        const small = el('canvas', {width:Math.round(out.width * .8), height:Math.round(out.height * .8)});
+        small.getContext('2d').drawImage(out, 0, 0, small.width, small.height);
+        out = small;
+      }
+    }
+  };
+}
+
+function openMeal(id) {
+  if (!canWrite()) return;
+  const e = events.find(x => x.id === id);
+  if (!e || kind(e) === 'k-no') return;
+  const meal = meals.get(id) || null;
+  const error = el('p', {class:'error', role:'alert', hidden:''});
+  const fail = msg => { error.textContent = msg; error.hidden = !msg; };
+  const current = meal ? el('div', {class:'mealbox'}, el('div', {class:'mealbig'}, el('img', {src:meal.photo, alt:'Foto actual'}))) : null;
+  const crop = cropper(msg => { fail(msg); if (current && crop.ready) current.hidden = true; });
+  const picker = (text, more) => {
+    const input = el('input', {type:'file', accept:'image/*', class:'sr', ...more});
+    input.addEventListener('change', () => { if (input.files[0]) crop.load(input.files[0]); input.value = ''; });
+    return el('label', {}, input, text);
+  };
+  const dish = el('input', {id:'f-dish', type:'text', maxlength:'80', autocomplete:'off', placeholder:'Ej.: Arroz con pollo'});
+  dish.value = meal?.dish || '';
+  dish.addEventListener('input', () => fail(''));
+  const submit = el('button', {type:'submit', class:'primary'}, 'Guardar');
+  let busy = false;
+  const run = async (next, message) => {
+    if (busy || !canWrite()) return;
+    busy = true; submit.disabled = true; fail('');
+    try {
+      await saveMeal(id, next);
+      if (form.isConnected && dlg.open) openDetail(id);
+      toast(message);
+    } catch (err) {
+      const text = err?.userMessage || (err?.code === 'permission-denied' ? 'La base de datos no lo permitió. Revisa que las reglas nuevas estén publicadas.' : writeError(err));
+      if (form.isConnected && dlg.open) fail(text); else toast(text);
+    } finally { busy = false; submit.disabled = false; }
+  };
+  const remove = meal ? el('button', {type:'button', class:'danger', onclick:() => {
+    if (remove.dataset.sure) return run(null, 'Comida quitada');
+    remove.dataset.sure = '1'; remove.textContent = 'Toca otra vez para quitarla';
+  }}, 'Quitar comida') : null;
+  const form = el('form', {novalidate:''},
+    current, crop.node,
+    el('div', {class:'picks'}, picker('Tomar foto', {capture:'environment'}), picker('Elegir de la galería')),
+    el('div', {class:'field'}, el('label', {for:'f-dish'}, 'Nombre del plato'), dish),
+    error,
+    el('div', {class:'stack'}, submit, remove,
+      el('button', {type:'button', class:'secondary', onclick:() => openDetail(id)}, 'Cancelar')));
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const name = dish.value.trim();
+    if (!crop.ready && !meal) return fail('Elige una foto.');
+    if (!name) { fail('Escribe el nombre del plato.'); return dish.focus(); }
+    run({dish:name, photo:crop.ready ? crop.result() : meal.photo}, 'Comida guardada');
+  });
+  drawMeal = null;
+  dlg.dataset.mode = 'meal';
+  openSheet(meal ? 'Cambiar comida' : 'Añadir comida', form);
+}
 
 const freeCard = (title, text) => el('div', {class:'free'}, el('h3', {}, title), el('p', {}, text));
 const addButton = k => el('button', {type:'button', class:'add', 'data-f':'add', onclick:() => openForm(null, k)}, icon('plus', 18), 'Añadir en este día');
@@ -2881,6 +3083,17 @@ function openDetail(id) {
   };
   normal();
   dlg.dataset.mode = 'detail';
+  const mealBox = el('div', {class:'mealbox'});
+  drawMeal = () => {
+    if (dlg.dataset.mode !== 'detail' || !mealBox.isConnected) return;
+    const meal = mealOf(e);
+    mealBox.replaceChildren(...[
+      meal ? el('h3', {}, `Comida: ${meal.dish}`) : null,
+      meal ? el('button', {type:'button', class:'mealbig', 'aria-label':'Ampliar la foto', onclick:() => openPhoto(meal)},
+        el('img', {src:meal.photo, alt:`Foto de ${meal.dish}`})) : null,
+      canEdit && kind(e) !== 'k-no' ? el('button', {type:'button', class:'secondary', onclick:() => openMeal(e.id)}, meal ? 'Cambiar o quitar comida' : 'Añadir comida') : null
+    ].filter(Boolean));
+  };
   const fact = (name, text) => el('p', {class:'fact'}, icon(name, 20), el('span', {}, text));
   openSheet(e.title,
     el('div', {class:'facts'},
@@ -2889,7 +3102,8 @@ function openDetail(id) {
       fact('cal', longDate(parse(e.date)) + ' de ' + e.date.slice(0,4)),
       fact('clock', span(e)), e.place ? fact('pin', e.place) : null,
       avatars(e) ? el('div', {class:'who'}, avatars(e)) : null),
-    programs, actions, status);
+    mealBox, programs, actions, status);
+  drawMeal();
 }
 
 /* ---------- Archivo .ics ---------- */
@@ -3854,6 +4068,7 @@ function openPeople() {
 dlg.addEventListener('close', () => {
   if (dlg.open) return;
   $('sheet').replaceChildren();
+  drawMeal = null;
   unsubPeople?.(); unsubPeople = null;
   unsubKeeper?.(); unsubKeeper = null;
   unsubTeachers?.(); unsubTeachers = null;
