@@ -901,6 +901,9 @@ const CAR_MODELS = [['sedan','Sedán'], ['suv','SUV'], ['van','Van'], ['hatch','
 const todayKey = zoned(new Date()).date;
 // Se lee desde hace un año en adelante.
 const SINCE = (+todayKey.slice(0,4) - 1) + todayKey.slice(4);
+// Si Safari devuelve la página desde su memoria, la base ya se cerró: se vuelve a cargar.
+// Lo que estuviera por enviar sigue guardado en el teléfono.
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 // Si la app quedó abierta de un día para otro, se recarga al volver a ella.
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && zoned(new Date()).date !== todayKey && !$('dlg').open) location.reload();

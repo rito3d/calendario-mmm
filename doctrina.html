@@ -284,6 +284,16 @@ const fmt=d=>{if(!d)return'';const [y,m,dd]=d.split('-');return `${+dd} ${['ene'
 const AJ={titulo:'Curso de Discipulado',subtitulo:'Doctrina Bíblica 2026'};
 const TEMAS_BASE=['La Biblia, Palabra de Dios','Dios y la Trinidad','Jesucristo','El Espíritu Santo','El pecado y la salvación','La Gracia','La fe y el arrepentimiento','El bautismo','La Iglesia','La oración','El servicio','La segunda venida'];
 
+/* Si Safari devuelve la página desde su memoria, la base ya se cerró: se vuelve a cargar. */
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+
+/* Para no quedarse en «Cargando…» para siempre: a los 12 s se avisa (si los datos llegan luego, se muestran). */
+const CARGANDO='Cargando…';
+const AVISO='<div class="empty" role="status"><p>No se puede conectar. Revisa tu internet.</p><button class="btn" onclick="location.reload()">Reintentar</button></div>';
+let lento=0,tarde=false;
+const vigilar=()=>{lento||=setTimeout(()=>{tarde=true;document.getElementById('main').innerHTML=AVISO},12000)};
+const parar=()=>{clearTimeout(lento);lento=0;tarde=false};
+
 let editSub=null,editNom=false,tab='inicio',busca='',filtro='todos',detalle=null,lista=null,recup=null,abierto=null,editTit=false;
 const draft={};
 /* ---------- capa de datos (Firestore) ---------- */
@@ -602,9 +612,10 @@ function vTemas(){
   <div class="temas">${items||'<div class="empty">Sin temas todavía.<br><br><button class="btn" data-act="base">Cargar los 12 temas base</button></div>'}</div>`;
 }
 
-const vista=()=>!cargado()?'<div class="empty" role="status">Cargando…</div>':detalle?vDetalle():({inicio:vInicio,clases:vClases,alumnos:vAlumnos,lista:vLista,temas:vTemas,pend:vPend})[tab]();
+const vista=()=>!cargado()?(tarde?AVISO:'<div class="empty" role="status">Cargando…</div>'):detalle?vDetalle():({inicio:vInicio,clases:vClases,alumnos:vAlumnos,lista:vLista,temas:vTemas,pend:vPend})[tab]();
 function render(){
   if(!acceso)return;
+  if(cargado())parar();
   const f=document.activeElement,fid=f&&f.id,sel=f&&f.selectionStart;
   header();
   document.body.classList.toggle('en-inicio',!detalle&&tab==='inicio');
@@ -695,7 +706,8 @@ function cerrar(mensaje){
   for(const k in draft)delete draft[k];
   document.body.classList.add('cerrado');
   document.getElementById('head').innerHTML='';document.getElementById('marca').textContent='';
-  document.getElementById('main').innerHTML=`<div class="empty" role="status">${mensaje}</div>`;
+  if(mensaje!==CARGANDO)parar();
+  document.getElementById('main').innerHTML=tarde?AVISO:`<div class="empty" role="status">${mensaje}</div>`;
 }
 
 function abrir(){
@@ -737,7 +749,8 @@ async function onUser(u){
   const mia=++vuelta;
   paradas.forEach(f=>f());paradas=[];
   usuario=u;esAdmin=false;
-  cerrar('Cargando…');
+  cerrar(CARGANDO);
+  if(u)vigilar();
   if(!u){cerrar('Para ver la doctrina, entra con tu cuenta en el calendario (Perfil → Entrar).');await borrarCopia();return}
   if(!u.emailVerified)return cerrar('Falta confirmar tu correo. Vuelve al calendario y confírmalo.');
   try{if(!(await u.getIdTokenResult()).claims.email_verified)await u.getIdToken(true)}catch(e){}
@@ -761,6 +774,7 @@ addEventListener('online',()=>render());
 addEventListener('offline',()=>{estado='Sin internet · se sincroniza al volver';render()});
 import('./versiculos.js').then(m=>{versiculo=m.versiculoDelDia(hoyLocal());if(acceso)render()}).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./firebase-messaging-sw.js').catch(()=>{});
+vigilar();
 try{
   [App,A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(`${SDK}firebase-${n}.js`)));
   fbApp=App.initializeApp(firebaseConfig);
