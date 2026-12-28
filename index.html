@@ -2380,8 +2380,12 @@ function altarBetween(from, to) {
   }
   return list.sort((a, b) => a.date.localeCompare(b.date));
 }
-// Próximos: 12 semanas, o más si hay algo anotado más adelante.
-const altarAhead = () => altarBetween(todayKey, [iso(addDays(parse(todayKey), 83)), altar.at(-1)?.date || ''].sort()[1]);
+// Próximos: desde hoy hasta un mes después (31 de enero llega al 28 o 29 de febrero). Avanza solo cada día.
+function monthLater(k) {
+  const d = parse(k), y = d.getFullYear(), m = d.getMonth() + 1;
+  return iso(new Date(y, m, Math.min(d.getDate(), new Date(y, m + 1, 0).getDate()), 12));
+}
+const altarAhead = () => altarBetween(todayKey, monthLater(todayKey));
 const findAltar = id => id.startsWith('fijo-') ? altarBetween(id.slice(5), id.slice(5)).find(a => a.id === id) : altar.find(a => a.id === id);
 const lockChip = () => el('span', {class:'lockchip'}, icon('lock', 13), 'Solo responsables');
 const altarRow = a => el('button', {type:'button', class:'row k-altar', 'data-f':a.id,
