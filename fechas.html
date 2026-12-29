@@ -74,6 +74,10 @@ ol{list-style:none;margin:0;padding:0}
 .verse h2{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
 .verse p{margin:4px 0 0;font-size:15px;line-height:1.4}
 .verse small{display:block;margin-top:4px;font-size:13px;font-weight:700}
+.weekly{padding:10px 14px;border-radius:22px;background:#fff}
+.weekly h2{margin:0 0 2px;font-size:18px;font-weight:700}
+.weekly ul{list-style:none;margin:0;padding:0;font-size:17px;line-height:1.35}
+.weekly b{font-weight:700}
 .trip{padding:14px;border-radius:22px;background:#fff;text-align:center}
 .trip h2,.trip p{margin:0;font-size:17px}
 .trip p{margin-top:6px;font-size:15px;font-weight:600}
@@ -105,6 +109,14 @@ ol{list-style:none;margin:0;padding:0}
   <div data-avisos="fechas" hidden></div>
   <section class="trip" id="trip" aria-label="Autos para el viaje" hidden></section>
   <div class="state" id="state" role="status"><p>Cargando…</p></div>
+  <section class="weekly" aria-labelledby="weeklytitle">
+    <h2 id="weeklytitle">Cultos principales</h2>
+    <ul>
+      <li><b>Mar · Jue · Vie</b> — 19h30</li>
+      <li><b>Dom 11h00</b> — Francés</li>
+      <li><b>Dom 14h00</b> — Central en español</li>
+    </ul>
+  </section>
   <div id="list"></div>
   <section class="verse" id="verse" hidden></section>
 </main>
