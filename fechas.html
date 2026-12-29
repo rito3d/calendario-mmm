@@ -45,7 +45,8 @@ ol{list-style:none;margin:0;padding:0}
 .when .word{display:block;font-size:15px}
 .when small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
 .when .now{font-weight:700;color:var(--ink)}
-.box{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:22px;padding:14px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.box{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:22px;padding:14px}
 .box h3{margin:0;font-size:17px;font-weight:600;line-height:1.25}
 .box p{margin:0;font-size:14px;color:var(--muted)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px}
@@ -56,6 +57,18 @@ ol{list-style:none;margin:0;padding:0}
 .ev.no .when{color:var(--muted)}
 .ev.no .box{background:none;border:2px dashed #8E8A80}
 .ev.no h3{font-size:16px;color:#45433E}
+/* Actividad con foto: tarjeta aparte debajo del evento; al tocarla se amplía. */
+.meal{display:flex;flex-direction:column;gap:4px;width:100%;padding:10px;border:0;border-radius:22px;background:#fff;color:var(--ink);font-family:var(--sans);text-align:left;cursor:pointer}
+.meal img,#photodlg img{display:block;width:100%;height:auto;object-fit:contain;border-radius:14px}
+.meal img{aspect-ratio:4/3;margin-bottom:4px}
+.meal i{font-style:normal;font-size:13px;font-weight:700;color:var(--muted);padding:0 4px}
+.meal strong{font-size:17px;font-weight:600;line-height:1.25;padding:0 4px}
+.meal small{font-size:13px;font-weight:500;color:var(--muted);padding:0 4px}
+#photodlg{margin:auto;width:min(900px,calc(100vw - 16px));max-width:calc(100vw - 16px);border:0;border-radius:22px;padding:10px;color:var(--ink)}
+#photodlg::backdrop{background:rgba(0,0,0,.7)}
+#photodlg img{max-height:70vh}
+#photodlg p{margin:10px 4px;font-weight:700;text-align:center}
+#photodlg button{display:block;width:100%;min-height:48px;border:0;border-radius:24px;background:var(--ink);color:#fff;font:700 16px var(--sans);cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .verse{margin-top:6px;padding:12px 14px;border-radius:22px;background:#fff}
 .verse h2{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
@@ -96,6 +109,7 @@ ol{list-style:none;margin:0;padding:0}
   <section class="verse" id="verse" hidden></section>
 </main>
 </div>
+<dialog id="photodlg" aria-label="Foto de la actividad"></dialog>
 <noscript><p style="padding:20px">Para ver las actividades hay que activar JavaScript.</p></noscript>
 <script type="module">
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
@@ -146,6 +160,7 @@ function toEvent(d) {
 }
 
 /* ---------- Pantalla ---------- */
+let meals = new Map();   // comidas/{id del evento}: {dish, photo}
 let events = [], loaded = false, problem = '', shown = '';
 const today = zurich().date;
 const addDays = (key, n) => { const d = parse(key); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); };
@@ -225,6 +240,25 @@ function tag(text, hex) {
   return node;
 }
 
+const photoDlg = $('photodlg');
+function openPhoto(meal) {
+  const close = el('button', {type:'button'}, 'Cerrar');
+  close.addEventListener('click', () => photoDlg.close());
+  photoDlg.replaceChildren(el('img', {src:meal.photo, alt:`Foto de ${meal.dish}`}), el('p', {}, meal.dish), close);
+  photoDlg.showModal();
+}
+photoDlg.addEventListener('click', ev => { if (ev.target === photoDlg) photoDlg.close(); });
+
+// «de hoy» si el evento es hoy o está en curso.
+function mealCard(e, meal, key) {
+  const label = key === today ? 'Actividad de hoy' : 'Actividad del día';
+  const button = el('button', {type:'button', class:'meal', 'aria-label':`${label}: ${meal.dish}. Ampliar la foto`},
+    el('img', {src:meal.photo, alt:'', width:'900', height:'675'}),
+    el('i', {}, label), el('strong', {}, meal.dish), el('small', {}, 'Toque para ampliar'));
+  button.addEventListener('click', () => openPhoto(meal));
+  return button;
+}
+
 function card(e, key) {
   const multi = e.lastDay > e.date, kind = color(e), off = kind === 'no';
   const weekday = cap(fmt(key, {weekday:'long'}));
@@ -239,14 +273,16 @@ function card(e, key) {
   const hex = kind === 'cus' ? OWN[ownHue(e.type)] : COLORS[kind];
   const tags = [kind === 'cus' ? tag(e.type, hex) : null, e.society ? tag(e.society, hex) : null].filter(Boolean);
   const meta = [!multi && !e.allDay && !off ? `Hasta las ${e.end}` : '', off ? '' : e.place].filter(Boolean).join(' · ');
+  const meal = off ? null : meals.get(e.id);
   return el('li', {class:`ev ${kind}${key === today ? ' today' : ''}`, 'data-date':key, tabindex:'-1'}, when,
-    el('div', {class:'box'},
+    el('div', {class:'col'}, el('div', {class:'box'},
       el('h3', {}, e.title),
       multi ? el('p', {}, range(e.date, e.lastDay)) : null,
       multi && !e.allDay ? el('p', {}, `Empieza a las ${e.start} y termina a las ${e.end}`) : null,
       tags.length || meta ? el('div', {class:'foot'},
         tags.length ? el('div', {class:'tags'}, ...tags) : null,
-        meta ? el('span', {class:'meta'}, meta) : null) : null));
+        meta ? el('span', {class:'meta'}, meta) : null) : null),
+      meal ? mealCard(e, meal, key) : null));
 }
 
 function render() {
@@ -260,7 +296,7 @@ function render() {
   // Una actividad ya empezada se anota en el día de hoy.
   const day = e => e.date < now.date ? now.date : e.date;
   open.sort((a, b) => day(a).localeCompare(day(b)) || (a.allDay ? '' : a.start).localeCompare(b.allDay ? '' : b.start) || a.title.localeCompare(b.title, 'es'));
-  const signature = JSON.stringify(open);
+  const signature = JSON.stringify(open.map(e => [e, meals.get(e.id)]));
   if (signature !== shown) {
     shown = signature;
     const months = new Map();
@@ -291,6 +327,7 @@ function showTrip(d) {
 
 const OFFLINE = 'Sin conexión. Revisa tu internet.';
 const STALE = 'Sin conexión. Se muestra lo último que se leyó.';
+const PHOTO = 'data:image/jpeg;base64,';
 async function connect() {
   let config;
   try { ({firebaseConfig:config} = await import('./firebase-config.js')); } catch (_) {}
@@ -308,6 +345,11 @@ async function connect() {
     try { db = F.initializeFirestore(app, {localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})}); }
     catch (_) { db = F.getFirestore(app); }
     F.onSnapshot(F.doc(db, 'autos', 'resumen'), snap => showTrip(snap.exists() ? snap.data() : null), () => showTrip(null));
+    F.onSnapshot(F.query(F.collection(db, 'comidas'), F.where('endDate', '>=', today)), snap => {
+      meals = new Map(snap.docs.map(d => [d.id, {dish:str(d.data().dish).slice(0,80), photo:str(d.data().photo)}])
+        .filter(([, m]) => m.dish && m.photo.startsWith(PHOTO)));
+      render();
+    }, () => { meals = new Map(); render(); });   // sin las comidas, la lista sigue igual
     F.onSnapshot(F.query(F.collection(db, 'events'), F.where('endDate', '>=', today)), {includeMetadataChanges:true}, snap => {
       const cached = snap.metadata.fromCache;
       // Antes de la primera respuesta del servidor no se puede decir que no haya nada.
@@ -318,7 +360,7 @@ async function connect() {
       if (!cached) clearTimeout(slow);
       loaded = true;
       problem = offline ? STALE : '';
-      events = snap.docs.map(d => toEvent(d.data())).filter(Boolean);
+      events = snap.docs.map(d => { const e = toEvent(d.data()); return e && {id:d.id, ...e}; }).filter(Boolean);
       render();
     }, () => {
       clearTimeout(slow);

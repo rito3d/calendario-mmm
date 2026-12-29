@@ -1,5 +1,5 @@
 // Trabaja en segundo plano: guarda la aplicación para usarla sin internet y muestra los avisos.
-const CACHE = 'agenda-v13';   // al cambiar el número se borran las copias anteriores
+const CACHE = 'agenda-v14';   // al cambiar el número se borran las copias anteriores
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const FILES = ['./', 'index.html', 'fechas.html', 'doctrina.html', 'qr.html', 'qr.png', 'qr-fechas.png', 'avisos.js', 'firebase-config.js', 'versiculos.js',
   'manifest.webmanifest', 'fechas.webmanifest',

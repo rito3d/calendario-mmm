@@ -765,7 +765,7 @@ button.seat{width:100%;border:0;font-family:inherit}
 </nav>
 
 <dialog id="dlg" aria-labelledby="dlgtitle"><div class="sheet" id="sheet"></div></dialog>
-<dialog id="photodlg" aria-label="Foto de la comida"></dialog>
+<dialog id="photodlg" aria-label="Foto de la actividad"></dialog>
 <div class="netnote" id="netnote" role="status" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <noscript><p style="padding:20px">Para ver el calendario hay que activar JavaScript.</p></noscript>
@@ -1771,6 +1771,8 @@ const extra = list => list.length > 1 ? el('em', {class:'extra', 'aria-hidden':'
 const when = e => e.lastDay > e.date ? span(e) : e.allDay ? 'Todo el día' : `${e.start} a ${e.end}`;
 const dateTile = k => el('span', {class:'dtile', 'aria-hidden':'true'}, el('span', {}, cap(DAYS[dow(parse(k))].slice(0,3))), el('b', {}, String(parse(k).getDate())));
 const mealOf = e => kind(e) === 'k-no' ? null : meals.get(e.id) || null;
+// «de hoy» si el evento es hoy o está en curso.
+const mealLabel = e => covers(e, todayKey) ? 'Actividad de hoy' : 'Actividad del día';
 function row(e) {
   const meal = mealOf(e);
   const main = el('button', {type:'button', class:meal ? 'rowmain' : `row ${paint(e)}`, 'aria-label':spoken(e) + (filled(e) ? `, programa: ${filled(e)} de ${total(e)} anotados` : ''), 'data-f':e.id, onclick:() => openDetail(e.id)},
@@ -1781,10 +1783,11 @@ function row(e) {
         e.society ? el('span', {class:'soc'}, e.society) : null),
       progress(e)));
   if (!meal) return main;
+  const label = mealLabel(e);
   return el('div', {class:`row hasmeal ${paint(e)}`}, main,
-    el('button', {type:'button', class:'meal', 'data-f':'meal-' + e.id, 'aria-label':`Comida: ${meal.dish}. Ampliar la foto`, onclick:() => openPhoto(meal)},
+    el('button', {type:'button', class:'meal', 'data-f':'meal-' + e.id, 'aria-label':`${label}: ${meal.dish}. Ampliar la foto`, onclick:() => openPhoto(meal)},
       el('img', {src:meal.photo, alt:'', width:'96', height:'72'}),
-      el('span', {}, el('i', {}, 'Comida'), el('strong', {}, meal.dish), el('small', {}, 'Toque para ampliar'))));
+      el('span', {}, el('i', {}, label), el('strong', {}, meal.dish), el('small', {}, 'Toque para ampliar'))));
 }
 
 /* ---------- Comida: foto grande y recortador ---------- */
@@ -3211,7 +3214,7 @@ function openDetail(id) {
     if (dlg.dataset.mode !== 'detail' || !mealBox.isConnected) return;
     const meal = mealOf(e);
     mealBox.replaceChildren(...[
-      meal ? el('h3', {}, `Comida: ${meal.dish}`) : null,
+      meal ? el('h3', {}, `${mealLabel(e)}: ${meal.dish}`) : null,
       meal ? el('button', {type:'button', class:'mealbig', 'aria-label':'Ampliar la foto', onclick:() => openPhoto(meal)},
         el('img', {src:meal.photo, alt:`Foto de ${meal.dish}`})) : null,
       canEdit && kind(e) !== 'k-no' ? el('button', {type:'button', class:'secondary', onclick:() => openMeal(e.id)}, meal ? 'Cambiar o quitar comida' : 'Añadir comida') : null
