@@ -144,6 +144,36 @@ service cloud.firestore {
         && request.resource.data.note is string && request.resource.data.note.size() <= 200;
     }
 
+    // Limpieza general (Templo, Entrada, Baños). La ven los responsables y los encargados de limpieza;
+    // la cambian los encargados de limpieza y el encargado. «limpieza_role» no hace responsable a nadie.
+    function isCleaner() {
+      return verified() && exists(/databases/$(database)/documents/limpieza_role/$(myEmail()));
+    }
+    function cleanName(v) {
+      return v is string && v.size() <= 60;
+    }
+    match /limpieza_role/{email} {
+      allow get: if (verified() && myEmail() == email) || isAdmin();
+      allow list, delete: if isAdmin();
+      allow create: if isAdmin() && email == email.lower()
+        && request.resource.data.keys().hasOnly(['name', 'addedAt'])
+        && request.resource.data.keys().hasAll(['name', 'addedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.addedAt == request.time;
+    }
+    match /limpieza/{fecha} {
+      allow read: if isEditor() || isCleaner();
+      allow delete: if isCleaner() || isAdmin();
+      allow create, update: if (isCleaner() || isAdmin())
+        && request.resource.data.keys().hasOnly(['date', 'templo', 'entrada', 'banos'])
+        && request.resource.data.keys().hasAll(['date', 'templo', 'entrada', 'banos'])
+        && isDate(fecha) && request.resource.data.date == fecha
+        && cleanName(request.resource.data.templo)
+        && cleanName(request.resource.data.entrada)
+        && cleanName(request.resource.data.banos);
+    }
+
     // Turnos fijos de limpieza: un documento por cada cambio, con la fecha desde la que vale.
     function validWho(v) {
       return v is string && v.size() <= 120;

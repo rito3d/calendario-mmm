@@ -613,6 +613,47 @@ button.seat{width:100%;border:0;font-family:inherit}
 .thumbs input:focus-visible+span{outline:3px solid #0A7CFF;outline-offset:2px}
 @media (max-width:359px){ .thumbs{gap:4px} .thumbs span{font-size:10.5px;padding:2px} }
 
+/* Limpieza general (Templo, Entrada, Baños): verdes y crema solo en esta vista */
+html.limp,html.limp body::before{background:#F8F5EC}
+html.limp body::before{background:linear-gradient(#1F4A2C 0,#2F6039 calc(128px + env(safe-area-inset-top)),#F8F5EC calc(128px + env(safe-area-inset-top)))}
+html.limp .topbar{color:#fff}
+html.limp .topbar h1{font-size:22px}
+html.limp #back{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);box-shadow:none}
+html.limp .main :focus-visible{outline-color:#8FB07A}
+html.limp .fab,html.limp #dlg[data-mode=limp] .primary{background:#2F6B3A;box-shadow:0 10px 20px rgba(31,74,44,.35)}
+html.limp .ni[aria-current],html.limp .ni[aria-expanded=true],html.limp .mrow[aria-current=page],html.limp .mrow[aria-current=page] svg{color:#2F6B3A}
+html.limp .ni[aria-current],html.limp .ni[aria-expanded=true],html.limp .mrow[aria-current=page]{background:#E3EEDB}
+#limpview{display:flex;flex-direction:column;gap:12px;color:#22301F}
+.lmonth{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;padding:10px;border-radius:24px;background:#FFFDF7;box-shadow:0 8px 22px rgba(31,74,44,.16)}
+.lmonth h2{text-align:center;font-size:19px;color:#1F4A2C}
+.lmonth h2 small{display:block;font-size:13px;font-weight:600;color:#667258}
+.lmonth button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#E3EEDB;color:#1F4A2C}
+.lmonth button:disabled{opacity:.3}
+.ltable{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #D5DCC8;border-radius:16px;overflow:hidden;font-size:13.5px;text-align:center}
+.ltable th{background:#2F6039;color:#fff;font-size:13px;font-weight:700;padding:11px 2px}
+.ltable th:first-child{width:62px}
+.ltable td{padding:6px 4px;height:48px;border-top:1px solid #E2E6D8;border-left:1px solid #E2E6D8;line-height:1.25;font-weight:600;overflow-wrap:anywhere;vertical-align:middle}
+.ltable td:first-child{border-left:0;background:#F3ECDB;font-weight:800;font-size:14.5px;white-space:nowrap}
+.ltable tr.can{cursor:pointer}
+.ltable tr.can:active td{background:#EAF2E3}
+.ltable td button{width:100%;min-height:36px;font-weight:800}
+@media (max-width:359px){ .ltable{font-size:12px} .ltable th{font-size:12px} .ltable th:first-child{width:52px} .ltable td{padding:5px 2px} .ltable td:first-child{font-size:13px} }
+.lempty{margin:0;padding:22px 16px;text-align:center;border-radius:18px;background:#FFFDF7;border:1px dashed #9DB08C;color:#4F5C43;font-weight:600}
+.lacts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lacts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:26px;font-weight:700;background:#fff;border:1.5px solid #8FA67E;color:#1F4A2C}
+.lacts .wide{grid-column:1/-1}
+.lacts .wa{background:#2F6B3A;border-color:#2F6B3A;color:#fff;box-shadow:0 10px 18px rgba(31,74,44,.25)}
+.lhint{margin:0;text-align:center;font-size:13px;color:#667258}
+#printsheet{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  body.hasprint{margin:0;min-height:0;background:#fff;overflow:visible}
+  body.hasprint::before,body.hasprint::after{display:none}
+  body.hasprint>*{display:none!important}
+  body.hasprint>#printsheet{display:block!important}
+  #printsheet canvas{display:block;width:100%;height:auto;max-height:99vh;object-fit:contain;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 @keyframes pop{from{transform:scale(.96)}}
 @keyframes sheet{from{transform:translateY(100%)}}
 @media (max-width:359px){
@@ -688,7 +729,7 @@ button.seat{width:100%;border:0;font-family:inherit}
   #monthview .rows{grid-template-columns:minmax(0,1fr)}
   .mc{min-height:60px}
 
-  #profileview,#carsview{align-self:center;width:100%;max-width:640px}
+  #profileview,#carsview,#limpview{align-self:center;width:100%;max-width:640px}
 }
 </style>
 </head>
@@ -735,6 +776,7 @@ button.seat{width:100%;border:0;font-family:inherit}
     <section id="turnsview" aria-label="Turnos por sociedad" hidden><div id="turntabs"></div><div class="adder newtype" id="newtype" role="group" aria-label="Nuevo culto" hidden></div><div id="turnbody"></div></section>
     <section id="mineview" aria-label="Mis cosas" hidden></section>
     <section id="carsview" aria-label="Autos" hidden></section>
+    <section id="limpview" aria-label="Limpieza" hidden></section>
     <section id="profileview" aria-label="Perfil" hidden>
 <div data-avisos="app" hidden></div>
     <footer class="auth" id="auth" hidden></footer>
@@ -758,6 +800,7 @@ button.seat{width:100%;border:0;font-family:inherit}
     <div class="morepanel" id="morepanel" role="group" aria-label="Más secciones" hidden>
       <button type="button" class="mrow" data-go="mine" data-icon="lock" hidden><span>Mis cosas</span></button>
       <button type="button" class="mrow" data-go="cars" data-icon="car" hidden><span>Autos</span></button>
+      <button type="button" class="mrow" data-go="limp" data-icon="spray" hidden><span>Limpieza</span></button>
       <a class="mrow" id="mdoct" href="doctrina.html" data-icon="book" hidden><span>Doctrina</span></a>
       <button type="button" class="mrow" data-go="profile" data-icon="user"><span>Perfil</span></button>
     </div>
@@ -768,6 +811,7 @@ button.seat{width:100%;border:0;font-family:inherit}
 <dialog id="photodlg" aria-label="Foto de la actividad"></dialog>
 <div class="netnote" id="netnote" role="status" hidden></div>
 <div class="toast" id="toast" role="status"></div>
+<div id="printsheet" aria-hidden="true"></div>
 <noscript><p style="padding:20px">Para ver el calendario hay que activar JavaScript.</p></noscript>
 
 <script type="module">
@@ -802,6 +846,7 @@ const ICONS = {
   lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   book:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/>',
+  spray:'<path d="M9 9h6l2 4v8H7v-8zM10 9V6h4v3M8 3h7l2 3h-3M8 3v3h2M19 3h1M20 7h1M19 11h1"/>',
   car:'<path d="M4 17v-5l2-5a2 2 0 0 1 2-1.3h8A2 2 0 0 1 18 7l2 5v5zM4 12h16M6 17v2.5M18 17v2.5M7.5 14.5h1M15.5 14.5h1"/>'
 };
 const icon = (n, s = 20) => {
@@ -907,6 +952,11 @@ let carOpen = null;                  // auto cuyo detalle está abierto
 let carsUi = null;                   // los campos de Autos se crean una vez: repintar no borra lo escrito
 // autos/resumen: lo único de Autos que ven los hermanos, sin nombres. null = no se sabe o no hay reglas.
 let summary = null, unsubSummary = null;
+// Limpieza general: limpieza/{AAAA-MM-DD}. La ven los responsables; la cambian quienes estén en limpieza_role/{correo} y el encargado.
+let cleanKeeper = false, cleanDocs = [], unsubClean = null;
+let cleanState = 'loading', cleanSynced = false;   // loading | ok | denied | error; synced: ya respondió el servidor
+let cleanMonth = null;                             // mes que se está viendo, AAAA-MM
+const CLEAN_KEYS = [['templo','Templo'], ['entrada','Entrada'], ['banos','Baños']];
 const CAR_MODELS = [['sedan','Sedán'], ['suv','SUV'], ['van','Van'], ['hatch','Compacto']];
 
 const todayKey = zoned(new Date()).date;
@@ -1007,6 +1057,40 @@ function listenFijo() {
     stopFijo();
     fijoState = err?.code === 'permission-denied' ? 'denied' : 'error';
     build();
+  });
+}
+function stopClean() {
+  unsubClean?.(); unsubClean = null;
+  cleanDocs = []; cleanState = 'loading'; cleanSynced = false;
+  clearPrint();
+  $('limpview').replaceChildren();
+}
+function clearPrint() {
+  $('printsheet').replaceChildren();
+  document.body.classList.remove('hasprint');
+}
+function closeClean() {
+  if ($('dlg').dataset.mode !== 'limp') return;
+  if ($('dlg').open) $('dlg').close();
+  $('sheet').replaceChildren();
+}
+function toClean([id, d]) {
+  return isDate(id) ? {date:id, ...Object.fromEntries(CLEAN_KEYS.map(([k]) => [k, str(d[k]).slice(0,60)]))} : null;
+}
+function listenClean() {
+  if (unsubClean || cleanState === 'denied' || cleanState === 'error') return;
+  const {F, db} = fb;
+  keepFlag('limpieza');
+  unsubClean = F.onSnapshot(F.query(F.collection(db, 'limpieza'), F.where('date', '>=', SINCE)), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache && cleanState === 'loading' && navigator.onLine && snap.empty) return;
+    cleanState = 'ok';
+    if (!snap.metadata.fromCache) cleanSynced = true;
+    cleanDocs = snap.docs.map(d => toClean([d.id, d.data()])).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
+    refresh();
+  }, err => {   // sin las reglas nuevas: el resto de la app sigue igual
+    unsubClean?.(); unsubClean = null; cleanDocs = [];
+    cleanState = err?.code === 'permission-denied' ? 'denied' : 'error';
+    closeClean(); refresh();
   });
 }
 function stopMine() {
@@ -1196,13 +1280,13 @@ function listenPrivate() {
 async function onUser(u) {
   const run = ++userRun;
   unsubRoles.forEach(f => f()); unsubRoles = [];
-  stopPrivate(); stopAltar(); stopMine(); stopCars();
-  if (user?.uid !== u?.uid || !u?.emailVerified) { closeMine(); closeCars(); }
-  hasCars = false; hasDoctrine = false;
+  stopPrivate(); stopAltar(); stopMine(); stopCars(); stopClean();
+  if (user?.uid !== u?.uid || !u?.emailVerified) { closeMine(); closeCars(); closeClean(); }
+  hasCars = false; hasDoctrine = false; cleanKeeper = false;
   user = u; isEditor = false; isAdmin = false; notEditor = false; progLevel = 'no';
   me = {name:'', trato:''}; adminName = '';
   build();
-  if (!u && (flag('equipo') || flag('prog') || flag('mio') || flag('autos') || flag('doctrina'))) return purge(null);
+  if (!u && (flag('equipo') || flag('prog') || flag('mio') || flag('autos') || flag('doctrina') || flag('limpieza'))) return purge(null);
   // Entra otra cuenta (o quedó pendiente de borrar): fuera lo personal de la anterior.
   const kept = readJson('agenda-privado');
   if (u && !purgeFailed && (kept.sucio || (kept.mio && kept.mio !== u.uid))) return purge(u);
@@ -1243,14 +1327,24 @@ async function onUser(u) {
       else if (announce && notEditor) toast('Ya puedes llenar los autos');
       if (notEditor) announce = false;
     } else { stopCars(); closeCars(); }
+    // Limpieza: la ven los responsables y los encargados de limpieza.
+    cleanKeeper = found.limpieza === true;
+    if (isEditor || cleanKeeper) listenClean(); else { stopClean(); closeClean(); }
+    if (!(isAdmin || cleanKeeper)) closeClean();
+    if (cleanKeeper && notEditor) {
+      if (dlg.open && ['verify','wait'].includes(dlg.dataset.mode)) { dlg.close(); toast('Ya puedes organizar la limpieza'); }
+      else if (announce) toast('Ya puedes organizar la limpieza');
+      announce = false;
+    }
     build();
     // Quitado el permiso, se borra la copia guardada en el teléfono.
     if ((notEditor && (flag('equipo') || flag('prog'))) || (isEditor && progLevel === 'no' && flag('prog'))
       || (found.autos === false && flag('autos'))
-      || (found.doctrina === false && found.admins === false && flag('doctrina'))) return purge(u);
-    if (isEditor || hasCars) flush();
+      || (found.doctrina === false && found.admins === false && flag('doctrina'))
+      || (found.limpieza === false && notEditor && flag('limpieza'))) return purge(u);
+    if (isEditor || hasCars || cleanKeeper) flush();
     // Antes de decir «falta el permiso» hay que saber si es quien lleva los autos.
-    if (notEditor && found.autos === false && (announce || (dlg.open && dlg.dataset.mode === 'verify'))) { announce = false; openAccount(); }
+    if (notEditor && found.autos === false && found.limpieza === false && (announce || (dlg.open && dlg.dataset.mode === 'verify'))) { announce = false; openAccount(); }
   };
   unsubRoles = ['admins','editors'].map(c => F.onSnapshot(F.doc(db, c, u.email.toLowerCase()), {includeMetadataChanges:true}, snap => {
     // Sin internet vale la ficha guardada en el teléfono (las reglas vuelven a comprobarlo al enviar).
@@ -1277,6 +1371,11 @@ async function onUser(u) {
     found.doctrina = snap.exists();
     apply();
   }, () => { found.doctrina = false; apply(); }));
+  unsubRoles.push(F.onSnapshot(F.doc(db, 'limpieza_role', u.email.toLowerCase()), {includeMetadataChanges:true}, snap => {
+    if (snap.metadata.fromCache && !snap.exists()) return;
+    found.limpieza = snap.exists();
+    apply();
+  }, () => { found.limpieza = false; apply(); }));
 }
 
 async function connect() {
@@ -1321,7 +1420,7 @@ const keepFlag = name => writeJson('agenda-privado', {...readJson('agenda-privad
 async function purge(next) {
   const {F, app} = fb;
   unsubRoles.forEach(f => f()); unsubRoles = [];
-  stopPrivate(); stopAltar(); stopMine(); stopCars();
+  stopPrivate(); stopAltar(); stopMine(); stopCars(); stopClean(); closeClean();
   unsubEvents?.(); unsubEvents = null; unsubCats?.(); unsubCats = null; unsubMeals?.(); unsubMeals = null; unsubSummary?.(); unsubSummary = null; summary = null;
   if (Object.keys(outbox()).length) toast('Había cambios sin enviar y no se han podido guardar.');
   writeJson('agenda-cola', {});
@@ -1546,6 +1645,20 @@ async function removeMine(m) {
   batch.delete(F.doc(db, 'users', user.uid, 'mine', m.id));
   await commit(batch, 'Mis cosas');
 }
+// prevDate: fecha que tenía la fila (null si es nueva). Si cambia de fecha, la anterior se borra.
+async function saveClean(prevDate, rows) {
+  const {F, db} = fb;
+  const batch = newBatch();
+  for (const r of rows) batch.set(F.doc(db, 'limpieza', r.date), {date:r.date, templo:r.templo, entrada:r.entrada, banos:r.banos});
+  if (prevDate && !rows.some(r => r.date === prevDate)) batch.delete(F.doc(db, 'limpieza', prevDate));
+  await commit(batch, 'Limpieza');
+}
+async function removeClean(date) {
+  const {F, db} = fb;
+  const batch = newBatch();
+  batch.delete(F.doc(db, 'limpieza', date));
+  await commit(batch, 'Limpieza');
+}
 // Toda la lista es un solo documento; en la cola sin conexión no queda ningún nombre.
 async function saveCars(next) {
   const {F, db} = fb;
@@ -1604,7 +1717,7 @@ const covers = (e, k) => e.date <= k && e.lastDay >= k;
 const overlaps = (e, from, to) => e.date <= to && e.lastDay >= from;
 const onDay = k => visible().filter(e => covers(e, k));
 const canMine = () => isAdmin && !!user?.emailVerified;
-const refMonth = () => view === 'turns' || view === 'home' || view === 'mine' || view === 'cars' ? parse(todayKey) : view === 'profile' ? selected : view === 'list' || view === 'month' || view === 'day' ? selected : addDays(monday(selected), 3);
+const refMonth = () => view === 'turns' || view === 'home' || view === 'mine' || view === 'cars' || view === 'limp' ? parse(todayKey) : view === 'profile' ? selected : view === 'list' || view === 'month' || view === 'day' ? selected : addDays(monday(selected), 3);
 const chip = (e, withIcon = true) => el('span', {class:`chip ${tone(e)}`}, withIcon && TICON[e.type] ? icon(TICON[e.type], 13) : null, e.society || e.type);
 const mark = e => TICON[e.type] ? ' mark' : '';
 const shortDate = k => `${parse(k).getDate()} ${MONTHS[parse(k).getMonth()].slice(0,3)}`;
@@ -1615,10 +1728,10 @@ const spoken = e => `${e.title}, ${longDate(parse(e.date))}, ${e.allDay ? span(e
 const noData = () => phase === 'loading' ? 'Cargando…' : 'Sin datos del calendario.';
 
 function render() {
-  if ((view === 'mine' && !canMine()) || (view === 'cars' && !hasCars)) view = 'home';
+  if ((view === 'mine' && !canMine()) || (view === 'cars' && !hasCars) || (view === 'limp' && !canSeeClean())) view = 'home';
   const mon = monday(selected), sun = addDays(mon, 6), ref = refMonth();
   if (miniFor !== iso(selected)) { miniFor = iso(selected); miniMonth = new Date(selected.getFullYear(), selected.getMonth(), 1, 12); }
-  $('month').textContent = view === 'turns' ? 'Turnos' : view === 'mine' ? 'Mis cosas' : view === 'profile' ? 'Perfil' : view === 'cars' ? 'Autos' : 'Calendario';
+  $('month').textContent = view === 'turns' ? 'Turnos' : view === 'mine' ? 'Mis cosas' : view === 'profile' ? 'Perfil' : view === 'cars' ? 'Autos' : view === 'limp' ? 'Lista de limpieza' : 'Calendario';
   $('range').textContent = view === 'list' || view === 'month' ? `${cap(MONTHS[ref.getMonth()])} ${ref.getFullYear()}`
     : view === 'day' ? `${longDate(selected)} de ${selected.getFullYear()}`
     : mon.getMonth() === sun.getMonth() ? `${mon.getDate()} al ${sun.getDate()} de ${MONTHS[mon.getMonth()]} ${sun.getFullYear()}`
@@ -1628,11 +1741,12 @@ function render() {
   renderStatus();
   renderSide(ref);
   renderAuth();
-  $('fab').hidden = $('fabw').hidden = !canEdit;
+  $('fab').hidden = $('fabw').hidden = view === 'limp' ? !canEditClean() : !canEdit;
   // En «Mis cosas», el + añade algo personal: así nada privado acaba en el calendario de todos.
-  $('fab').setAttribute('aria-label', view === 'mine' ? 'Añadir algo mío' : view === 'cars' ? 'Agregar pasajeros' : 'Añadir evento');
+  $('fab').setAttribute('aria-label', view === 'mine' ? 'Añadir algo mío' : view === 'cars' ? 'Agregar pasajeros' : view === 'limp' ? 'Añadir fecha de limpieza' : 'Añadir evento');
   // Máximo 5 sitios: Mis cosas, Autos y Perfil van dentro de «Más»; si solo queda Perfil, va en la barra.
-  const more = canMine() || hasCars || hasDoctrine;
+  const more = canMine() || hasCars || hasDoctrine || canSeeClean();
+  document.querySelector('.mrow[data-go=limp]').hidden = !canSeeClean();
   $('mdoct').hidden = !hasDoctrine;
   document.querySelector('.mrow[data-go=mine]').hidden = !canMine();
   document.querySelector('.mrow[data-go=cars]').hidden = !hasCars;
@@ -1656,6 +1770,8 @@ function render() {
   ['home','weekcards','strip','dayevents','monthview','listview','turntabs','turnbody','mineview'].forEach(i => $(i).replaceChildren());
   // Autos se repinta por partes, para no borrar lo que se está escribiendo.
   if (view !== 'cars') $('carsview').replaceChildren();
+  $('limpview').replaceChildren();
+  if (view !== 'limp') clearPrint();
   if (view === 'home') renderHome();
   else if (view === 'cal') renderWeek(mon);
   else if (view === 'day') renderStrip(mon);
@@ -1664,6 +1780,7 @@ function render() {
   else if (view === 'turns') renderTurns();
   else if (view === 'mine') renderMine();
   else if (view === 'cars') renderCars();
+  else if (view === 'limp') renderClean();
   if (key && !dlg.open) [...document.querySelectorAll(`[data-f="${CSS.escape(key)}"]`)].find(n => n.offsetParent)?.focus({preventScroll:true});
   animateIn();
   const to = iso(view === 'list' || view === 'month' ? new Date(ref.getFullYear(), ref.getMonth()+1, 0, 12) : sun);
@@ -2947,14 +3064,16 @@ function renderChrome() {
   $('profileview').hidden = view !== 'profile';
   $('mineview').hidden = view !== 'mine';
   $('carsview').hidden = view !== 'cars';
+  $('limpview').hidden = view !== 'limp';
+  document.documentElement.classList.toggle('limp', view === 'limp');
   if (view !== 'cars') carPick = seatPick = carOpen = null;
   document.documentElement.classList.toggle('noche', view === 'mine');
-  document.querySelector('meta[name=theme-color]').content = view === 'mine' ? '#1B2440' : '#EEEEFB';
+  document.querySelector('meta[name=theme-color]').content = view === 'mine' ? '#1B2440' : view === 'limp' ? '#1F4A2C' : '#EEEEFB';
   if (view !== 'mine') { mineDay = mineShown = todayKey; mineScroll = 0; }   // al volver, empieza en hoy
   const here = inCal ? 'cal' : view;
   document.querySelectorAll('[data-go]').forEach(b => b.dataset.go === here ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   // «Más» queda marcado cuando se está en una de las pantallas de dentro.
-  ['mine', 'cars', 'profile'].includes(here) ? $('morebtn').setAttribute('aria-current', 'true') : $('morebtn').removeAttribute('aria-current');
+  ['mine', 'cars', 'limp', 'profile'].includes(here) ? $('morebtn').setAttribute('aria-current', 'true') : $('morebtn').removeAttribute('aria-current');
 }
 function openMore(open) {
   $('morepanel').hidden = !open;
@@ -2980,6 +3099,288 @@ document.addEventListener('keydown', ev => {
 });
 $('back').append(icon('left'));
 $('back').addEventListener('click', () => go('home'));
+/* ---------- Limpieza general: Templo, Entrada y Baños ---------- */
+const canSeeClean = () => !!user?.emailVerified && (isEditor || cleanKeeper);
+const canEditClean = () => !!user?.emailVerified && (isAdmin || cleanKeeper);
+const DAY_INITIAL = ['L','M','Mi','J','V','S','D'];
+const cleanLabel = date => `${DAY_INITIAL[dow(parse(date))]}. ${pad(parse(date).getDate())}`;
+const monthName = ym => MONTHS[+ym.slice(5) - 1];
+const shiftMonth = (ym, n) => iso(new Date(+ym.slice(0,4), +ym.slice(5) - 1 + n, 1, 12)).slice(0,7);
+// Siempre por fecha.
+const cleanRows = ym => cleanDocs.filter(r => r.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+let cleanBusy = false;
+
+function renderClean() {
+  const box = $('limpview'), ym = cleanMonth ||= todayKey.slice(0,7), rows = cleanRows(ym), can = canEditClean();
+  const arrow = (n, name, label, off) => {
+    const b = el('button', {type:'button', 'aria-label':label, 'data-f':'limp' + n, onclick:() => { cleanMonth = shiftMonth(ym, n); clearPrint(); render(); }}, icon(name));
+    b.disabled = off;
+    return b;
+  };
+  const head = el('div', {class:'lmonth'},
+    arrow(-1, 'left', 'Mes anterior', ym <= SINCE.slice(0,7)),
+    el('h2', {'aria-live':'polite'}, cap(monthName(ym)), el('small', {}, ym.slice(0,4))),
+    arrow(1, 'right', 'Mes siguiente', ym >= shiftMonth(todayKey.slice(0,7), 12)));
+  if (cleanState !== 'ok') return box.replaceChildren(head, el('p', {class:'lempty'},
+    cleanState === 'denied' ? 'Todavía no se puede usar la lista de limpieza: faltan publicar las reglas nuevas en Firebase.'
+    : cleanState === 'error' ? 'No se pudo leer la lista de limpieza. Inténtalo otra vez.' : 'Cargando…'));
+  const name = v => v ? v.replace(/\//g, '/\u200b') : '—';
+  const row = r => el('tr', can ? {class:'can', onclick:() => openClean(r.date)} : {},
+    el('td', {}, can ? el('button', {type:'button', 'data-f':'limp-' + r.date, 'aria-label':`Editar ${longDate(parse(r.date))}`}, cleanLabel(r.date)) : cleanLabel(r.date)),
+    ...CLEAN_KEYS.map(([k]) => el('td', {}, name(r[k]))));
+  const table = el('table', {class:'ltable'},
+    el('thead', {}, el('tr', {}, ...['Fecha', ...CLEAN_KEYS.map(k => k[1])].map(t => el('th', {scope:'col'}, t)))),
+    el('tbody', {}, ...rows.map(row)));
+  const act = (cls, label, fn) => el('button', {type:'button', class:cls, 'data-f':'limp-' + label, onclick:fn}, label);
+  box.replaceChildren(head,
+    rows.length ? table : el('p', {class:'lempty'}, `No hay fechas en ${monthName(ym)}.`),
+    ...(rows.length && can ? [el('p', {class:'lhint'}, 'Toca una fila para cambiarla.')] : []),
+    ...(rows.length ? [el('div', {class:'lacts'},
+      act('wide wa', 'Enviar por WhatsApp', () => sendClean(ym)),
+      act('', 'PDF', () => savePdf(ym)),
+      act('', 'Imprimir', () => printClean(ym)))] : []),
+    ...(can ? [el('div', {class:'lacts'}, act('wide', 'Crear lista del mes', () => createMonth(ym)))] : []));
+}
+
+// Martes, jueves, viernes y domingos del mes que todavía no estén.
+async function createMonth(ym) {
+  if (cleanBusy || !canEditClean()) return;
+  // Sin respuesta del servidor no se sabe qué hay: no se arriesga a pisar nombres.
+  if (!navigator.onLine || !cleanSynced) return toast('Para crear la lista del mes necesitas internet.');
+  const have = new Set(cleanDocs.map(r => r.date)), rows = [];
+  for (let d = parse(ym + '-01'); iso(d).startsWith(ym); d = addDays(d, 1)) {
+    if ([1, 3, 4, 6].includes(dow(d)) && !have.has(iso(d))) rows.push({date:iso(d), templo:'', entrada:'', banos:''});
+  }
+  if (!rows.length) return toast('Ya están todas las fechas del mes.');
+  cleanBusy = true;
+  try {
+    await saveClean(null, rows);
+    toast(rows.length === 1 ? 'Se añadió 1 fecha' : `Se añadieron ${rows.length} fechas`);
+  } catch (err) { toast(writeError(err)); }
+  finally { cleanBusy = false; }
+}
+
+function openClean(date) {
+  if (!canEditClean() || cleanState !== 'ok') return;
+  const prev = date ? cleanDocs.find(r => r.date === date) : null;
+  if (date && !prev) return;
+  const ym = cleanMonth || todayKey.slice(0,7);
+  const fDate = el('input', {id:'f-l-date', type:'date', min:SINCE});
+  fDate.value = prev ? prev.date : ym === todayKey.slice(0,7) ? todayKey : ym + '-01';
+  // Sugerencias: nombres ya usados, juntos («A/B») y por separado.
+  const used = new Set(cleanDocs.flatMap(r => CLEAN_KEYS.flatMap(([k]) => [r[k], ...r[k].split('/')])).map(n => n.trim()).filter(Boolean));
+  const list = el('datalist', {id:'l-names'}, ...[...used].sort((a, b) => a.localeCompare(b, 'es')).map(n => el('option', {value:n})));
+  const inputs = CLEAN_KEYS.map(([k, label]) => {
+    const i = el('input', {id:'f-l-' + k, type:'text', maxlength:'60', autocomplete:'off', list:'l-names'});
+    i.value = prev?.[k] || '';
+    return [k, label, i];
+  });
+  const day = el('p', {class:'note'});
+  const showDay = () => { day.textContent = isDate(fDate.value) ? `${longDate(parse(fDate.value))} de ${fDate.value.slice(0,4)}` : ''; };
+  fDate.addEventListener('input', showDay); showDay();
+  const error = el('p', {class:'error', role:'alert', hidden:''});
+  const submit = el('button', {type:'submit', class:'primary'}, prev ? 'Guardar cambios' : 'Añadir fecha');
+  const actions = el('div', {class:'stack'});
+  const form = el('form', {novalidate:''}, field('Fecha', fDate), day,
+    ...inputs.map(([, label, i]) => field(label, i)), list, error, actions);
+  const run = async (button, job, done) => {
+    if (button.disabled || !canEditClean()) return;
+    button.disabled = true; error.hidden = true;
+    try {
+      await job();
+      if (form.isConnected) dlg.close();
+      toast(done);
+    } catch (err) {
+      const message = err?.userMessage || writeError(err);
+      if (form.isConnected && dlg.open) { error.textContent = message; error.hidden = false; } else toast(message);
+    } finally { button.disabled = false; }
+  };
+  const normal = () => actions.replaceChildren(submit, ...(prev ? [el('button', {type:'button', class:'danger', onclick:ask}, 'Eliminar')] : []));
+  const ask = () => {
+    const yes = el('button', {type:'button', class:'danger solid', onclick:() => run(yes, () => removeClean(prev.date), 'Fecha eliminada')}, 'Sí, eliminar');
+    actions.replaceChildren(el('p', {class:'error'}, `¿Eliminar ${longDate(parse(prev.date))} de la lista?`), yes,
+      el('button', {type:'button', class:'secondary', onclick:normal}, 'No'));
+  };
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const d = fDate.value;
+    const bad = !isDate(d) || d < SINCE ? 'Elige la fecha.' : d !== prev?.date && cleanDocs.some(r => r.date === d) ? 'Esa fecha ya está en la lista. Tócala para cambiarla.' : '';
+    if (bad) { error.textContent = bad; error.hidden = false; return; }
+    const data = {date:d, ...Object.fromEntries(inputs.map(([k,, i]) => [k, i.value.trim().slice(0,60)]))};
+    run(submit, async () => {
+      await saveClean(prev?.date || null, [data]);
+      cleanMonth = d.slice(0,7); render();
+    }, 'Lista guardada');
+  });
+  normal();
+  dlg.dataset.mode = 'limp';
+  openSheet(prev ? 'Editar fecha' : 'Añadir fecha', form);
+}
+
+/* La hoja A4: se dibuja en el teléfono, sin internet. La misma sirve para el PDF y para imprimir. */
+function drawSheet(ym) {
+  const W = 1654, H = 2339, FONT = 'Jakarta, system-ui, -apple-system, sans-serif';
+  const canvas = el('canvas', {width:String(W), height:String(H)});
+  const g = canvas.getContext('2d');
+  const font = (size, weight = 600) => { g.font = `${weight} ${size}px ${FONT}`; };
+  const path = (d, fill) => { g.fillStyle = fill; g.fill(new Path2D(d)); };
+  const box = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const fillBox = (x, y, w, h, r, color) => { box(x, y, w, h, r); g.fillStyle = color; g.fill(); };
+  const leaf = (x, y, len, angle, color) => {
+    g.save(); g.translate(x, y); g.rotate(angle * Math.PI / 180);
+    path(`M0 0C${len*.3} ${-len*.32} ${len*.75} ${-len*.28} ${len} 0C${len*.75} ${len*.28} ${len*.3} ${len*.32} 0 0Z`, color);
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(len*.08, 0); g.lineTo(len*.82, 0); g.stroke();
+    g.restore();
+  };
+  const branch = (x, y, angle, size) => {
+    g.save(); g.translate(x, y); g.rotate(angle * Math.PI / 180);
+    g.strokeStyle = '#6F8A58'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(size*.5, -size*.08, size, 0); g.stroke();
+    for (let i = 0; i < 4; i++) {
+      const at = size * (.16 + i * .21), l = size * (.34 - i * .025);
+      leaf(at, -size*.025, l, -46, i % 2 ? '#8FA876' : '#6F8A58');
+      leaf(at + size*.07, -size*.025, l, 42, i % 2 ? '#6F8A58' : '#9DB585');
+    }
+    leaf(size, 0, size*.24, 0, '#8FA876');
+    g.restore();
+  };
+
+  g.fillStyle = '#FDFCF7'; g.fillRect(0, 0, W, H);
+  // Olas de la cabecera.
+  path('M36 300C300 470 640 500 900 430S1350 350 1618 440V500C1300 430 1150 450 900 490S330 540 36 390Z', '#EFE6D2');
+  path('M36 272C250 420 560 480 860 420C1000 392 1120 395 1220 412C1080 420 990 440 860 465C520 525 240 450 36 345Z', '#8CA377');
+  // Dibujo: ramas, atomizador, jabón, cepillo y paño.
+  branch(1190, 330, -112, 210); branch(1450, 320, -52, 190); branch(1090, 395, -150, 150); branch(1470, 390, -8, 120);
+  // Atomizador.
+  fillBox(1215, 190, 150, 240, 46, '#DCE9DF'); fillBox(1215, 300, 150, 130, 40, '#BFD6C3');
+  fillBox(1250, 150, 80, 48, 8, '#4E6B43');
+  path('M1262 150V100H1190L1168 160L1186 164L1208 126H1252L1262 150ZM1262 92H1352Q1372 96 1366 122L1330 150H1262Z', '#5E7D50');
+  fillBox(1238, 212, 16, 190, 8, 'rgba(255,255,255,.65)');
+  // Jabón.
+  fillBox(1385, 235, 120, 195, 30, '#EFE3C8'); fillBox(1420, 200, 50, 42, 6, '#C9A86A');
+  path('M1436 200V172H1404V158H1466V172H1454V200Z', '#B08F52');
+  fillBox(1400, 255, 14, 150, 7, 'rgba(255,255,255,.6)');
+  // Paño doblado.
+  fillBox(1330, 385, 250, 62, 30, '#7E9A6A'); fillBox(1312, 345, 250, 62, 30, '#98B083');
+  g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 3;
+  for (let x = 1345; x < 1540; x += 24) { g.beginPath(); g.moveTo(x, 352); g.lineTo(x - 8, 400); g.stroke(); }
+  // Cepillo.
+  g.strokeStyle = '#D8B878'; g.lineWidth = 6;
+  for (let x = 1090; x <= 1220; x += 11) { g.beginPath(); g.moveTo(x, 395); g.lineTo(x + (x - 1155) * .18, 452); g.stroke(); }
+  fillBox(1074, 366, 162, 36, 16, '#B98B4E'); fillBox(1128, 325, 54, 50, 22, '#CDA066');
+
+  // Títulos.
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const title = `LISTA DE ${monthName(ym).toUpperCase()}`;
+  let size = 82;
+  do font(size, 800); while (g.measureText(title).width > 880 && --size > 40);
+  g.fillStyle = '#3F5C36'; g.fillText(title, 530, 180);
+  font(32, 600); g.fillStyle = '#7C8570'; g.fillText('PLAN MENSUAL DE LIMPIEZA', 530, 262);
+
+  // Tabla.
+  const rows = cleanRows(ym), X = 70, TW = W - 2 * X, TOP = 530, HEAD = 82, END = 2190;
+  const rowH = Math.min(92, (END - TOP - HEAD) / Math.max(1, rows.length));
+  const widths = [210, (TW - 210) / 3, (TW - 210) / 3, (TW - 210) / 3];
+  const height = HEAD + rows.length * rowH;
+  g.save();
+  box(X, TOP, TW, height, 24); g.clip();
+  g.fillStyle = '#fff'; g.fillRect(X, TOP, TW, height);
+  g.fillStyle = '#6C835B'; g.fillRect(X, TOP, TW, HEAD);
+  g.fillStyle = '#F3ECDB'; g.fillRect(X, TOP + HEAD, widths[0], height - HEAD);
+  g.strokeStyle = '#CFD6C2'; g.lineWidth = 2;
+  for (let i = 0; i < rows.length; i++) { const y = TOP + HEAD + i * rowH; g.beginPath(); g.moveTo(X, y); g.lineTo(X + TW, y); g.stroke(); }
+  for (let i = 1, x = X; i < widths.length; i++) { x += widths[i - 1]; g.beginPath(); g.moveTo(x, TOP); g.lineTo(x, TOP + height); g.stroke(); }
+  g.restore();
+  g.strokeStyle = '#6C835B'; g.lineWidth = 3; box(X, TOP, TW, height, 24); g.stroke();
+  // Un nombre largo se achica y, si hace falta, pasa a dos líneas.
+  const cell = (text, x, y, w, color, weight) => {
+    const max = w - 24, big = Math.min(34, rowH * .45);
+    let s = big, lines = [text];
+    const wide = () => Math.max(...lines.map(t => g.measureText(t).width));
+    font(s, weight);
+    while (wide() > max && s > big * .82) font(--s, weight);
+    if (wide() > max) {
+      const cuts = [...text.matchAll(/[\/ ]/g)].map(m => m.index + 1);
+      const mid = text.length / 2;
+      const at = cuts.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0] || Math.ceil(mid);
+      lines = [text.slice(0, at).trim(), text.slice(at).trim()];
+      s = Math.min(big, rowH * .38); font(s, weight);
+      while (wide() > max && s > 12) font(--s, weight);
+    }
+    g.fillStyle = color;
+    lines.forEach((t, i) => g.fillText(t, x + w / 2, y + rowH / 2 + (i - (lines.length - 1) / 2) * s * 1.1));
+  };
+  font(36, 800); g.fillStyle = '#fff';
+  ['Fecha', ...CLEAN_KEYS.map(k => k[1])].reduce((x, t, i) => (g.fillText(t.toUpperCase(), x + widths[i] / 2, TOP + HEAD / 2), x + widths[i]), X);
+  rows.forEach((r, n) => {
+    const y = TOP + HEAD + n * rowH;
+    [cleanLabel(r.date), ...CLEAN_KEYS.map(([k]) => r[k])].reduce((x, t, i) => {
+      if (t) cell(t, x, y, widths[i], i ? '#33382E' : '#3F5C36', i ? 600 : 800);
+      return x + widths[i];
+    }, X);
+  });
+
+  // Pie.
+  path('M36 2303V2262C330 2215 520 2275 830 2268S1320 2215 1618 2262V2303Z', '#F1E9D6');
+  branch(70, 2285, -20, 170); branch(W - 70, 2285, 200, 170);
+  font(30, 500); g.fillStyle = '#6E7662'; g.fillText('Una casa limpia es un espacio para compartir.', W / 2, 2244);
+  g.strokeStyle = '#7F956D'; g.lineWidth = 5; box(22, 22, W - 44, H - 44, 34); g.stroke();
+  return canvas;
+}
+
+// PDF mínimo de una página A4 con la hoja como imagen JPEG.
+function makePdf(canvas) {
+  const jpg = Uint8Array.from(atob(canvas.toDataURL('image/jpeg', .92).split(',')[1]), c => c.charCodeAt(0));
+  const enc = new TextEncoder(), parts = [], offsets = [];
+  let length = 0;
+  const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); length += b.length; };
+  const obj = (n, ...body) => { offsets[n] = length; push(`${n} 0 obj\n`); body.forEach(push); push('\nendobj\n'); };
+  const draw = 'q 595.28 0 0 841.89 0 0 cm /Hoja Do Q';
+  push('%PDF-1.4\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Hoja 4 0 R >> >> /Contents 5 0 R >>');
+  obj(4, `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream');
+  obj(5, `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
+  const xref = length;
+  push(`xref\n0 6\n0000000000 65535 f \n${offsets.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, {type:'application/pdf'});
+}
+// Todo seguido, sin esperas: el iPhone solo deja compartir justo al tocar el botón.
+function cleanPdf(ym) {
+  return new File([makePdf(drawSheet(ym))], `limpieza-${monthName(ym)}-${ym.slice(0,4)}.pdf`, {type:'application/pdf'});
+}
+let cleanUrl = null;
+function downloadFile(file) {
+  if (cleanUrl) URL.revokeObjectURL(cleanUrl);
+  cleanUrl = URL.createObjectURL(file);
+  const a = el('a', {href:cleanUrl, download:file.name});
+  document.body.append(a); a.click(); a.remove();
+}
+const canShareFile = file => !!navigator.share && !!navigator.canShare?.({files:[file]});
+function shareFile(file, fallback) {
+  navigator.share({files:[file]}).catch(err => { if (err.name !== 'AbortError') fallback(); });
+}
+function sendClean(ym) {
+  if (!canSeeClean()) return;
+  const file = cleanPdf(ym);
+  const fallback = () => { downloadFile(file); toast('PDF descargado. Adjúntalo en WhatsApp.'); };
+  if (canShareFile(file)) shareFile(file, fallback); else fallback();
+}
+function savePdf(ym) {
+  if (!canSeeClean()) return;
+  const file = cleanPdf(ym);
+  // En el iPhone, con la app en la pantalla de inicio, descargar deja sin botón para volver: se usa «Compartir».
+  if (navigator.standalone && canShareFile(file)) return shareFile(file, () => downloadFile(file));
+  downloadFile(file);
+  toast('PDF descargado');
+}
+function printClean(ym) {
+  if (!canSeeClean()) return;
+  $('printsheet').replaceChildren(drawSheet(ym));
+  document.body.classList.add('hasprint');
+  window.print();
+}
+
 /* ---------- Ventana ---------- */
 const dlg = $('dlg');
 function openSheet(title, ...content) {
@@ -3278,13 +3679,14 @@ function renderAuth() {
   const box = $('auth');
   box.hidden = !fb;
   if (!fb) return;
-  const sig = user ? [user.uid, user.emailVerified, canEdit, isAdmin, notEditor, hasCars].join() : 'out';
+  const sig = user ? [user.uid, user.emailVerified, canEdit, isAdmin, notEditor, hasCars, cleanKeeper].join() : 'out';
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
   const link = (text, fn) => el('button', {type:'button', class:'link', 'data-f':'auth', onclick:fn}, text);
   if (!user) return box.replaceChildren(link('Entrar (responsables)', () => openLogin()));
   const info = !user.emailVerified ? `Falta confirmar tu correo: ${user.email}`
     : notEditor && hasCars ? `Encargado de autos: ${user.email}`
+    : notEditor && cleanKeeper ? `Encargado de limpieza: ${user.email}`
     : notEditor ? `La cuenta ${user.email} todavía no está en la lista. Pide al encargado que la añada.`
     : `${canEdit ? 'Responsable' : 'Comprobando'}: ${user.email}`;
   box.replaceChildren(el('p', {}, info), ...[
@@ -3324,7 +3726,7 @@ function authText(err) {
 function openAccount() {
   if (!user) openLogin();
   else if (!user.emailVerified) openVerify();
-  else if (notEditor && !hasCars) openWait();
+  else if (notEditor && !hasCars && !cleanKeeper) openWait();
 }
 
 function openLogin(create = false) {
@@ -3983,7 +4385,7 @@ function openShare() {
 /* ---------- Personas (solo el encargado) ---------- */
 const PROG_LEVELS = [['no','No ve el programa'],['ver','Puede ver'],['escribir','Puede ver y escribir']];
 const levelOf = d => ['ver','escribir'].includes(d?.programa) ? d.programa : 'no';
-let unsubPeople = null, unsubKeeper = null, unsubTeachers = null;
+let unsubPeople = null, unsubKeeper = null, unsubTeachers = null, unsubCleaners = null;
 function openPeople() {
   if (!isAdmin) return;
   const {F, db} = fb;
@@ -4061,6 +4463,57 @@ function openPeople() {
     teacherList.replaceChildren(teacherRow(me, str(mine?.name).trim() || myName(), true, true),
       ...[...names].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([id, who]) => teacherRow(id, who, teachers.has(id), false)));
   };
+  // Encargados de limpieza: limpieza_role/{correo}. Se marcan entre los responsables o se añaden por correo.
+  let cleaners = null;         // Map correo → nombre; null mientras no responda el servidor
+  let cleanersError = '';
+  const CLEAN_RULES = 'Falta publicar las reglas nuevas en Firebase para usar la limpieza.';
+  const cleanerList = el('div', {});
+  const giveClean = (id, who) => write(b => b.set(F.doc(db, 'limpieza_role', id), {name:who.slice(0,60), addedAt:F.serverTimestamp()}), 'Encargo de limpieza guardado');
+  const cleanerRow = (id, who, on, fixed) => {
+    const box = el('input', {type:'checkbox'});
+    box.checked = on; box.disabled = fixed;
+    box.addEventListener('change', async () => {
+      box.disabled = true;
+      const ok = box.checked ? await giveClean(id, who) : await write(b => b.delete(F.doc(db, 'limpieza_role', id)), 'Encargo quitado');
+      if (!ok) box.checked = !box.checked;
+      box.disabled = false;
+    });
+    return el('label', {class:'check big'}, box, el('span', {}, who, el('small', {}, fixed ? 'Encargado: siempre puede' : id)));
+  };
+  const paintCleaners = () => {
+    if (cleanersError) return cleanerList.replaceChildren(el('p', {class:'error'}, cleanersError));
+    if (!cleaners) return cleanerList.replaceChildren(el('p', {class:'note'}, navigator.onLine ? 'Cargando…' : 'Sin conexión. Para ver y cambiar el encargo necesitas internet.'));
+    const names = new Map([...cleaners, ...[...people].map(([id, p]) => [id, p.name])]);
+    names.delete(me);
+    cleanerList.replaceChildren(cleanerRow(me, str(mine?.name).trim() || myName(), true, true),
+      ...[...names].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([id, who]) => cleanerRow(id, who, cleaners.has(id), false)));
+  };
+  const lName = textInput('f-limp-name', 60);
+  const lMail = el('input', {id:'f-limp-mail', type:'email', autocomplete:'off', autocapitalize:'none', spellcheck:'false'});
+  const lError = el('p', {class:'error', role:'alert'});
+  const lAdd = el('button', {type:'submit', class:'primary'}, 'Dar el encargo de limpieza');
+  const lForm = el('form', {novalidate:''}, field('Nombre', lName), field('Correo', lMail), lError, lAdd);
+  lForm.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (lAdd.disabled) return;
+    const who = lName.value.trim(), id = lMail.value.trim().toLowerCase();
+    const bad = cleanersError ? cleanersError
+      : !cleaners ? 'Espera un momento. Se necesita internet.'
+      : !who ? 'Escribe el nombre.'
+      : !/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(id) ? 'Escribe bien el correo.'
+      : id === me ? 'Tú ya tienes permiso.'
+      : cleaners.has(id) ? 'Ese correo ya tiene el encargo.' : '';
+    lError.textContent = bad;
+    if (bad) return;
+    lAdd.disabled = true;
+    if (await giveClean(id, who)) lName.value = lMail.value = '';
+    lAdd.disabled = false;
+  });
+  const cleanerBox = el('section', {class:'cleaners'}, el('h3', {}, 'Encargados de limpieza'),
+    el('p', {class:'note'}, 'Los responsables ven la lista de limpieza y sacan el PDF. Solo tú y los marcados aquí pueden cambiarla.'),
+    cleanerList,
+    el('p', {class:'note'}, 'Para añadir por correo a alguien que no está en la lista:'),
+    lForm);
   const write = async (change, done) => {
     error.textContent = '';
     if (!navigator.onLine) {
@@ -4104,6 +4557,7 @@ function openPeople() {
       el('button', {type:'button', class:'danger solid', onclick:() => write(b => {
         b.delete(F.doc(db, 'editors', id));
         if (teachers?.has(id)) b.delete(F.doc(db, 'doctrina_role', id));
+        if (cleaners?.has(id)) b.delete(F.doc(db, 'limpieza_role', id));
       }, 'Persona quitada')}, 'Sí, quitar'),
       el('button', {type:'button', class:'secondary', onclick:normal}, 'No'));
     normal();
@@ -4180,7 +4634,8 @@ function openPeople() {
     }}, 'Copiar el enlace'), copied);
   dlg.dataset.mode = 'people';
   paintTeachers();
-  openSheet('Personas', form, el('h3', {}, '¿Quién puede dar clases de doctrina?'), teacherList, keeperBox,
+  paintCleaners();
+  openSheet('Personas', form, el('h3', {}, '¿Quién puede dar clases de doctrina?'), teacherList, keeperBox, cleanerBox,
     el('h3', {}, 'Tu permiso'),
     el('div', {class:'field'}, el('label', {for:'f-mine-trato'}, 'Tu título'), mineTitle),
     el('div', {class:'field'}, el('label', {for:'f-mine'}, 'Programa del culto, para tu cuenta'), mineLevel),
@@ -4209,6 +4664,16 @@ function openPeople() {
     teachersError = err?.code === 'permission-denied' ? 'Falta publicar las reglas nuevas en Firebase para usar la doctrina.' : 'No se pudo leer quién da clases.';
     paintTeachers();
   });
+  unsubCleaners?.();
+  unsubCleaners = F.onSnapshot(F.collection(db, 'limpieza_role'), {includeMetadataChanges:true}, snap => {
+    cleanersError = '';
+    cleaners = snap.metadata.fromCache ? null : new Map(snap.docs.map(d => [d.id, str(d.data().name) || d.id]));
+    paintCleaners();
+  }, err => {
+    cleaners = null;
+    cleanersError = err?.code === 'permission-denied' ? CLEAN_RULES : 'No se pudo leer quién tiene el encargo.';
+    paintCleaners();
+  });
   unsubPeople?.();
   unsubPeople = F.onSnapshot(F.collection(db, 'editors'), {includeMetadataChanges:true}, snap => {
     if (snap.metadata.fromCache) {
@@ -4228,6 +4693,7 @@ function openPeople() {
     list.replaceChildren(...(people.size ? [...people].sort((a, b) => a[1].name.localeCompare(b[1].name, 'es')).map(row)
       : [el('p', {class:'note'}, 'Todavía no has añadido a nadie.')]));
     paintTeachers();
+    paintCleaners();
   }, () => list.replaceChildren(el('p', {class:'error'}, 'No se pudo leer la lista.')));
 }
 
@@ -4239,6 +4705,7 @@ dlg.addEventListener('close', () => {
   unsubPeople?.(); unsubPeople = null;
   unsubKeeper?.(); unsubKeeper = null;
   unsubTeachers?.(); unsubTeachers = null;
+  unsubCleaners?.(); unsubCleaners = null;
 });
 
 /* ---------- Controles ---------- */
@@ -4266,7 +4733,7 @@ $('fab').append(icon('plus', 28));
 $('prev').addEventListener('click', () => move(-1));
 $('next').addEventListener('click', () => move(1));
 $('today').addEventListener('click', () => { selected = parse(todayKey); render(); });
-$('fab').addEventListener('click', () => view === 'mine' ? openMine(null, mineDay) : view === 'cars' ? focusPassengers() : openForm(null, CALVIEWS.includes(view) ? iso(selected) : todayKey));
+$('fab').addEventListener('click', () => view === 'mine' ? openMine(null, mineDay) : view === 'cars' ? focusPassengers() : view === 'limp' ? openClean(null) : openForm(null, CALVIEWS.includes(view) ? iso(selected) : todayKey));
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   // Al pasar a Lista se conserva el mes que mostraba la semana.
   if (view === 'cal' && (b.dataset.view === 'list' || b.dataset.view === 'month') && refMonth().getMonth() !== selected.getMonth()) selected = refMonth();
@@ -4274,6 +4741,12 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
 }));
 function setView(v) {
   view = v;
+  // Si antes falló la lectura (reglas sin publicar), al entrar se vuelve a probar.
+  if (v === 'limp') {
+    cleanMonth ||= todayKey.slice(0,7);
+    document.fonts?.load('800 40px Jakarta'); document.fonts?.load('700 30px Jakarta'); document.fonts?.load('600 30px Jakarta');
+    if ((cleanState === 'denied' || cleanState === 'error') && canSeeClean()) { cleanState = 'loading'; listenClean(); }
+  }
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === view)));
   render();
 }
